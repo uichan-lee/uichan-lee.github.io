@@ -6,7 +6,98 @@
     <atom:link href="https://uichan-lee.github.io/feed.xml" rel="self" type="application/rss+xml" />
     <description>Notes on data science, econometrics, machine learning, and programming by Uichan Lee.</description>
     <language>en</language>
-    <lastBuildDate>Sat, 15 Aug 2026 06:55:21 GMT</lastBuildDate>
+    <lastBuildDate>Sat, 10 Oct 2026 22:26:13 GMT</lastBuildDate>
+    <item>
+      <title>Ensemble Learning: Bagging, Random Forests, and Boosting</title>
+      <link>https://uichan-lee.github.io/p/data-144-data-144-week-7/</link>
+      <guid isPermaLink="false">data-144-data-144-week-7</guid>
+      <pubDate>Wed, 07 Oct 2026 00:00:00 GMT</pubDate>
+      <category>Data Science</category>
+    </item>
+    <item>
+      <title>Data Transformations, Window Functions, and Robust Outlier Handling</title>
+      <link>https://uichan-lee.github.io/p/data-c101-data-c101-week-7/</link>
+      <guid isPermaLink="false">data-c101-data-c101-week-7</guid>
+      <pubDate>Tue, 06 Oct 2026 00:00:00 GMT</pubDate>
+      <category>Data Engineering</category>
+    </item>
+    <item>
+      <title>Evaluating Models with Metrics and Cross-Validation</title>
+      <link>https://uichan-lee.github.io/p/data-144-data-144-week-6/</link>
+      <guid isPermaLink="false">data-144-data-144-week-6</guid>
+      <pubDate>Wed, 30 Sep 2026 00:00:00 GMT</pubDate>
+      <category>Data Science</category>
+    </item>
+    <item>
+      <title>Data Models, Structural Transformations, and Type Inference</title>
+      <link>https://uichan-lee.github.io/p/data-c101-data-c101-week-6/</link>
+      <guid isPermaLink="false">data-c101-data-c101-week-6</guid>
+      <pubDate>Tue, 29 Sep 2026 00:00:00 GMT</pubDate>
+      <category>Data Engineering</category>
+    </item>
+    <item>
+      <title>Query Execution: Join Orders and Physical Operators</title>
+      <link>https://uichan-lee.github.io/p/data-c101-data-c101-week-5/</link>
+      <guid isPermaLink="false">data-c101-data-c101-week-5</guid>
+      <pubDate>Tue, 22 Sep 2026 00:00:00 GMT</pubDate>
+      <category>Data Engineering</category>
+    </item>
+    <item>
+      <title>Decision Trees: Impurity, Splits, and Overfitting</title>
+      <link>https://uichan-lee.github.io/p/data-144-data-144-week-4/</link>
+      <guid isPermaLink="false">data-144-data-144-week-4</guid>
+      <pubDate>Wed, 16 Sep 2026 00:00:00 GMT</pubDate>
+      <category>Data Science</category>
+    </item>
+    <item>
+      <title>SQL Performance: Indexes and Query Plans</title>
+      <link>https://uichan-lee.github.io/p/data-c101-data-c101-week-4/</link>
+      <guid isPermaLink="false">data-c101-data-c101-week-4</guid>
+      <pubDate>Tue, 15 Sep 2026 00:00:00 GMT</pubDate>
+      <category>Data Engineering</category>
+    </item>
+    <item>
+      <title>K-Means, Clustering Quality, and Silhouette Scores</title>
+      <link>https://uichan-lee.github.io/p/data-144-data-144-week-3/</link>
+      <guid isPermaLink="false">data-144-data-144-week-3</guid>
+      <pubDate>Wed, 09 Sep 2026 00:00:00 GMT</pubDate>
+      <category>Data Science</category>
+    </item>
+    <item>
+      <title>SQL Building Blocks: CTEs, Views, and Constraints</title>
+      <link>https://uichan-lee.github.io/p/data-c101-data-c101-week-2/</link>
+      <guid isPermaLink="false">data-c101-data-c101-week-2</guid>
+      <pubDate>Tue, 08 Sep 2026 00:00:00 GMT</pubDate>
+      <category>Data Engineering</category>
+    </item>
+    <item>
+      <title>SQL and Relational Algebra: From Queries to Relations</title>
+      <link>https://uichan-lee.github.io/p/data-c101-data-c101-week-3/</link>
+      <guid isPermaLink="false">data-c101-data-c101-week-3</guid>
+      <pubDate>Tue, 08 Sep 2026 00:00:00 GMT</pubDate>
+      <category>Data Engineering</category>
+    </item>
+    <item>
+      <title>Choosing the Right Objective for Machine Learning</title>
+      <link>https://uichan-lee.github.io/p/data-144-data-144-introduction/</link>
+      <guid isPermaLink="false">data-144-data-144-introduction</guid>
+      <pubDate>Wed, 02 Sep 2026 00:00:00 GMT</pubDate>
+      <category>Data Science</category>
+    </item>
+    <item>
+      <title>Preparing Features and Labels for Machine Learning</title>
+      <link>https://uichan-lee.github.io/p/data-144-data-144-week-2/</link>
+      <guid isPermaLink="false">data-144-data-144-week-2</guid>
+      <pubDate>Wed, 02 Sep 2026 00:00:00 GMT</pubDate>
+      <category>Data Science</category>
+    </item>
+    <item>
+      <title>Data Engineering: Warehouses, Lakes, and Lakehouses</title>
+      <link>https://uichan-lee.github.io/p/data-c101-data-c101-week-1/</link>
+      <guid isPermaLink="false">data-c101-data-c101-week-1</guid>
+      <pubDate>Thu, 27 Aug 2026 00:00:00 GMT</pubDate>
+      <category>Data Engineering</category>
+    </item>
     <item>
       <title>반도체 산업 동향의 이해</title>
       <link>https://uichan-lee.github.io/p/others-%EB%B0%98%EB%8F%84%EC%B2%B4-%EC%82%B0%EC%97%85-%EB%8F%99%ED%96%A5%EC%9D%98-%EC%9D%B4%ED%95%B4/</link>
@@ -16,20 +107,12 @@
       <description>반도체의 정의, 제품의 종류와 특징, 반도체 산업의 구조와 글로벌 반도체 시장</description>
     </item>
     <item>
-      <title>DL 1 - Introduction</title>
+      <title>Neural Network Fundamentals</title>
       <link>https://uichan-lee.github.io/p/data-science-deep-learning-introduction-to-deep-learning-and-neural-networks/</link>
       <guid isPermaLink="false">data-science-deep-learning-introduction-to-deep-learning-and-neural-networks</guid>
       <pubDate>Sat, 20 Jun 2026 00:00:00 GMT</pubDate>
       <category>Data Science</category>
       <description>What is Deep Learning? Layer, Activation Function, Loss Function</description>
-    </item>
-    <item>
-      <title>Econometrics Overview</title>
-      <link>https://uichan-lee.github.io/p/envecon-c118-final-exam/</link>
-      <guid isPermaLink="false">envecon-c118-final-exam</guid>
-      <pubDate>Tue, 05 May 2026 00:00:00 GMT</pubDate>
-      <category>Econometrics</category>
-      <description>A capstone review of ENVECON C118: how causal economic questions are answered with potential outcomes, RCTs, OLS, DiD, IV, and RD — and the assumptions each design relies on.</description>
     </item>
     <item>
       <title>Fuzzy RD</title>
@@ -312,7 +395,7 @@
       <description>Econometric questions come in three flavors: descriptive, causal, and forecasting. The hardest are causal — because we only ever observe a sample, and selection bias can distort what we infer.</description>
     </item>
     <item>
-      <title>Clustering | Principal Component Analysis (PCA) | Singular Value Decomposition (SVD)</title>
+      <title>Clustering, PCA, and SVD</title>
       <link>https://uichan-lee.github.io/p/data-100-week-15/</link>
       <guid isPermaLink="false">data-100-week-15</guid>
       <pubDate>Mon, 08 Dec 2025 00:00:00 GMT</pubDate>
@@ -320,7 +403,7 @@
       <description>K-Means is the most popular clustering approach. We also cover PCA and SVD for dimensionality reduction and uncovering structure in high-dimensional data.</description>
     </item>
     <item>
-      <title>Logistic Regression II</title>
+      <title>Logistic Regression: Decision Rules and Evaluation</title>
       <link>https://uichan-lee.github.io/p/data-100-week-14/</link>
       <guid isPermaLink="false">data-100-week-14</guid>
       <pubDate>Mon, 01 Dec 2025 00:00:00 GMT</pubDate>
@@ -336,7 +419,7 @@
       <description>Sorting stability preserves the order of equivalent items. Radix sort exploits this — sorting digit by digit with a stable subroutine — to beat the O(N log N) comparison lower bound.</description>
     </item>
     <item>
-      <title>Logistic Regression I</title>
+      <title>Logistic Regression: Probabilities and Cross-Entropy</title>
       <link>https://uichan-lee.github.io/p/data-100-week-13/</link>
       <guid isPermaLink="false">data-100-week-13</guid>
       <pubDate>Mon, 24 Nov 2025 00:00:00 GMT</pubDate>
@@ -352,7 +435,7 @@
       <description>Insertion sort is extremely fast on nearly-sorted arrays (few inversions). Quicksort partitions around a pivot for an expected O(N log N) sort.</description>
     </item>
     <item>
-      <title>SQL II</title>
+      <title>SQL Keys, Aggregation, and Joins</title>
       <link>https://uichan-lee.github.io/p/data-100-week-12/</link>
       <guid isPermaLink="false">data-100-week-12</guid>
       <pubDate>Mon, 17 Nov 2025 00:00:00 GMT</pubDate>
@@ -360,7 +443,7 @@
       <description>Continuing SQL with GROUP BY, aggregate functions, primary and foreign keys, and a deeper look at SQL&apos;s declarative style.</description>
     </item>
     <item>
-      <title>Tries | Basic Sorts (Sorting I)</title>
+      <title>Tries and Comparison Sorting</title>
       <link>https://uichan-lee.github.io/p/cs-61b-week-11/</link>
       <guid isPermaLink="false">cs-61b-week-11</guid>
       <pubDate>Mon, 10 Nov 2025 00:00:00 GMT</pubDate>
@@ -368,7 +451,7 @@
       <description>When keys are strings, tries store each letter as a node in a tree for fast lookups. We also begin sorting with selection sort, heapsort, and merge sort.</description>
     </item>
     <item>
-      <title>Parameter Inference and the Bootstrap | SQL</title>
+      <title>Bootstrap Inference and SQL</title>
       <link>https://uichan-lee.github.io/p/data-100-week-11/</link>
       <guid isPermaLink="false">data-100-week-11</guid>
       <pubDate>Mon, 10 Nov 2025 00:00:00 GMT</pubDate>
@@ -416,7 +499,7 @@
       <description>Tree traversals (level, pre, in, post-order), then graph traversals (BFS, DFS) and common adjacency representations.</description>
     </item>
     <item>
-      <title>`sklearn` and Gradient Descent</title>
+      <title>Linear Models with scikit-learn and Gradient Descent</title>
       <link>https://uichan-lee.github.io/p/data-100-week-8/</link>
       <guid isPermaLink="false">data-100-week-8</guid>
       <pubDate>Mon, 20 Oct 2025 00:00:00 GMT</pubDate>
@@ -424,7 +507,7 @@
       <description>Fitting linear regression with sklearn, then learning gradient descent: from intuition (path of least resistance) to learning rates, convexity, and high-dimensional gradients.</description>
     </item>
     <item>
-      <title>Binary Search Tree | B-Trees | Left Leaning Red-Black Trees (LLRBs) | Priority Queues and Heaps</title>
+      <title>Balanced Search Trees and Priority Queues</title>
       <link>https://uichan-lee.github.io/p/cs-61b-week-7/</link>
       <guid isPermaLink="false">cs-61b-week-7</guid>
       <pubDate>Mon, 13 Oct 2025 00:00:00 GMT</pubDate>
@@ -440,7 +523,7 @@
       <description>OLS combines multiple linear regression with mean squared error. We derive the closed-form solution by projecting Y onto the column space of the design matrix X.</description>
     </item>
     <item>
-      <title>Asymptotic II | Asymptotic III | Extends, Sets, Maps, and BSTs</title>
+      <title>Recursive Runtime Analysis and Search Trees</title>
       <link>https://uichan-lee.github.io/p/cs-61b-week-6/</link>
       <guid isPermaLink="false">cs-61b-week-6</guid>
       <pubDate>Mon, 06 Oct 2025 00:00:00 GMT</pubDate>
@@ -456,7 +539,7 @@
       <description>The regression line is the unique straight line that minimizes the mean squared error of estimation among all straight lines.</description>
     </item>
     <item>
-      <title>Asymptotic I</title>
+      <title>Asymptotic Analysis and Disjoint Sets</title>
       <link>https://uichan-lee.github.io/p/cs-61b-week-5/</link>
       <guid isPermaLink="false">cs-61b-week-5</guid>
       <pubDate>Mon, 29 Sep 2025 00:00:00 GMT</pubDate>
@@ -464,7 +547,7 @@
       <description>Characterizing the runtimes of functions with Big-Theta notation — a first look at asymptotic analysis.</description>
     </item>
     <item>
-      <title>Visualization II</title>
+      <title>Visualizing Relationships and Sampling</title>
       <link>https://uichan-lee.github.io/p/data-100-week-5/</link>
       <guid isPermaLink="false">data-100-week-5</guid>
       <pubDate>Mon, 29 Sep 2025 00:00:00 GMT</pubDate>

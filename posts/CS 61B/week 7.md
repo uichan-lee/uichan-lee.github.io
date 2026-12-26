@@ -1,4 +1,4 @@
-> [!Opening Questions]
+> [!example]
 > #### 1
 > ![[Pasted image 20251006115959.png]]
 > **Q.** Let H(N) be the height of a tree with N nodes. Give H(N) in Big-Theta notation for "bushy" and "spindly" trees, respectively:
@@ -110,7 +110,7 @@ Examining a node costs us O(L) compares, but that's okay since L is constant.
 
 Observation: Splitting-trees (B-Tree) has perfect balance.
 ##### The Real Name for Splitting Trees is "B Trees"
-- B-trees of order L = 3 (Like we used today) are also called a 2-3-4 tree or a 2-4 tree.
+- B-trees of order L = 3 are also called a 2-3-4 tree or a 2-4 tree.
 	- "2-3-4" refers to the number of children that a node can have, e.g. a 2-3-4 tree node may have 2, 3, or 4 children.
 - B-trees of order L=2 are also called a 2-3 tree.
 

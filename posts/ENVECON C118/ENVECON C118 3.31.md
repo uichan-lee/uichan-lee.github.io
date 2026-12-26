@@ -1,7 +1,6 @@
-
 # DiD with Multiple Time Periods
 
-So far simple before/after DiD
+The simplest DiD design compares a treated and a control group before and after treatment.
 In practice, we usually have longer *panel data* (many units observed over many time periods)
 With more data, we can:
 - *test* for parallel pre-trends

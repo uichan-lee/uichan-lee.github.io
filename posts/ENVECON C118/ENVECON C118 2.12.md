@@ -1,4 +1,4 @@
-> [!QUIZ] Warm-Up
+> [!example] Worked Examples
 > ![[image-96.png]]
 > **Answer: 2. It becomes 8.0**
 > Original equation was saying that if height increases by *1cm*, weight increases by *0.08kg*. Since the unit of the dependent variable becomes 100 times larger, $\hat\beta_1$ must also become 100 times larger = *8.0kg*.
@@ -160,7 +160,7 @@ Adding assumption 5 can also show $Var(\hat\beta_j) = \frac{\sigma_u^2}{SST_j(1-
 
 > [!NOTE] Assumption 3: Multicollinearity
 > - **Definition**: Two variables are said to be perfectly multicollinear if one variable is a linear combination of the other variable (e.g. $x_2 = ax_1 + b$)
-> - **Intuition**: Think about including two variables in your regression (took `ENVECON C118` and didn't take `ENVECON C118`) and remember in the multiple linear regression framework we want to "hold all else constant".
+> - **Intuition**: Think about including two mutually exclusive indicators in a regression (participated in a program and did not participate in that program) and remember in the multiple linear regression framework we want to "hold all else constant".
 > - **Note**: some correlation between $X$ variables is normal
 > 	- only a problem when there is a perfect or near perfect (very high) correlation between $X$ variables
 > 	- with near multicollinearity, variance of our estimator $\hat\beta$ blows up

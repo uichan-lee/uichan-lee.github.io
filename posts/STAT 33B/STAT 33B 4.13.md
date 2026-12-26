@@ -1,6 +1,6 @@
 # Intro to Functions
 
-In this part, we describe:
+Understanding R functions involves:
 - the syntax for creating functions in R
 - the parts of an R function
 - various aspects about the arguments of functions

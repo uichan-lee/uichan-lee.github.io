@@ -1,6 +1,5 @@
-
 ****
-## Sep 1 
+## Java Collections
 ### Arrays (fixed-size)
 
 Java arrays are *fixed-size*, so we can't add or remove elements. 
@@ -85,7 +84,7 @@ public class Sets{
 ```
 
 - Java has two types of `Set`s, ==TreeSet== and ==HashSet==. `Treeset`keeps its elements in "sorted" order, and is fast. In contrast, `HashSet` does not have a defined "order", but is (usually) really fast. 
-- We will formalize these notions of "fast" later on in the course when we learn about asymptotic analysis. 
+- Asymptotic analysis gives a precise way to compare these runtime costs.
 - A `Set` cannot contain duplicate items. If we try to add an item already in the set, nothing happens. 
 
 ---
@@ -200,11 +199,11 @@ public static int minIndex(int[] numbers) throws Exception {
 ```
 
 ---
-## Sep 3
+## Primitive Types, References, and Memory
 
 **Primitive Types, Reference Types, and Linked Data Structures**
 
-##### Quiz
+##### Worked Examples
 ![[Pasted image 20250903161137.png]]
 > Answer: Yes
 
@@ -252,9 +251,9 @@ It will just create a 64 bit box for storing an integer array address.
 
 
 ---
-## Sep 5
+## Building a Linked List
 
-We can improve our implementation of `IntList` from last lecture
+A basic `IntList` implementation illustrates how nodes connect through references.
 
 ```java
 # Naked Linked List

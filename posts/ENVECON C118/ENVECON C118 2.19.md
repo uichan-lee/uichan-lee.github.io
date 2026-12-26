@@ -1,6 +1,5 @@
-
 > [!NOTE] Final Thoughts on Omitted Variable Bias
-> We've seen how omitting variables can lead to biased estimates of $\beta$
+> Omitting variables can lead to biased estimates of $\beta$
 > - This is a very common problem
 > - We almost never have enough data to control for everything important
 > - How could we ever hope to measure (without bias) things like ability, commitment, family connections? 

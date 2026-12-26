@@ -1,8 +1,8 @@
-# Expressions and Contitionals 
+# Expressions and Conditionals
 
 ## R Expressions
 
-R Code is composed of a series of *expressions*. So far, we've been using **simple expressions** like the following ones:
+R code is composed of a series of *expressions*. **Simple expressions** include the following:
 ```r
 # assignment statement
 a <- 12345

@@ -4,27 +4,27 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Econometrics Overview | Uichan Lee</title>
-  <meta name="description" content="A capstone review of ENVECON C118: how causal economic questions are answered with potential outcomes, RCTs, OLS, DiD, IV, and RD — and the assumptions each design relies on.">
+  <title>Data Engineering: Warehouses, Lakes, and Lakehouses | Uichan Lee</title>
+  <meta name="description" content="Data Engineering: Warehouses, Lakes, and Lakehouses — notes by Uichan Lee.">
   <meta name="author" content="Uichan Lee">
-  <link rel="canonical" href="https://uichan-lee.github.io/p/envecon-c118-final-exam/">
+  <link rel="canonical" href="https://uichan-lee.github.io/p/data-c101-data-c101-week-1/">
   <link rel="alternate" type="application/rss+xml" title="Uichan Lee — Posts" href="/feed.xml">
   <meta name="theme-color" content="#f8fafc" media="(prefers-color-scheme: light)">
   <meta name="theme-color" content="#0f172a" media="(prefers-color-scheme: dark)">
   <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='22' fill='%230f172a'/><text x='50' y='70' font-family='DM Sans, sans-serif' font-size='54' font-weight='700' fill='%23ffffff' text-anchor='middle'>UL</text></svg>">
   <meta property="og:type" content="article">
-  <meta property="og:url" content="https://uichan-lee.github.io/p/envecon-c118-final-exam/">
-  <meta property="og:title" content="Econometrics Overview">
-  <meta property="og:description" content="A capstone review of ENVECON C118: how causal economic questions are answered with potential outcomes, RCTs, OLS, DiD, IV, and RD — and the assumptions each design relies on.">
+  <meta property="og:url" content="https://uichan-lee.github.io/p/data-c101-data-c101-week-1/">
+  <meta property="og:title" content="Data Engineering: Warehouses, Lakes, and Lakehouses">
+  <meta property="og:description" content="Data Engineering: Warehouses, Lakes, and Lakehouses — notes by Uichan Lee.">
   <meta property="og:image" content="https://uichan-lee.github.io/assets/og-image.jpg">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
   <meta property="og:locale" content="en_US">
-  <meta property="article:published_time" content="2026-05-05">
+  <meta property="article:published_time" content="2026-08-27">
   <meta property="article:author" content="Uichan Lee">
   <meta name="twitter:card" content="summary_large_image">
-  <meta name="twitter:title" content="Econometrics Overview">
-  <meta name="twitter:description" content="A capstone review of ENVECON C118: how causal economic questions are answered with potential outcomes, RCTs, OLS, DiD, IV, and RD — and the assumptions each design relies on.">
+  <meta name="twitter:title" content="Data Engineering: Warehouses, Lakes, and Lakehouses">
+  <meta name="twitter:description" content="Data Engineering: Warehouses, Lakes, and Lakehouses — notes by Uichan Lee.">
   <meta name="twitter:image" content="https://uichan-lee.github.io/assets/og-image.jpg">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -32,7 +32,7 @@
   <link rel="preconnect" href="https://cdnjs.cloudflare.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,400;0,9..40,500;0,9..40,600;0,9..40,700;1,9..40,400&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="/css/style.css">
-  <script type="application/ld+json">{"@context":"https://schema.org","@type":"BlogPosting","headline":"Econometrics Overview","description":"A capstone review of ENVECON C118: how causal economic questions are answered with potential outcomes, RCTs, OLS, DiD, IV, and RD — and the assumptions each design relies on.","datePublished":"2026-05-05","dateModified":"2026-05-05","author":{"@type":"Person","name":"Uichan Lee","url":"https://uichan-lee.github.io/"},"publisher":{"@type":"Person","name":"Uichan Lee","url":"https://uichan-lee.github.io/"},"mainEntityOfPage":{"@type":"WebPage","@id":"https://uichan-lee.github.io/p/envecon-c118-final-exam/"},"inLanguage":"en","isPartOf":{"@type":"Blog","name":"Uichan Lee — Posts","url":"https://uichan-lee.github.io/#writings"},"articleSection":"Econometrics"}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"BlogPosting","headline":"Data Engineering: Warehouses, Lakes, and Lakehouses","description":"Data Engineering: Warehouses, Lakes, and Lakehouses — notes by Uichan Lee.","datePublished":"2026-08-27","dateModified":"2026-08-27","author":{"@type":"Person","name":"Uichan Lee","url":"https://uichan-lee.github.io/"},"publisher":{"@type":"Person","name":"Uichan Lee","url":"https://uichan-lee.github.io/"},"mainEntityOfPage":{"@type":"WebPage","@id":"https://uichan-lee.github.io/p/data-c101-data-c101-week-1/"},"inLanguage":"en","isPartOf":{"@type":"Blog","name":"Uichan Lee — Posts","url":"https://uichan-lee.github.io/#writings"},"articleSection":"Data Engineering"}</script>
   <!-- marked / KaTeX / highlight.js load on demand once the body renders (see js/main.js) -->
   <script>(function(){var t=localStorage.getItem('theme'),d=t==='dark'||(t!=='light'&&window.matchMedia('(prefers-color-scheme: dark)').matches);document.documentElement.setAttribute('data-theme',d?'dark':'light');})();</script>
 </head>
@@ -62,15 +62,15 @@
     <section class="section section-writings section-post">
       <div class="post-header">
         <a class="writing-back-btn" href="/#writings">&larr; Back to list</a>
-        <div class="post-meta"><time datetime="2026-05-05">May 5, 2026</time><span class="writing-card-tag">Econometrics</span><span class="post-reading-time">9 min read</span></div>
-        <h1 class="post-title">Econometrics Overview</h1>
-        <p class="post-summary">A capstone review of ENVECON C118: how causal economic questions are answered with potential outcomes, RCTs, OLS, DiD, IV, and RD — and the assumptions each design relies on.</p>
+        <div class="post-meta"><time datetime="2026-08-27">August 27, 2026</time><span class="writing-card-tag">Data Engineering</span><span class="post-reading-time">5 min read</span></div>
+        <h1 class="post-title">Data Engineering: Warehouses, Lakes, and Lakehouses</h1>
+
       </div>
       <div id="writing-toc-inline" class="writing-toc-inline" aria-label="Table of contents"></div>
       <article id="writing-content" class="writing-content"></article>
       <nav class="post-nav" aria-label="More posts">
-        <a class="post-nav-link post-nav-prev" href="/p/envecon-c118-envecon-c118-4-28/" rel="prev"><span class="post-nav-label">← Older</span><span class="post-nav-title">Fuzzy RD</span></a>
-        <a class="post-nav-link post-nav-next" href="/p/data-science-deep-learning-introduction-to-deep-learning-and-neural-networks/" rel="next"><span class="post-nav-label">Newer →</span><span class="post-nav-title">DL 1 - Introduction</span></a>
+        <a class="post-nav-link post-nav-prev" href="/p/others-%EB%B0%98%EB%8F%84%EC%B2%B4-%EC%82%B0%EC%97%85-%EB%8F%99%ED%96%A5%EC%9D%98-%EC%9D%B4%ED%95%B4/" rel="prev"><span class="post-nav-label">← Older</span><span class="post-nav-title">반도체 산업 동향의 이해</span></a>
+        <a class="post-nav-link post-nav-next" href="/p/data-144-data-144-week-2/" rel="next"><span class="post-nav-label">Newer →</span><span class="post-nav-title">Preparing Features and Labels for Machine Learning</span></a>
       </nav>
     </section>
     <nav id="writing-toc" class="writing-toc" aria-label="Table of contents"></nav>
@@ -80,7 +80,7 @@
     <p>© 2026 Uichan Lee</p>
   </footer>
 
-  <script>window.__POST__ = {"slug":"envecon-c118-final-exam","file":"posts/ENVECON C118/Final Exam.md","title":"Econometrics Overview","date":"2026-05-05","category":"econometrics"};</script>
+  <script>window.__POST__ = {"slug":"data-c101-data-c101-week-1","file":"posts/DATA C101/DATA C101 Week 1.md","title":"Data Engineering: Warehouses, Lakes, and Lakehouses","date":"2026-08-27","category":"data-engineering"};</script>
   <script src="/js/main.js"></script>
   <script data-goatcounter="https://uichan-portfolio.goatcounter.com/count"
           async src="//gc.zgo.at/count.js"></script>

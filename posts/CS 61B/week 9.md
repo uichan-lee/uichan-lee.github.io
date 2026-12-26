@@ -38,7 +38,7 @@ Priority Queue operation count, assuming binary heap based `PQ`:
 - Insertion: V, each costing O(log V) time.
 - Delete-min: V, each costing O(log V) time.
 - Decrease priority: O(E), each costing O(log V) time.
-	- Operation not discussed in lecture. 
+	- An additional operation on a disjoint-set structure.
 
 Overall runtime: $O(V*log(V) + V*log(V) + E*log(V))$
 Assuming E > V, this is just O(E log V) (Same as Dijkstra's)

@@ -1,4 +1,3 @@
-# Lecture
 ## What is Econometrics?
 
 ### Econometric Questions

@@ -1,4 +1,3 @@
-
 ![[image.png]]
 
 R provides several data structures, each suited for different kinds of data:
@@ -58,8 +57,8 @@ Other than the four types above (logical, integer, double, and character), there
 > - An **integer** vector holds integers (no decimal component)
 > - A **double** vector holds double precision ("real") numbers
 > - A **character** vector holds character strings
-> - A **complex** vector holds complex numbers (not in course material)
-> - A **raw** vector holds raw bytes (not in course material)
+> - A **complex** vector holds complex numbers
+> - A **raw** vector holds raw bytes
 
 
 Atomic vectors are contiguous cells of data with the following properties:

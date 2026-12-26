@@ -1,7 +1,5 @@
-
-## Visualization II
-Last time, we focused on visualizing distributions of one variable (i.e., **univariate** distributions)
-We are focusing on the relationships between variables in(i.e., **bivariate** or **multivariate** distributions).
+## Visualizing Relationships Between Variables
+**Univariate** plots describe a single variable. **Bivariate** and **multivariate** plots reveal relationships between variables.
 ![[Pasted image 20250923114147.png]]
 
 

@@ -119,7 +119,7 @@ If $\hat{\theta_1} >> 0$, we do have evidence that seeing the tutoring message *
 ---
 # SQL
 
-So far in Data 100, we've worked with data stored in `CSV` files. 
+`CSV` files store tabular data as plain text.
 Good for **moderately-sized data** that is **static** (i.e., unchanging)
 - No larger than ~10GB
 - For example, a weekly "snapshot" of data
@@ -134,7 +134,7 @@ SQL is a **special purpose programming language**, distinct from Python.
 - All inputs and outputs are **tables**
 - Introduced in the 1970s
 
-In Data 100, we will connect to SQL databases with **DuckDB** and **SQLite**. 
+**DuckDB** and **SQLite** support local SQL workflows.
 - Every SQL system is a bit different (MySQL, PostgreSQL, ...) Core functionality is shared.
 
 1. Load the SQL Module
@@ -145,7 +145,7 @@ In Data 100, we will connect to SQL databases with **DuckDB** and **SQLite**.
    We use `%sql` to tell Jupyter that this line represents SQL code, not Python code.
    `%sql duckdb:///data/example_duck.db --alias duck`
    
-   In Data 100, our database is stored in a local file. 
+   This example stores the database in a local file.
    In practice, you'd probably connect to a remote server. 
 	```Python
 	%%sql

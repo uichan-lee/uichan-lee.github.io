@@ -1,4 +1,4 @@
-# SQL II 
+# SQL Keys, Aggregation, and Joins
 
 - A **primary key** constraint tells SQL that the values in a column must **uniquely identify rows**.
 - A **foreign key** constraint tells SQL that all values in a column of a **child table** must exist in a primary key column of a **parent table**. No orphan records! 

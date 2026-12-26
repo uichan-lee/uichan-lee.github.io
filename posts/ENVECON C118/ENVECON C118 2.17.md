@@ -1,5 +1,3 @@
-# Lecture
-
 ## Adding Variables to Regression
 
 There can be three cases of adding a new variable. 

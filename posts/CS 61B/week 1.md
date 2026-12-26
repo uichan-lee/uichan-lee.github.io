@@ -1,6 +1,7 @@
 ---
 
 ---
+
 - Java is a *statically typed language*, meaning that every variable has a type that is known at compile time (you must specify it).
 ---
 **Java main function structure (in Main.java)**
@@ -13,7 +14,7 @@ public class Main{
 }
 ```
 ---
-**Assignment Git Process**
+**Git Workflow**
 [Git Guide](https://fa25.datastructur.es/resources/using-git/)
 ![[Pasted image 20250901143452.png]]
 

@@ -1,4 +1,3 @@
-
 ### Method Overloading in Java
 Java allows multiple methods with same name, but different parameters. 
 - This is called method **overloading**. 

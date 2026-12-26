@@ -16,11 +16,23 @@ what is specific to this repository.
 The split matters, and getting it backwards will either wipe generated pages or
 silently publish stale ones.
 
-**`sync.js` — owns Ricky's Obsidian vault.** Reads
-`~/Library/Mobile Documents/iCloud~md~obsidian/Documents/Main Vault`, copies the
-selected notes into `posts/`, and regenerates `js/writings.js`. It only runs on
-Ricky's machine; the vault path does not exist in CI or in any cloud
-environment. `sync.js` calls `build()` when it finishes.
+**`sync.js` — imports new notes from Ricky's Obsidian vault.** Reads
+`~/Library/Mobile Documents/iCloud~md~obsidian/Documents/Main Vault` without
+writing to it. `posts/` contains the editable publication copies: sync copies
+only missing selected Markdown files and never overwrites an existing article.
+Attachments are merged into the existing directories. Missing vault folders do
+not remove publication copies. Sync regenerates `js/writings.js` from the
+publication copies, then calls `build()`.
+
+Edit article bodies directly in `posts/`. Later vault edits do not automatically
+update existing articles; review and apply any relevant changes manually. Keep
+filenames and paths stable to preserve slugs and relative image references.
+Deleting an article from `posts/` alone does not unpublish it permanently: sync
+imports the file again if the selected source still exists. Exam/preparation
+notes are excluded by filename (`Exam`, `Midterm`, `Final`, `Final Review/Prep/Summary/Study Guide`,
+`Cheat Sheet`, and Korean exam names); sync also removes matching publication
+copies, while preserving vault originals. Useful worked examples inside an
+article remain publishable.
 
 **`build.js` — owns everything derived from the post list.** Reads only files
 committed to this repo (`js/writings.js` and `posts/**/*.md`) and writes:
@@ -36,7 +48,7 @@ from a fresh clone by anyone. Run it alone with `npm run build` after editing
 anything it consumes.
 
 ```
-npm run sync     # vault → posts/ + js/writings.js, then build()   (Ricky only)
+npm run sync     # import new notes, preserve edits, rebuild metadata + pages
 npm run build    # js/writings.js + posts/ → p/, search index, feeds
 npm run deploy   # sync, then commit and push everything
 ```
@@ -44,25 +56,37 @@ npm run deploy   # sync, then commit and push everything
 **Everything under `p/` is generated.** Never hand-edit a file there; the next
 `build.js` run deletes the whole directory and rewrites it.
 
+Fall 2026 DATA 144 and DATA C101 use the reviewed filename/date map in
+`TOPICS[].notes`; future notes require review before inclusion. DATA 144 Week 5
+(neural networks) is deferred because an existing article covers the topic.
+Dates use the first listed course meeting for each note (Week 2 makeup notes
+use September 8). Only referenced images are copied, checking course-local
+attachments before vault-wide attachments. Missing images stop sync before
+rewriting the post list.
+
+Vault originals remain unchanged. Keep publication-only edits in `posts/`.
+
 ### The empty-list guard
 
 `build()` returns early without touching anything when `js/writings.js` lists no
-posts. This is deliberate: without it, one `sync.js` run with iCloud not yet
-downloaded would produce an empty post list and delete all 65 post pages,
-`sitemap.xml` and `feed.xml` in one go. Do not remove that check.
+posts. Sync also returns without replacing `js/writings.js` when no publication
+copies or selected source notes are available. An unavailable vault must never
+clear the existing publication list or generated pages. Do not remove these
+checks.
 
 ---
 
 ## Post fields are derived — do not hand-edit them
 
 `js/writings.js` is regenerated on every sync. `loadExistingWritings()`
-(`sync.js:262`) carries exactly two fields across a regeneration:
+carries three fields across a regeneration:
 
 - `title` — and only when `title-overrides.json` does not already set one
 - `summary`
+- `date` — preserves the existing publication date
 
 **Every other field is recomputed and any manual edit to it is silently lost** —
-`slug`, `date`, `category`, `file`, `readingTime`. If a post needs a different
+`slug`, `category`, `file`, `readingTime`. If a post needs a different
 title, put it in `title-overrides.json`, keyed by slug; that file is the most
 explicit source and wins over both the extracted title and the preserved one.
 

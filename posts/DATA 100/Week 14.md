@@ -1,9 +1,9 @@
-# Logistic Regression II
+# Logistic Regression: Decision Rules and Evaluation
 
 
 
-### Recall
-[[🐻 UC Berkeley/Fall 2025/Courses/DATA 100/Notes/Week 13#^f2e4d9|Logistic Regression I]]
+### Model Overview
+[Logistic Regression I](/p/data-100-week-13/)
 
 > [!NOTE] Recall: Logistic regression with one input
 > **Logistic regression** fits a sigmoid to data with binary outcomes and numeric inputs. 

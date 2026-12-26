@@ -1,7 +1,3 @@
-> SFO -> ICN 비행을 하며 로컬 LLM (*qwen3.6-35b-a3b* model) 로 공부한 내용입니다.
-> 2026.05.18
-
----
 # Introduction
 
 ## Why Deep Learning? 
@@ -237,3 +233,8 @@ loss = -np.sum(y_true * np.log(probabilities + 1e-15)) # +1e-15 is to prevent lo
 print(f"Loss: {loss}")
 ```
 
+
+
+---
+> SFO -> ICN 비행을 하며 로컬 LLM (*qwen3.6-35b-a3b* model) 로 공부한 내용입니다.
+> 2026.05.18

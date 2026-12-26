@@ -1,4 +1,4 @@
-Last week, we implemented the *linked list*, `LList` [[🐻 UC Berkeley/Fall 2025/Courses/CS 61B/Notes/week 2#Sep 5|week 2]]
+A basic *singly linked list*, `LList`, supports efficient access at the front of the list.
 `LList` had fast runtime for removing the first element, but not last. 
 
 So, we can add a class variable `.last` for `LList`, to keep track of the last node of the list. 

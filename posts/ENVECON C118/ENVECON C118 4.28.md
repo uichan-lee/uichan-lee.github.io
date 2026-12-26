@@ -1,12 +1,12 @@
-> [!NOTE] Warm-Ups
-> ## Warm-up 1
+> [!NOTE] Worked Examples
+> ## Worked Example 1
 > ![[image-243.png]]
 > 
 > Answer: **3**
 > In RD, we only care about the jump at the cutoff, not the global fit. A high-order polynomial overfits noise far from the cutoff, causing the curve to behave erratically near the cutoff and potentially fabricating a discontinuity that doesn't exist. This is a bias-inducing distortion specific to RD, not just a simple variance increase.
 > 
 > ---
-> ## Warm-up 2
+> ## Worked Example 2
 > ![[image-244.png]]
 > 
 > Answer: **2**

@@ -1,7 +1,6 @@
 # F-Test
 
-So far...
-- Mostly focused on the **t-statistic** associated with any OLS coefficient
+A **t-statistic** tests a restriction on a single OLS coefficient.
 - Useful for testing whether the unkown parameter in the population is equal to any given constant (often 0)
 - We can also test hypotheses about a single *linear combination* of the $\beta_j$ by rearranging the equation and using a t-test. 
 

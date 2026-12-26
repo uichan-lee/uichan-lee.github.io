@@ -1,5 +1,4 @@
-
-> [!QUIZ] Warm Up
+> [!example] Worked Examples
 > ![[image-67.png]]
 > 
 > ---
@@ -9,7 +8,7 @@
 ### Parameter, Estimator, Estimand, Estimate
 ![[image-68.png]]
 
-> [!QUIZ] Terms in Practice
+> [!example] Terms in Practice
 > ![[image-69.png]]
 > 
 > ---

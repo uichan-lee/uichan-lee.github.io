@@ -1,4 +1,4 @@
-> [!QUESTION] Warm-Ups
+> [!QUESTION] Worked Examples
 > ### Question 1. 
 > ![[image-236.png]]
 > Answer: **3**. The right coefficient but standard errors that are **too small**. 
@@ -24,13 +24,13 @@
 
 The key challange in causal inference is finding a control group that is comparable to the treated group in all ways except for treatment status. 
 
-We've seen so far how to estimate causal effect when:
+Common causal identification strategies rely on conditions such as:
 - the treatment is literally randomly assigned 
 - the treatment is as-good-as-randomly assigned
 - selection bias is constant over time (parallel trends)
 - we have an as-good-as-random and excludable instrument
 
-Today we will see another strategy: **regression discontinuity** (RD)
+Another strategy is: **regression discontinuity** (RD)
 
 The idea behind RD is that sometimes treatment status is partially determined by whether a score is above/below a threshold. For example:
 - Students with test scores above a cutoff get admitted to a program

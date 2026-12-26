@@ -1,6 +1,4 @@
-# Lecture
-
-> [!Quiz]
+> [!example]
 > ![[image-30.png]]
 > **c. 0.99**
 > 
@@ -40,7 +38,7 @@ Update beliefs about $Y$ after observing $X$
 ## Independence
 ![[image-32.png]]
 
-> [!Quiz] Independence Quiz
+> [!example] Independence Example
 > ![[image-33.png]]
 > ![[image-34.png]]
 > 
@@ -78,7 +76,7 @@ Update beliefs about $Y$ after observing $X$
 - *Important fact*: The expectation operator is <u>linear</u>
   $$E[a+bX] = a+bE[X] $$for constants a, b
 
-> [!QUIZ]
+> [!example]
 > ![[image-41.png]]
 > If we take simple mean by $E[X] = \frac{5+10+150}{3}=55$
 > 
@@ -135,7 +133,7 @@ $$
 
 
 ---
-# DA 3
+# Data Transformation in R
 
 ## R - Data Transformation
 

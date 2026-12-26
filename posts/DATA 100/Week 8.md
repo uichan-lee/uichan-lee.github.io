@@ -1,6 +1,5 @@
-# `sklearn` and Gradient Descent
+# Linear Models with scikit-learn and Gradient Descent
 [Slide](https://docs.google.com/presentation/d/1LjGudc2zz37J5S8VzK8-lKJxqcP8stoMevBK7fvShHA/edit?slide=id.g2fa1b702420_0_193#slide=id.g2fa1b702420_0_193)
-[Demo](25-student/lecture/lec14/lec14.ipynb)
 
 **Calculating OLS with the Normal Equation**
 
@@ -32,10 +31,12 @@ model.intercept_
 model.coef_
 ```
 ![[Pasted image 20251014123442.png|300]]
---- 
+
+---
+
 ## Gradient Descent
 We're looking for the value $\hat{\theta}$ that minimizes our loss function.
-In this lecture (doc), we will consider the loss function graph when there is <u>only one parameter</u> (excluding the bias term, $\hat{\theta_0}$).
+To visualize gradient descent, consider a loss function with <u>only one parameter</u> (excluding the bias term, $\hat{\theta_0}$).
 
 But for now, let's think about a general graph $x, f(x)$. 
 
@@ -67,7 +68,7 @@ When we step left or right to move our point downhill, <u>how big of a step</u> 
 
 > [!Note]
 > The value of $\alpha$ is between (0, 1)
-> In Data 100, the learning rate is constant. $\alpha$ could also decrease over time, or *decay*.
+> A simple implementation uses a constant learning rate. $\alpha$ could also decrease over time, or *decay*.
 
 **Improved Algorithm (with learning rate $\alpha$):**
 ![[Pasted image 20251014115317.png|500]]

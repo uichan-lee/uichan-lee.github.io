@@ -1,4 +1,3 @@
-
 ## Asymptotic I
 Our goal is to somehow <u>characterize the runtimes</u> of the functions.
 - Characterization should be **simple** and **mathematically rigorous**.

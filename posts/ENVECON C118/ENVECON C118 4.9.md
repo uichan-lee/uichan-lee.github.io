@@ -1,4 +1,4 @@
->[!QUESTION] Warm-Up
+>[!QUESTION] Worked Examples
 >![[image-218.png]]
 >Answer: **3. Relevance ($Cov(Z_i,X_i)\neq 0$)**
 
@@ -106,7 +106,7 @@ When the first stage is **weak** ($\hat \pi$ close to zero), problems multiply:
 ---
 # From One Instrument to Many
 
-So far one instrument $Z_i$ for one endogenous variable $X_i$
+A basic IV setup uses one instrument $Z_i$ for one endogenous variable $X_i$.
 In some cases, we may have more than one instrument that we think satisfies as-good-as-random assignemnt and exclusion
 
 ![[image-230.png]]

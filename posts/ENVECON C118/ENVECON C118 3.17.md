@@ -1,8 +1,8 @@
 # Difference-in-Differences
 
-### Warm-Up Questions
+### Worked Examples
 
-> [!QUIZ] Warm-Up
+> [!example] Worked Examples
 > **Q1**
 > ![[image-162.png]]
 > 
@@ -27,7 +27,7 @@
 >The apartment complex brings new residents who might be more likely to bike *independently* of the bike lane. This **confounding event** means the treatment street would have seen more cycling even without the bike lane – violating *parallel trends*.
 
 
-## Recap: DiD Estimator & Parallel Trends
+## DiD Estimator and Parallel Trends
 
 ### The DiD Estimator
 

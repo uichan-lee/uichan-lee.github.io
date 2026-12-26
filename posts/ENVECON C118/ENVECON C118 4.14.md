@@ -4,7 +4,7 @@
 > 2. **Exclusion**: $Z$ affects $Y$ only through $X$, with no back-door channels, <u>Not Testable</u>; requires an argument. 
 > 3. **Monotonicity**: $Z$ pushes everyone in the same direction (or leaves them unchanged)*no defiers*. Needed to interpret the estimand as a **LATE**. <u>Also Not Testable</u>.
 
-> [!Question] Warm-up
+> [!Question] Worked Examples
 > **Q1.** A researcher uses a randomized lottery offer fo Medicaid as an instrument for actual Medicaid enrollment. The first-stage regression of enrollment on the lottery offer yields a coefficient of $\hat \pi = 0.25$ with a first-stage F-statistic of $F = 85$. The reduced-form regression of an outcome $Y$ on the lottery offer yields a coefficient of $-0.10$. What is the Wald / 2SLS estimate of the effect of enrollment of $Y$? 
 > 1. -0.025
 > 2. -0.10
@@ -152,9 +152,9 @@ Their first-stage regression instruments PM2.5 with a set of dummy variables ind
 
 ---
 
-## Preview: Regression Discontinuity (RD)
+## Regression Discontinuity (RD)
 
-### The Causal Inference Toolkit So Far
+### Comparing Causal Inference Methods
 
 |Method|Key Assumption|
 |---|---|
@@ -162,7 +162,7 @@ Their first-stage regression instruments PM2.5 with a set of dummy variables ind
 |**Natural Experiment**|Treatment is _as good as_ randomly assigned|
 |**Difference-in-Differences**|Selection bias is constant over time (parallel trends)|
 |**Instrumental Variables**|As-good-as-random assignment of an excludable instrument|
-|**Regression Discontinuity**|← next tool|
+|**Regression Discontinuity**|Continuity of potential outcomes at a treatment cutoff|
 
 ### Basic Idea
 
@@ -184,4 +184,4 @@ The intuition: people just above and just below the threshold are very similar �
 - **Control group**: the same individuals just before the threshold, or people around their 20th and 22nd birthdays (where no discontinuity appears)
 - This provides a natural comparison — people who suddenly gain legal access to alcohol vs. the same people moments before
 
-> [!NOTE] Key Takeaway RD exploits the idea that near a threshold, assignment to treatment is essentially random. We'll dig into the assumptions, estimation, and potential pitfalls next class.
+> [!NOTE] Key Takeaway RD exploits the idea that near a threshold, assignment to treatment is essentially random. The interpretation depends on continuity assumptions and the absence of other changes at the same cutoff.

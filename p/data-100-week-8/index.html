@@ -4,7 +4,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>`sklearn` and Gradient Descent | Uichan Lee</title>
+  <title>Linear Models with scikit-learn and Gradient Descent | Uichan Lee</title>
   <meta name="description" content="Fitting linear regression with sklearn, then learning gradient descent: from intuition (path of least resistance) to learning rates, convexity, and high-dimensional gradients.">
   <meta name="author" content="Uichan Lee">
   <link rel="canonical" href="https://uichan-lee.github.io/p/data-100-week-8/">
@@ -14,7 +14,7 @@
   <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='22' fill='%230f172a'/><text x='50' y='70' font-family='DM Sans, sans-serif' font-size='54' font-weight='700' fill='%23ffffff' text-anchor='middle'>UL</text></svg>">
   <meta property="og:type" content="article">
   <meta property="og:url" content="https://uichan-lee.github.io/p/data-100-week-8/">
-  <meta property="og:title" content="`sklearn` and Gradient Descent">
+  <meta property="og:title" content="Linear Models with scikit-learn and Gradient Descent">
   <meta property="og:description" content="Fitting linear regression with sklearn, then learning gradient descent: from intuition (path of least resistance) to learning rates, convexity, and high-dimensional gradients.">
   <meta property="og:image" content="https://uichan-lee.github.io/assets/og-image.jpg">
   <meta property="og:image:width" content="1200">
@@ -23,7 +23,7 @@
   <meta property="article:published_time" content="2025-10-20">
   <meta property="article:author" content="Uichan Lee">
   <meta name="twitter:card" content="summary_large_image">
-  <meta name="twitter:title" content="`sklearn` and Gradient Descent">
+  <meta name="twitter:title" content="Linear Models with scikit-learn and Gradient Descent">
   <meta name="twitter:description" content="Fitting linear regression with sklearn, then learning gradient descent: from intuition (path of least resistance) to learning rates, convexity, and high-dimensional gradients.">
   <meta name="twitter:image" content="https://uichan-lee.github.io/assets/og-image.jpg">
   <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -32,7 +32,7 @@
   <link rel="preconnect" href="https://cdnjs.cloudflare.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,400;0,9..40,500;0,9..40,600;0,9..40,700;1,9..40,400&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="/css/style.css">
-  <script type="application/ld+json">{"@context":"https://schema.org","@type":"BlogPosting","headline":"`sklearn` and Gradient Descent","description":"Fitting linear regression with sklearn, then learning gradient descent: from intuition (path of least resistance) to learning rates, convexity, and high-dimensional gradients.","datePublished":"2025-10-20","dateModified":"2025-10-20","author":{"@type":"Person","name":"Uichan Lee","url":"https://uichan-lee.github.io/"},"publisher":{"@type":"Person","name":"Uichan Lee","url":"https://uichan-lee.github.io/"},"mainEntityOfPage":{"@type":"WebPage","@id":"https://uichan-lee.github.io/p/data-100-week-8/"},"inLanguage":"en","isPartOf":{"@type":"Blog","name":"Uichan Lee — Posts","url":"https://uichan-lee.github.io/#writings"},"articleSection":"Data Science"}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"BlogPosting","headline":"Linear Models with scikit-learn and Gradient Descent","description":"Fitting linear regression with sklearn, then learning gradient descent: from intuition (path of least resistance) to learning rates, convexity, and high-dimensional gradients.","datePublished":"2025-10-20","dateModified":"2025-10-20","author":{"@type":"Person","name":"Uichan Lee","url":"https://uichan-lee.github.io/"},"publisher":{"@type":"Person","name":"Uichan Lee","url":"https://uichan-lee.github.io/"},"mainEntityOfPage":{"@type":"WebPage","@id":"https://uichan-lee.github.io/p/data-100-week-8/"},"inLanguage":"en","isPartOf":{"@type":"Blog","name":"Uichan Lee — Posts","url":"https://uichan-lee.github.io/#writings"},"articleSection":"Data Science"}</script>
   <!-- marked / KaTeX / highlight.js load on demand once the body renders (see js/main.js) -->
   <script>(function(){var t=localStorage.getItem('theme'),d=t==='dark'||(t!=='light'&&window.matchMedia('(prefers-color-scheme: dark)').matches);document.documentElement.setAttribute('data-theme',d?'dark':'light');})();</script>
 </head>
@@ -63,13 +63,13 @@
       <div class="post-header">
         <a class="writing-back-btn" href="/#writings">&larr; Back to list</a>
         <div class="post-meta"><time datetime="2025-10-20">October 20, 2025</time><span class="writing-card-tag">Data Science</span><span class="post-reading-time">4 min read</span></div>
-        <h1 class="post-title">`sklearn` and Gradient Descent</h1>
+        <h1 class="post-title">Linear Models with scikit-learn and Gradient Descent</h1>
         <p class="post-summary">Fitting linear regression with sklearn, then learning gradient descent: from intuition (path of least resistance) to learning rates, convexity, and high-dimensional gradients.</p>
       </div>
       <div id="writing-toc-inline" class="writing-toc-inline" aria-label="Table of contents"></div>
       <article id="writing-content" class="writing-content"></article>
       <nav class="post-nav" aria-label="More posts">
-        <a class="post-nav-link post-nav-prev" href="/p/cs-61b-week-7/" rel="prev"><span class="post-nav-label">← Older</span><span class="post-nav-title">Binary Search Tree | B-Trees | Left Leaning Red-Black Trees (LLRBs) | Priority Queues and Heaps</span></a>
+        <a class="post-nav-link post-nav-prev" href="/p/cs-61b-week-7/" rel="prev"><span class="post-nav-label">← Older</span><span class="post-nav-title">Balanced Search Trees and Priority Queues</span></a>
         <a class="post-nav-link post-nav-next" href="/p/cs-61b-week-8/" rel="next"><span class="post-nav-label">Newer →</span><span class="post-nav-title">Trees and Traversals | Graph Traversals and Implementations</span></a>
       </nav>
     </section>
@@ -80,7 +80,7 @@
     <p>© 2026 Uichan Lee</p>
   </footer>
 
-  <script>window.__POST__ = {"slug":"data-100-week-8","file":"posts/DATA 100/Week 8.md","title":"`sklearn` and Gradient Descent","date":"2025-10-20","category":"ml-ds"};</script>
+  <script>window.__POST__ = {"slug":"data-100-week-8","file":"posts/DATA 100/Week 8.md","title":"Linear Models with scikit-learn and Gradient Descent","date":"2025-10-20","category":"ml-ds"};</script>
   <script src="/js/main.js"></script>
   <script data-goatcounter="https://uichan-portfolio.goatcounter.com/count"
           async src="//gc.zgo.at/count.js"></script>

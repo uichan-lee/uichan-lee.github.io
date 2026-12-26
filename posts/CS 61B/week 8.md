@@ -164,7 +164,7 @@ Total runtime to iterate over all neighbors of `v` is $\theta(V)$.
 ![[Pasted image 20251018145210.png]]
 
 
-> [!Quiz]
+> [!example]
 > ![[Pasted image 20251018150252.png]]
 > ---
 > **A: $\theta(V + E)$** (All cases)

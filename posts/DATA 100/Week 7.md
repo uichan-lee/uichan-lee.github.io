@@ -63,7 +63,7 @@ The set of all possible linear combinations of the columns of $\mathbb{X}$ is ca
 - If each column of $\mathbb{X}$ has length **n**, $span(\mathbb{X})$ is a subspace of $\mathbb{R}^n$.
 
 ##### Matrix-Vector Multiplication #LinearAlgebra 
-So far, we've thought of our model as horizontally stacked predictions per datapoint. 
+A regression model can be written as a collection of predictions, one per data point.
 ![[Pasted image 20251009151730.png]]
 
 However, we can also think of matrix-vector multiplication by columns. 
@@ -125,7 +125,7 @@ Two scenarios where $\mathbb{X}$ is not **full column rank**:
 >    residual: $e=Y-\hat{Y}$ is orthogonal to the column space of X.
 
 ---
-# Discussion
+# The Geometry of Least Squares
 
 [Slides](https://docs.google.com/presentation/d/1jtUsX7SaXh1L4bsNaH9Ye5hj5lRHavqeLffa1WfZyh0/edit?slide=id.g385a59f2f9a_0_2939#slide=id.g385a59f2f9a_0_2939)
 ![[Pasted image 20251007141748.png]]

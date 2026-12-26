@@ -1,6 +1,6 @@
 # Hash Tables 
 
-We've now seen several implementations of the Set (or Map) ADT.
+Several data structures can implement the Set or Map abstract data type.
  ![[image.png]]
 
 > [!info] Hash Tables
@@ -117,7 +117,7 @@ The largest possible value for Chinese characters is **40,959**, so we'd need to
 ![[image-10.png]]
 
 ##### Integer Overflow 
-So far, we've tried to map any possible string to a unique integer.
+Mapping strings to integers is one step toward constructing a hash function.
 - But in Java, there are only finitely many integers. 
 
 That is, we tried to map **守门员** as a base 40959 number, yielding **39,312,024,869,368**, that doesn't exist in Java as an int. 

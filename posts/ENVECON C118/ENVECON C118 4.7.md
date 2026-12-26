@@ -1,7 +1,7 @@
 # Instrumental Variables
 
-So far we've estimated causal effects when "treatment" is as-good-as randomly assigned conditional on observable characteristics (experiments, natural experiments)
-Or when selection bias is constant over time (DiD)
+Causal effects can be estimated when "treatment" is as-good-as randomly assigned conditional on observable characteristics (experiments, natural experiments)
+Another approach assumes selection bias is constant over time (DiD).
 
 But sometimes these assumptions won't be plausible:
 - Unobserverd confounding variables

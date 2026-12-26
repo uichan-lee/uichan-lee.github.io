@@ -115,7 +115,7 @@ $$
 
 # Sampling Distributions of $\hat\beta$
 
-So far we've been doing hypothesis tests and CIs for *sample means* and *differences in means*
+Hypothesis tests and confidence intervals apply to *sample means* and *differences in means*, as well as regression coefficients.
 In practice often want to test hypotheses about **regression coefficients** $\beta_j$
 
 Good news: the same machinery applies!

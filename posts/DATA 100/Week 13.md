@@ -1,4 +1,4 @@
-> [!NOTE] Course Evaluations Research 
+> [!NOTE] Example: Bias in Course Evaluations
 > Four large classes, two male + two female instructors with lots of experience. 
 > Randomize students within each course:
 > 1. Standard Evaluation
@@ -15,20 +15,19 @@
 > 
 > This is **concerning**, especially since evaluations often influence re-hiring and promotion. 
 > 
-> How do we combat these limitations? 
-> - **Awareness**. Hunger, sleep, weather, and other biases may influence your judgement. 
-> - Think **big picture**. Don't fixate on the most recent lecture or little annoyances.
-> - It's good to complain! Just be **constructive**. "I didn't like X; I would have preferred Y."
+> Implications for interpreting evaluations:
+> - **Awareness** matters: hunger, sleep, weather, and other factors may influence judgments.
+> - Individual ratings may reflect recent experiences rather than overall teaching quality.
+> - Specific, constructive feedback can be more informative than a rating alone.
 
 ---
-# Logistic Regression I
+# Logistic Regression: Probabilities and Cross-Entropy
 
-^f2e4d9
 
 ## Regression vs. Classification
-Up until this point, we have been working exclusively with **linear regression**. 
+**Linear regression** predicts numerical outcomes; classification addresses categorical outcomes.
 
-#### So Far: Regression
+#### Regression
 In regression, we use quantitative features to predict a **numeric unbounded output**. 
 ![[Pasted image 20251119143334.png]]
 Examples:
@@ -36,7 +35,7 @@ Examples:
 - Predict **mpg** from hp
 - Predict **goal difference** from turnover %
 
-#### Now: Classification
+#### Classification
 In **classification**, we use quantitative features to predict qualitative (categorical) output.
 Examples:
 - Predict **day of week** from total bill

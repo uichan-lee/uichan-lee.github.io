@@ -7,8 +7,8 @@
 //   sitemap.xml, feed.xml via feeds.js
 //
 // Deliberately reads only what is committed to this repo — js/writings.js and
-// posts/**/*.md — and never Ricky's Obsidian vault. sync.js owns the vault and
-// writes js/writings.js + posts/; this file turns that into the published site.
+// posts/**/*.md — and never Ricky's Obsidian vault. sync.js imports new vault
+// notes, preserves edited posts/, and writes js/writings.js.
 // Keeping the two separate means the site can be rebuilt from a fresh clone,
 // by CI or by anyone, without the vault being present.
 //

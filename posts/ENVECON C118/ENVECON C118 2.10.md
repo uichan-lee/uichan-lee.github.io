@@ -1,16 +1,16 @@
-> [!QUIZ]
-> **Warm-up 1**
+> [!example]
+> **Worked Example 1**
 > ![[image-82.png]]
 > Answer: 2
 > ---
-> **Warm-up 2** 
+> **Worked Example 2**
 > ![[image-83.png]]
 > Answer: 3
 > 
 > $R^2$ (Coefficient of Determination) is a measure used in regression analysis to determine how well the statistical model predicts an outcome. 
 > **Mathematical Meaning**: It represents the <u>proportion of the variance</u> for a dependent variable (test scores) that's explained by an independent variable (class size) in a regression model.
 
-## Regression Recap
+## Regression Interpretation
 ![[image-84.png]]
 ($\hat\sigma_x$ on the denominator)
 

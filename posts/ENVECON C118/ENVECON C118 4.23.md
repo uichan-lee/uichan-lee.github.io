@@ -1,4 +1,4 @@
-## Review: Continuity Assumption
+## The Continuity Assumption
 
 - The continuity assumption is a statement about *potential outcomes* at the cutoff.
 - The potential outcome function can slope, curve, or trend however they like
@@ -15,7 +15,7 @@ Two Ways Continuity Fails:
 
 # Estimating RD in Practice
 
-Last time we showed that under continuity:
+Under continuity, the discontinuity in observed outcomes identifies the causal effect at the cutoff:
 $$
 \tau_{RD} = \lim_{r\downarrow c}E[Y_i|R_r=r] - \lim_{r\uparrow c}E[Y_i|R_r=r] = E[Y_i(1) - Y_i(0)|R_i=r]
 $$

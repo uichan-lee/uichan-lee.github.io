@@ -3,6 +3,7 @@ const writingCategories = {
   "r-programming": "R Programming",
   "data-structures-algorithms": "Data Structures/Algorithms",
   "ml-ds": "Data Science",
+  "data-engineering": "Data Engineering",
   "others": "Others"
 };
 
@@ -65,7 +66,7 @@ const writings = [
   },
   {
     "slug": "cs-61b-week-5",
-    "title": "Asymptotic I",
+    "title": "Asymptotic Analysis and Disjoint Sets",
     "date": "2025-09-29",
     "summary": "Characterizing the runtimes of functions with Big-Theta notation — a first look at asymptotic analysis.",
     "file": "posts/CS 61B/week 5.md",
@@ -73,7 +74,7 @@ const writings = [
   },
   {
     "slug": "data-100-week-5",
-    "title": "Visualization II",
+    "title": "Visualizing Relationships and Sampling",
     "date": "2025-09-29",
     "summary": "Moving from univariate to bivariate and multivariate visualizations: scatter plots, hex plots, and techniques for handling overplotting.",
     "file": "posts/DATA 100/Week 5.md",
@@ -81,7 +82,7 @@ const writings = [
   },
   {
     "slug": "cs-61b-week-6",
-    "title": "Asymptotic II | Asymptotic III | Extends, Sets, Maps, and BSTs",
+    "title": "Recursive Runtime Analysis and Search Trees",
     "date": "2025-10-06",
     "summary": "Big-O as 'less than or equal' (vs. Big-Theta's 'equals'), recursive runtime analysis, and an introduction to inheritance, Sets, Maps, and BSTs.",
     "file": "posts/CS 61B/week 6.md",
@@ -97,7 +98,7 @@ const writings = [
   },
   {
     "slug": "cs-61b-week-7",
-    "title": "Binary Search Tree | B-Trees | Left Leaning Red-Black Trees (LLRBs) | Priority Queues and Heaps",
+    "title": "Balanced Search Trees and Priority Queues",
     "date": "2025-10-13",
     "summary": "From BSTs to self-balancing B-trees and left-leaning red-black trees, plus priority queues backed by heaps.",
     "file": "posts/CS 61B/week 7.md",
@@ -121,7 +122,7 @@ const writings = [
   },
   {
     "slug": "data-100-week-8",
-    "title": "`sklearn` and Gradient Descent",
+    "title": "Linear Models with scikit-learn and Gradient Descent",
     "date": "2025-10-20",
     "summary": "Fitting linear regression with sklearn, then learning gradient descent: from intuition (path of least resistance) to learning rates, convexity, and high-dimensional gradients.",
     "file": "posts/DATA 100/Week 8.md",
@@ -161,7 +162,7 @@ const writings = [
   },
   {
     "slug": "cs-61b-week-11",
-    "title": "Tries | Basic Sorts (Sorting I)",
+    "title": "Tries and Comparison Sorting",
     "date": "2025-11-10",
     "summary": "When keys are strings, tries store each letter as a node in a tree for fast lookups. We also begin sorting with selection sort, heapsort, and merge sort.",
     "file": "posts/CS 61B/week 11.md",
@@ -169,7 +170,7 @@ const writings = [
   },
   {
     "slug": "data-100-week-11",
-    "title": "Parameter Inference and the Bootstrap | SQL",
+    "title": "Bootstrap Inference and SQL",
     "date": "2025-11-10",
     "summary": "The bootstrap resamples our data with replacement to quantify uncertainty around an estimate, enabling confidence intervals and hypothesis testing. We also introduce SQL for working with databases.",
     "file": "posts/DATA 100/Week 11.md",
@@ -185,7 +186,7 @@ const writings = [
   },
   {
     "slug": "data-100-week-12",
-    "title": "SQL II",
+    "title": "SQL Keys, Aggregation, and Joins",
     "date": "2025-11-17",
     "summary": "Continuing SQL with GROUP BY, aggregate functions, primary and foreign keys, and a deeper look at SQL's declarative style.",
     "file": "posts/DATA 100/Week 12.md",
@@ -201,7 +202,7 @@ const writings = [
   },
   {
     "slug": "data-100-week-13",
-    "title": "Logistic Regression I",
+    "title": "Logistic Regression: Probabilities and Cross-Entropy",
     "date": "2025-11-24",
     "summary": "Moving from linear regression to classification: logistic regression models the probability of a binary outcome with the sigmoid function.",
     "file": "posts/DATA 100/Week 13.md",
@@ -209,7 +210,7 @@ const writings = [
   },
   {
     "slug": "data-100-week-14",
-    "title": "Logistic Regression II",
+    "title": "Logistic Regression: Decision Rules and Evaluation",
     "date": "2025-12-01",
     "summary": "Turning logistic regression's probabilities into class predictions via a decision boundary, and evaluating classifiers with accuracy, precision, recall, and ROC curves.",
     "file": "posts/DATA 100/Week 14.md",
@@ -217,7 +218,7 @@ const writings = [
   },
   {
     "slug": "data-100-week-15",
-    "title": "Clustering | Principal Component Analysis (PCA) | Singular Value Decomposition (SVD)",
+    "title": "Clustering, PCA, and SVD",
     "date": "2025-12-08",
     "summary": "K-Means is the most popular clustering approach. We also cover PCA and SVD for dimensionality reduction and uncovering structure in high-dimensional data.",
     "file": "posts/DATA 100/Week 15.md",
@@ -504,14 +505,6 @@ const writings = [
     "category": "econometrics"
   },
   {
-    "slug": "envecon-c118-final-exam",
-    "title": "Econometrics Overview",
-    "date": "2026-05-05",
-    "summary": "A capstone review of ENVECON C118: how causal economic questions are answered with potential outcomes, RCTs, OLS, DiD, IV, and RD — and the assumptions each design relies on.",
-    "file": "posts/ENVECON C118/Final Exam.md",
-    "category": "econometrics"
-  },
-  {
     "slug": "others-반도체-산업-동향의-이해",
     "title": "반도체 산업 동향의 이해",
     "date": "2026-06-20",
@@ -521,10 +514,114 @@ const writings = [
   },
   {
     "slug": "data-science-deep-learning-introduction-to-deep-learning-and-neural-networks",
-    "title": "DL 1 - Introduction",
+    "title": "Neural Network Fundamentals",
     "date": "2026-06-20",
     "summary": "What is Deep Learning? Layer, Activation Function, Loss Function",
     "file": "posts/Data Science/Deep Learning/Introduction to Deep Learning and Neural Networks.md",
+    "category": "ml-ds"
+  },
+  {
+    "slug": "data-c101-data-c101-week-1",
+    "title": "Data Engineering: Warehouses, Lakes, and Lakehouses",
+    "date": "2026-08-27",
+    "summary": "",
+    "file": "posts/DATA C101/DATA C101 Week 1.md",
+    "category": "data-engineering"
+  },
+  {
+    "slug": "data-144-data-144-introduction",
+    "title": "Choosing the Right Objective for Machine Learning",
+    "date": "2026-09-02",
+    "summary": "",
+    "file": "posts/DATA 144/DATA 144 Introduction.md",
+    "category": "ml-ds"
+  },
+  {
+    "slug": "data-144-data-144-week-2",
+    "title": "Preparing Features and Labels for Machine Learning",
+    "date": "2026-09-02",
+    "summary": "",
+    "file": "posts/DATA 144/DATA 144 Week 2.md",
+    "category": "ml-ds"
+  },
+  {
+    "slug": "data-c101-data-c101-week-2",
+    "title": "SQL Building Blocks: CTEs, Views, and Constraints",
+    "date": "2026-09-08",
+    "summary": "",
+    "file": "posts/DATA C101/DATA C101 Week 2.md",
+    "category": "data-engineering"
+  },
+  {
+    "slug": "data-c101-data-c101-week-3",
+    "title": "SQL and Relational Algebra: From Queries to Relations",
+    "date": "2026-09-08",
+    "summary": "",
+    "file": "posts/DATA C101/DATA C101 Week 3.md",
+    "category": "data-engineering"
+  },
+  {
+    "slug": "data-144-data-144-week-3",
+    "title": "K-Means, Clustering Quality, and Silhouette Scores",
+    "date": "2026-09-09",
+    "summary": "",
+    "file": "posts/DATA 144/DATA 144 Week 3.md",
+    "category": "ml-ds"
+  },
+  {
+    "slug": "data-c101-data-c101-week-4",
+    "title": "SQL Performance: Indexes and Query Plans",
+    "date": "2026-09-15",
+    "summary": "",
+    "file": "posts/DATA C101/DATA C101 Week 4.md",
+    "category": "data-engineering"
+  },
+  {
+    "slug": "data-144-data-144-week-4",
+    "title": "Decision Trees: Impurity, Splits, and Overfitting",
+    "date": "2026-09-16",
+    "summary": "",
+    "file": "posts/DATA 144/DATA 144 Week 4.md",
+    "category": "ml-ds"
+  },
+  {
+    "slug": "data-c101-data-c101-week-5",
+    "title": "Query Execution: Join Orders and Physical Operators",
+    "date": "2026-09-22",
+    "summary": "",
+    "file": "posts/DATA C101/DATA C101 Week 5.md",
+    "category": "data-engineering"
+  },
+  {
+    "slug": "data-c101-data-c101-week-6",
+    "title": "Data Models, Structural Transformations, and Type Inference",
+    "date": "2026-09-29",
+    "summary": "",
+    "file": "posts/DATA C101/DATA C101 Week 6.md",
+    "category": "data-engineering"
+  },
+  {
+    "slug": "data-144-data-144-week-6",
+    "title": "Evaluating Models with Metrics and Cross-Validation",
+    "date": "2026-09-30",
+    "summary": "",
+    "file": "posts/DATA 144/DATA 144 Week 6.md",
+    "category": "ml-ds"
+  },
+  {
+    "slug": "data-c101-data-c101-week-7",
+    "title": "Data Transformations, Window Functions, and Robust Outlier Handling",
+    "date": "2026-10-06",
+    "summary": "",
+    "file": "posts/DATA C101/DATA C101 Week 7.md",
+    "category": "data-engineering"
+  },
+  {
+    "slug": "data-144-data-144-week-7",
+    "title": "Ensemble Learning: Bagging, Random Forests, and Boosting",
+    "date": "2026-10-07",
+    "summary": "",
+    "file": "posts/DATA 144/DATA 144 Week 7.md",
     "category": "ml-ds"
   }
 ];

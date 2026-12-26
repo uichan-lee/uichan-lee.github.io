@@ -1,5 +1,5 @@
-> [!QUESTION] Warm-Up
-> **Warm-up 1**
+> [!QUESTION] Worked Examples
+> **Worked Example 1**
 > ![[image-146.png]]
 > 
 > Answer: 
@@ -10,7 +10,7 @@
 > - $B \rightarrow C: \bar R^2$ falls $(0.37 \rightarrow 0.35)$: 8 demographic controls don't improve fit *enough* to justify the extra parameters
 > 
 > ---
-> **Warm-up 2**
+> **Worked Example 2**
 > ![[image-147.png]]
 > 1. What are $q$, $k$, and $n-k-1$ here? 
 > 	- $q = 2,\ k = 3,\ n - k - 1 = 116$
@@ -21,7 +21,7 @@
 > 	- Teacher experience and spending are **jointly significant** (we don't know about individual significance!)
 > 
 > ---
-> **Warm-up 3**
+> **Worked Example 3**
 > ![[image-148.png]]
 > Answer: **2**
 > Try calculating the F-statistic. You will notice that its proportional to $n$, so even a small drop in $R^2$ can be statistically significant when $n$ is large. 

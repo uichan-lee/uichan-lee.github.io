@@ -1,4 +1,4 @@
-# Lecture Notes
+# Canonicalization and Regular Expressions
 **Canonicalization**: Convert data into a standard form
 Ex.) Join tables with mismatched labels
 
@@ -251,7 +251,7 @@ $$f_\alpha(x)=\frac{1}{n}\sum_{i=1}^{n}K_\alpha(x,x_i)$$
 ![[Pasted image 20250918123404.png|475]]![[Pasted image 20250918135541.png|218]]
 
 
-# Discussion
+# Missing Data and Variable Types
 It's very common to have missing values.
 What strategies seems reasonable? 
 Anything that preserves the **original distribution**. 

@@ -1,4 +1,3 @@
-
 ## Important Terminology
 
 - **Data**: The starting point for any visualization. By convention, data should be in a table object (e.g., `data.frame`, `tibble`) with variables stored as columns.

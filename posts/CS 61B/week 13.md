@@ -33,8 +33,8 @@ Sorting instability can be really annoying. Wanted students listed alphabeticall
 
 ![[Pasted image 20251119161550.png]]
 
-## Warmup: Digit-by-digit Sorting
-As a warmup to the later part, suppose we have a list of integers we want to sort.
+## Digit-by-digit Sorting
+Consider sorting a list of integers one digit at a time.
 - Suppose we first sort by **only the rightmost digit**. 
 ![[Pasted image 20251119161959.png|350]]
 
@@ -54,7 +54,7 @@ Example of a digit-by-digit sort:
 
 
 ## Counting Sort
-The key idea from our previous sorting lecture: Sorting requires $\Omega(N log N)$ compares in the worst case. 
+The key lower bound for comparison sorting: Sorting requires $\Omega(N log N)$ compares in the worst case.
 
 > [!Example] Example #1: Sleep Sort (for Sorting Integers) (not actually good)
 > For each integer x in array A, start a new program that:
@@ -93,7 +93,7 @@ Bottom line, we can use counting sort to sort N objects in $\theta(N)$ time.
 
 > [!Question] Counting Sort vs. Quicksort
 > For sorting an array of the 100 largest cities by population, which sort do you think has a better expected worst case runtime in seconds?
-> A. Counting Sort (as described in our demo)
+> A. Counting Sort (as described in the example)
 > B. Quicksort
 > 
 > Answer: **Quicksort**

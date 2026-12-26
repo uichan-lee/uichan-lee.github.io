@@ -52,6 +52,38 @@ const TOPICS = [
       semesterStart: '2025-09-01',
     },
   },
+  // Fall 2026 publication imports require an explicit content review.
+  {
+    name: 'DATA 144',
+    sourceDir: path.join(VAULT_ROOT, 'UC Berkeley', 'Fall 2026', 'DATA 144', 'Notes'),
+    targetDir: 'DATA 144',
+    category: 'ml-ds',
+    label: 'Data Science',
+    notes: {
+      'DATA 144 Introduction.md': '2026-09-02',
+      'DATA 144 Week 2.md': '2026-09-02',
+      'DATA 144 Week 3.md': '2026-09-09',
+      'DATA 144 Week 4.md': '2026-09-16',
+      'DATA 144 Week 6.md': '2026-09-30',
+      'DATA 144 Week 7.md': '2026-10-07',
+    },
+  },
+  {
+    name: 'DATA C101',
+    sourceDir: path.join(VAULT_ROOT, 'UC Berkeley', 'Fall 2026', 'DATA C101', 'Notes'),
+    targetDir: 'DATA C101',
+    category: 'data-engineering',
+    label: 'Data Engineering',
+    notes: {
+      'DATA C101 Week 1.md': '2026-08-27',
+      'DATA C101 Week 2.md': '2026-09-08',
+      'DATA C101 Week 3.md': '2026-09-08',
+      'DATA C101 Week 4.md': '2026-09-15',
+      'DATA C101 Week 5.md': '2026-09-22',
+      'DATA C101 Week 6.md': '2026-09-29',
+      'DATA C101 Week 7.md': '2026-10-06',
+    },
+  },
   // ── Others (miscellaneous topics; add new entries here with category: 'others') ──
   {
     name: '반도체',
@@ -94,11 +126,6 @@ function ensureDir(dir) {
   if (!fs.existsSync(dir)) fs.mkdirSync(dir, { recursive: true });
 }
 
-function resetDir(dir) {
-  fs.rmSync(dir, { recursive: true, force: true });
-  ensureDir(dir);
-}
-
 function copyDirSync(src, dest) {
   if (!fs.existsSync(src)) return;
   ensureDir(dest);
@@ -111,6 +138,25 @@ function copyDirSync(src, dest) {
       copyDirSync(s, d);
     } else {
       fs.copyFileSync(s, d);
+    }
+  }
+}
+
+function copyReferencedAttachments(content, sourceDir, destDir) {
+  for (const match of content.matchAll(/!\[\[([^\]|]+)(?:\|[^\]]*)?\]\]/g)) {
+    const name = path.basename(match[1]);
+    if (!/\.(?:png|jpe?g|gif|webp|svg|avif)$/i.test(name)) continue;
+    const candidates = [
+      path.join(sourceDir, 'attachments', name),
+      path.join(VAULT_ROOT, 'attachments', name),
+    ];
+    const source = candidates.find(file => fs.existsSync(file));
+    const dest = path.join(destDir, name);
+    if (source) {
+      ensureDir(destDir);
+      fs.copyFileSync(source, dest);
+    } else if (!fs.existsSync(dest)) {
+      throw new Error(`Missing publication image: ${name} (${sourceDir})`);
     }
   }
 }
@@ -151,7 +197,7 @@ function weekdayOffsetsForCount(count) {
   return [0, 1, 2, 3, 4].slice(0, count);
 }
 
-function assignConfiguredDates(posts, config) {
+function assignConfiguredDates(posts, config, existingWritings) {
   if (!config.weekDates) return;
 
   const semesterStart = new Date(config.weekDates.semesterStart + 'T00:00:00');
@@ -171,6 +217,8 @@ function assignConfiguredDates(posts, config) {
     const offsets = weekdayOffsetsForCount(weekPosts.length);
     const monday = addDays(semesterStart, (week - 1) * 7);
     weekPosts.forEach(function (post, index) {
+      const existing = getExistingEntry(existingWritings, post.slug);
+      if (existing && existing.date) return;
       const dayOffset = offsets[Math.min(index, offsets.length - 1)];
       post.date = formatDate(addDays(monday, dayOffset));
     });
@@ -248,16 +296,22 @@ function slugify(str) {
     .replace(/^-|-$/g, '');
 }
 
+function isExamNote(filename) {
+  const name = path.basename(filename, '.md').replace(/[_-]+/g, ' ');
+  return /\b(?:exam|midterm\d*|final\s+(?:exam|review|prep|summary|study\s+guide)|cheat\s*sheet)\b|시험|중간고사|기말고사/i.test(name) || /^final$/i.test(name);
+}
+
 function shouldIncludeFile(filename, config) {
-  if (!filename.endsWith('.md')) return false;
+  if (!filename.endsWith('.md') || isExamNote(filename)) return false;
+  if (config.notes && !Object.hasOwn(config.notes, filename)) return false;
   if (config.numberedFiles && !/^\d+[-_]/.test(filename)) return false;
   if (!config.include) return true;
   return config.include.test(filename);
 }
 
 /**
- * Parse the existing writings.js to preserve manual edits to title/summary.
- * Returns a Map<slug, { title, summary }>.
+ * Parse the existing writings.js to preserve manual edits to title/summary and the original publication date.
+ * Returns a Map<slug, { title, summary, date }>.
  */
 function loadExistingWritings() {
   if (!fs.existsSync(WRITINGS_JS)) return new Map();
@@ -269,7 +323,7 @@ function loadExistingWritings() {
     const map = new Map();
     for (const entry of arr) {
       if (entry && entry.slug) {
-        map.set(entry.slug, { title: entry.title, summary: entry.summary });
+        map.set(entry.slug, { title: entry.title, summary: entry.summary, date: entry.date });
       }
     }
     return map;
@@ -311,38 +365,56 @@ function sync() {
   for (const config of TOPICS) {
     const sourceDir = config.sourceDir;
     const coursePosts = [];
-    if (!fs.existsSync(sourceDir)) {
-      console.log(`  skip: ${config.name} source not found`);
-      continue;
+    const sourceAvailable = fs.existsSync(sourceDir);
+    const destCourse = path.join(POSTS_DIR, config.targetDir);
+    ensureDir(destCourse);
+
+    // posts/ is the editable publication copy; import only new notes.
+    if (sourceAvailable) {
+      const sourceFiles = fs.readdirSync(sourceDir).filter(function (f) {
+        return shouldIncludeFile(f, config);
+      });
+      for (const filename of sourceFiles) {
+        const dest = path.join(destCourse, filename);
+        if (!fs.existsSync(dest)) fs.copyFileSync(path.join(sourceDir, filename), dest);
+      }
+    } else {
+      console.log(`  ${config.name}: vault unavailable; keeping publication copies`);
     }
 
-    const destCourse = path.join(POSTS_DIR, config.targetDir);
-    resetDir(destCourse);
+    // Remove publication copies of exam notes, never the vault originals.
+    for (const filename of fs.readdirSync(destCourse)) {
+      if (filename.endsWith('.md') && isExamNote(filename)) {
+        fs.unlinkSync(path.join(destCourse, filename));
+        console.log(`  excluded exam note: ${config.targetDir}/${filename}`);
+      }
+    }
 
-    // Copy attachments
+    // Merge attachments without deleting files used by publication copies.
     const attSrc = config.attachmentsDir || path.join(sourceDir, 'attachments');
     const attDest = path.join(destCourse, 'attachments');
-    if (fs.existsSync(attSrc)) {
+    if (!config.notes && fs.existsSync(attSrc)) {
       copyDirSync(attSrc, attDest);
       const count = fs.readdirSync(attDest).length;
       console.log(`  ${config.targetDir}/attachments: ${count} files`);
     }
 
-    // Copy md files and collect metadata
-    const mdFiles = fs.readdirSync(sourceDir).filter(function (f) {
+    // Collect metadata from the edited publication copies.
+    const mdFiles = fs.readdirSync(destCourse).filter(function (f) {
       return shouldIncludeFile(f, config);
     });
     for (const mdFile of mdFiles) {
       const src = path.join(sourceDir, mdFile);
       const dest = path.join(destCourse, mdFile);
-      fs.copyFileSync(src, dest);
-
-      const content = fs.readFileSync(src, 'utf-8');
+      const content = fs.readFileSync(dest, 'utf-8');
+      if (config.notes) copyReferencedAttachments(content, sourceDir, attDest);
       const base = path.basename(mdFile, '.md');
+      const slug = slugify(`${config.targetDir} ${base}`);
+      const existing = getExistingEntry(existingWritings, slug);
 
-      let date = parseDateFromFilename(mdFile, config.name, config.year);
+      let date = (existing && existing.date) || (config.notes && config.notes[mdFile]) || parseDateFromFilename(mdFile, config.name, config.year);
       if (!date) {
-        const stat = fs.statSync(src);
+        const stat = fs.statSync(fs.existsSync(src) ? src : dest);
         const d = stat.mtime;
         date = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
       }
@@ -362,9 +434,6 @@ function sync() {
       }
       const autoSummary = extractSummary(content);
       const filePath = `posts/${config.targetDir}/${mdFile}`;
-
-      const slug = slugify(`${config.targetDir} ${base}`);
-      const existing = getExistingEntry(existingWritings, slug);
 
       // Priority for title:
       //   1. title-overrides.json (most explicit)
@@ -401,9 +470,14 @@ function sync() {
         category: config.category,
       });
     }
-    assignConfiguredDates(coursePosts, config);
+    assignConfiguredDates(coursePosts, config, existingWritings);
     allPosts.push.apply(allPosts, coursePosts);
     console.log(`  ${config.targetDir}: ${mdFiles.length} posts`);
+  }
+
+  if (allPosts.length === 0) {
+    console.log('  skip sync: no publication copies or available source notes');
+    return;
   }
 
   allPosts.sort((a, b) => a.date.localeCompare(b.date));
@@ -432,6 +506,6 @@ function sync() {
   build();
 }
 
-console.log('Syncing vault -> posts/...\n');
+console.log('Importing new vault notes and rebuilding publication copies...\n');
 sync();
 console.log('\nDone.');

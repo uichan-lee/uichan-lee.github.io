@@ -1,5 +1,3 @@
-# Lecture
-
 ## Parameters, Estimands, and Estimators
 
 ![[image-58.png]]

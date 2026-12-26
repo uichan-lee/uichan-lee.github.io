@@ -97,7 +97,7 @@ Approaches:
 
 **C. Imputation/Interpolation**: infer missing values
 - Mean/Median Imputation: replace `NaN` with mean/median
-- More methods beyond this course:
+- Additional methods:
 	- Hot Deck Imputation: use a random non-NaN value
 	- Regression Imputation: use a model to predict value
 	- Multiple imputation: multiple random values + check sensitivity 

@@ -93,7 +93,7 @@ On the full dataset, our agglomerative clustering algorithm gets the "correct" o
 ![[image-60.png]]
 
 ## Picking K
-The algorithm from today require us to **pick a value of K** <u>before</u> we start.
+The clustering algorithm requires us to **pick a value of K** <u>before</u> we start.
 - But how do we pick K? 
 
 Often, the best K is **subjective**
@@ -277,7 +277,7 @@ PC2 is the direction of maximal variance that is **orthogonal** to PC1 (i.e., un
 > [!NOTE] Matrix Multiplication View
 > There are two ways to **interpret** matrix multiplication:
 > 1. Linear operations per datapoint
-> 2. <u>Column transformation</u> (useful today)
+> 2. <u>Column transformation</u> (useful for PCA)
 > 
 > ![[image-88.png]]
 > 

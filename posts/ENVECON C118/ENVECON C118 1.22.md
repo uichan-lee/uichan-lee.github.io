@@ -1,4 +1,3 @@
-# Lecture
 ## Random Variables
 A **random variable** is a numerical summary of a random process.
 
@@ -40,7 +39,7 @@ You can read the **median** from the CDF chart where y = 0.50.
 > ![[image-9.png]]
 > How many samples of 10 flips do we need to take to get the distribution approximately right? 
 > ![[image-10.png]]
-> We will return to this idea. 
+> Repeated sampling reveals how empirical distributions approximate the underlying distribution.
 
 
 > [!Question] PDFs and CDFs for Continuous Rvs
@@ -62,10 +61,9 @@ You can read the **median** from the CDF chart where y = 0.50.
 - ![[image-13.png]]
 
 ---
-# DA 2
+# Descriptive Statistics and Data Visualization
 
 ## Math & Probability
-> more in GoodNotes
 ### Descriptive Statistics
 - **Average** by adding them up and dividing by n:
 $$\bar{x} = (1/n)\sum_{i=1}^nx_i$$
@@ -214,7 +212,7 @@ ggplot(data=penguins, mapping=aes(x=island, fill=species)) +
 
 #### Two numerical variables
 
-So far you've learned **scatter plot** `geom_point()` and **smooth curves** `geom_smooth()` for visualizing the relationship between two numerical variables.
+**Scatter plots** with `geom_point()` and **smooth curves** with `geom_smooth()` visualize relationships between two numerical variables.
 
 ```r
 ggplot(penguins, aes(x = flipper_length_mm, y = body_mass_g)) +
