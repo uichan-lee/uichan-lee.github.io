@@ -1,0 +1,654 @@
+---
+import { Code } from 'astro:components';
+import katex from 'katex';
+import { SITE_META, type Locale } from '@/i18n';
+
+interface Props {
+  lang: Locale;
+}
+
+const { lang } = Astro.props;
+const isKo = lang === 'ko';
+
+const sampleCode = `import statsmodels.api as sm
+
+# Average Marginal Effects (AME) on superior environmental literacy
+logit = sm.Logit(y_superior, sm.add_constant(X_districts)).fit(disp=False)
+ame = logit.get_margeff(at="overall")
+print(f"Whole-System Coordinator AME: +{ame.margeff[0] * 100:.1f}pp")`;
+
+const ameEquationHtml = katex.renderToString(
+  String.raw`\widehat{\mathrm{AME}}_j = \frac{1}{N} \sum_{i=1}^{N} \Big[\,\hat{P}(Y_i = 1 \mid X_{ij} = 1, X_{i,-j}) - \hat{P}(Y_i = 1 \mid X_{ij} = 0, X_{i,-j})\,\Big] = +59.5\text{pp}`,
+  { displayMode: true, throwOnError: false },
+);
+
+const presets = [
+  { id: 'vermilion', name: 'Vermilion', tag: 'DEFAULT', lightHex: '#B83A20', darkHex: '#E56E53' },
+  { id: 'forest', name: 'Forest Green', tag: 'ALT 01', lightHex: '#1B5E41', darkHex: '#56B88E' },
+  { id: 'cobalt', name: 'Deep Cobalt', tag: 'ALT 02', lightHex: '#1D49B8', darkHex: '#6F98FA' },
+  { id: 'amber', name: 'Warm Amber', tag: 'ALT 03', lightHex: '#9A4406', darkHex: '#E89B3C' },
+] as const;
+
+const tokenSwatches = [
+  { label: '--color-bg', varName: 'var(--color-bg)', note: '#F6F4EF / #111110' },
+  { label: '--color-bg-elevated', varName: 'var(--color-bg-elevated)', note: '#EDEAE2 / #191917' },
+  { label: '--color-ink', varName: 'var(--color-ink)', note: 'AAA 16.8:1 / 15.6:1' },
+  { label: '--color-accent', varName: 'var(--color-accent)', note: '1-line swappable (AA+)' },
+  { label: '--chart-1', varName: 'var(--chart-1)', note: 'Primary series' },
+  { label: '--chart-2', varName: 'var(--chart-2)', note: 'Paired contrast series' },
+] as const;
+
+const metrics = [
+  { value: '719', label: 'Automated tests', meta: 'Market Briefing · z-score pipeline' },
+  { value: '+59.5pp', label: 'Superior performance AME', meta: 'UC Berkeley × Ten Strands · n = 938' },
+  { value: '77', label: 'Preserved archive notes', meta: '/p/<slug>/ · Hangul-safe URLs' },
+] as const;
+---
+
+<div class="swiss-container swiss-rails preview-shell" data-accent-preview-root>
+  <!-- Editorial Masthead Specimen -->
+  <section class="masthead">
+    <div class="swiss-grid">
+      <div class="col-12 lg-col-9 masthead__main">
+        <p class="eyebrow eyebrow--accent">
+          {isKo ? 'PHASE 01 // 디자인 시스템 & 코어 아키텍처 프리뷰' : 'PHASE 01 // DESIGN SYSTEM & CORE ARCHITECTURE PREVIEW'}
+        </p>
+        <h1 class="masthead__title">
+          Statistical modeling, <em>causal inference</em>, and agentic systems.
+        </h1>
+        <p class="prose masthead__lead">
+          {
+            isKo
+              ? 'Editorial Research + Interactive Lab 톤의 v2 기반 시스템입니다. Phase 2에서 실제 히어로, 인터랙티브 차트, 타임라인으로 교체되기 전 타이포그래피(Newsreader · Inter · Pretendard · JetBrains Mono), 1px Swiss grid, 1줄 액센트 프리셋, Light/Dark 전환을 한 화면에서 검증합니다.'
+              : 'Foundation check for the Editorial Research + Interactive Lab design system. Before Phase 2 populates the homepage hero, interactive islands, and timeline, this sheet verifies 3-tier typography, 1px Swiss grid hairlines, 1-line accent swaps, dual-theme Shiki blocks, and KaTeX rendering.'
+          }
+        </p>
+        <div class="masthead__actions">
+          <button type="button" class="btn-accent" data-theme-toggle>
+            {isKo ? '라이트 / 다크 전환' : 'Toggle Light / Dark'}
+          </button>
+          <a href={SITE_META.resumePath} class="btn-hairline" target="_blank" rel="noopener noreferrer">
+            {isKo ? '이력서 PDF 확인 ↗' : 'Verify Resume PDF ↗'}
+          </a>
+          <a href="/nonexistent-route-check/" class="btn-hairline">
+            {isKo ? '404 페이지 확인 →' : 'Inspect 404 Page →'}
+          </a>
+        </div>
+      </div>
+
+      <aside class="col-12 lg-col-3 masthead__meta">
+        <dl class="meta-list">
+          <div class="meta-list__row">
+            <dt class="eyebrow">BRANCH</dt>
+            <dd class="mono-meta">rebuild/astro-v2</dd>
+          </div>
+          <div class="meta-list__row">
+            <dt class="eyebrow">LOCALE</dt>
+            <dd class="mono-meta">{lang.toUpperCase()} ({isKo ? 'UI 마이크로카피' : 'Primary'})</dd>
+          </div>
+          <div class="meta-list__row">
+            <dt class="eyebrow">CLIENT JS</dt>
+            <dd class="mono-meta">0 KB React (static shell)</dd>
+          </div>
+          <div class="meta-list__row">
+            <dt class="eyebrow">CONTRAST</dt>
+            <dd class="mono-meta">WCAG AA+ (4.77–16.8:1)</dd>
+          </div>
+        </dl>
+      </aside>
+    </div>
+  </section>
+
+  <!-- 01 / WORK — 1-Line Accent Presets, Token Matrix & Chart Cohesion -->
+  <section id="work" class="section-band">
+    <div class="section-band__grid">
+      <div class="section-band__rail">
+        <p class="eyebrow">01 / TOKENS & LAB</p>
+        <h2 class="rail-heading">{isKo ? '1줄 액센트 & 차트 시스템' : '1-Line Accent & Lab Tokens'}</h2>
+        <p class="rail-note">
+          {
+            isKo
+              ? 'src/styles/tokens.css 상단 1줄 주석 해제로 사이트 전체 액센트와 차트 시리즈 색상이 동시 갱신됩니다.'
+              : 'Uncommenting one line at the top of src/styles/tokens.css updates Light, Dark, tints, borders, and paired Lab chart series site-wide.'
+          }
+        </p>
+      </div>
+
+      <div class="section-stack">
+        <!-- Preset Switcher -->
+        <div class="preset-bar" role="group" aria-label={isKo ? '액센트 프리셋 미리보기' : 'Accent preset live preview'}>
+          {
+            presets.map((preset, idx) => (
+              <button
+                type="button"
+                class="preset-btn"
+                data-preset-choice={preset.id}
+                aria-pressed={idx === 0 ? 'true' : 'false'}
+              >
+                <span class="preset-btn__dot" style={`background:${preset.lightHex}`} aria-hidden="true" />
+                <span class="preset-btn__name">{preset.name}</span>
+                <span class="preset-btn__tag">{preset.tag}</span>
+              </button>
+            ))
+          }
+        </div>
+
+        <!-- Surface & Chart Token Swatches -->
+        <div class="hairline-cells hairline-cells--3">
+          {
+            tokenSwatches.map((swatch) => (
+              <div class="hairline-cell swatch-cell">
+                <div class="swatch-bar" style={`background:${swatch.varName}`} />
+                <p class="mono-meta swatch-label">{swatch.label}</p>
+                <p class="swatch-note">{swatch.note}</p>
+              </div>
+            ))
+          }
+        </div>
+
+        <!-- Paired Chart Series Specimen -->
+        <div class="rule-box chart-specimen">
+          <div class="chart-specimen__head">
+            <div>
+              <p class="eyebrow eyebrow--accent">LAB CHART SPECIMEN // SERIES COHESION</p>
+              <p class="chart-specimen__title">
+                District Performance Probability &amp; Directional Z-Score Calibration
+              </p>
+            </div>
+            <div class="chart-legend mono-meta">
+              <span><i class="legend-dot legend-dot--1" />Series 1 (--chart-1)</span>
+              <span><i class="legend-dot legend-dot--2" />Series 2 (--chart-2)</span>
+            </div>
+          </div>
+
+          <div class="chart-bars" aria-label="Sample two-series comparison chart">
+            <div class="chart-row">
+              <span class="mono-meta">Whole-System Coord.</span>
+              <div class="chart-track">
+                <div class="chart-fill chart-fill--1" style="width: 82%"></div>
+              </div>
+              <span class="mono-meta tabular-nums">+59.5pp</span>
+            </div>
+            <div class="chart-row">
+              <span class="mono-meta">District Baseline</span>
+              <div class="chart-track">
+                <div class="chart-fill chart-fill--2" style="width: 23%"></div>
+              </div>
+              <span class="mono-meta tabular-nums">22.5%</span>
+            </div>
+            <div class="chart-row">
+              <span class="mono-meta">Market Rating Signal</span>
+              <div class="chart-track">
+                <div class="chart-fill chart-fill--1" style="width: 68%"></div>
+              </div>
+              <span class="mono-meta tabular-nums">z = +2.14</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Collapsed 1px Swiss Metric Cells -->
+        <div class="hairline-cells hairline-cells--3">
+          {
+            metrics.map((m) => (
+              <div class="hairline-cell metric-cell">
+                <p class="metric-cell__value tabular-nums">{m.value}</p>
+                <p class="metric-cell__label">{m.label}</p>
+                <p class="mono-meta metric-cell__meta">{m.meta}</p>
+              </div>
+            ))
+          }
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 02 / WRITING — 3-Tier Typography, Dual-Theme Shiki & KaTeX -->
+  <section id="writing" class="section-band">
+    <div class="section-band__grid">
+      <div class="section-band__rail">
+        <p class="eyebrow">02 / WRITING ENGINE</p>
+        <h2 class="rail-heading">{isKo ? '타이포그래피 · 코드 · 수식' : 'Type, Shiki & KaTeX'}</h2>
+        <p class="rail-note">
+          {
+            isKo
+              ? 'Phase 3 장문 에세이와 Phase 4 아카이브(77개 노트)에서 공통으로 사용하는 본문·코드·수식 렌더링 규칙을 점검합니다.'
+              : 'Shared prose measure (65ch), dual-theme Shiki syntax highlighting (defaultColor: false), and build-time KaTeX math ready for Phases 3–4.'
+          }
+        </p>
+      </div>
+
+      <div class="section-stack">
+        <div class="rule-box prose-specimen">
+          <div class="tag-row">
+            <span class="tag-chip tag-chip--accent">Newsreader · Optical Serif</span>
+            <span class="tag-chip">Inter + Pretendard Variable</span>
+            <span class="tag-chip">JetBrains Mono · Tabular</span>
+          </div>
+          <h3 class="prose-specimen__heading">
+            Why reproducibility separates <em>quantitative signal</em> from prompt noise
+          </h3>
+          <div class="prose">
+            <p>
+              A disciplined empirical workflow keeps deterministic feature computation separated from
+              language-model classification. In <strong>Market Briefing</strong>, every directional score
+              is computed from weighted feature z-scores and validated by <code>719</code> automated tests.
+            </p>
+            <p>
+              한국어 본문에서도 <strong>Inter</strong>의 영문·숫자 메트릭과 <strong>Pretendard Variable</strong>의
+              한글 자간 및 <code>word-break: keep-all</code> 줄바꿈이 자연스럽게 어우러지며, 영문 전용 페이지에서는
+              동적 서브셋(dynamic subsetting) 덕분에 한글 폰트 청크를 다운로드하지 않습니다.
+            </p>
+            <blockquote>
+              “Every statistical claim on the page should invite direct inspection — from the estimator
+              equation down to the code that fits it.”
+            </blockquote>
+          </div>
+        </div>
+
+        <div class="code-specimen">
+          <div class="code-specimen__bar">
+            <span class="mono-meta">ame_estimator.py</span>
+            <span class="mono-meta">Shiki dual-theme (github-light-default / github-dark-default)</span>
+          </div>
+          <Code
+            code={sampleCode}
+            lang="python"
+            themes={{ light: 'github-light-default', dark: 'github-dark-default' }}
+            defaultColor={false}
+          />
+        </div>
+
+        <div class="rule-box math-specimen">
+          <p class="eyebrow">KATEX DISPLAY EQUATION // BUILD-TIME RENDERED</p>
+          <div set:html={ameEquationHtml} />
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 03 / EXPERIENCE — Hairline Timeline Rhythm Check -->
+  <section id="experience" class="section-band">
+    <div class="section-band__grid">
+      <div class="section-band__rail">
+        <p class="eyebrow">03 / CADENCE</p>
+        <h2 class="rail-heading">{isKo ? '타임라인 그리드 리듬' : 'Editorial Row Cadence'}</h2>
+        <p class="rail-note">
+          {
+            isKo
+              ? 'Phase 2에서 src/data/experiences.ts로 대체될 1px 타임라인 행 구조입니다.'
+              : 'Preview of the 1px hairline row cadence that Phase 2 will populate from typed src/data/experiences.ts.'
+          }
+        </p>
+      </div>
+
+      <div class="timeline-preview">
+        <div class="timeline-row">
+          <span class="mono-meta timeline-row__date">Jun 2026 – Jul 2026</span>
+          <div>
+            <p class="timeline-row__role">NAND Flash Memory Product Engineer Intern</p>
+            <p class="timeline-row__org">Samsung Electronics DS Division · Hwaseong, KR</p>
+          </div>
+          <span class="tag-chip">Placeholder ready</span>
+        </div>
+        <div class="timeline-row">
+          <span class="mono-meta timeline-row__date">Sep 2025 – Dec 2025</span>
+          <div>
+            <p class="timeline-row__role">Student Researcher</p>
+            <p class="timeline-row__org">UC Berkeley Data Discovery × Ten Strands · Berkeley, CA</p>
+          </div>
+          <span class="tag-chip tag-chip--accent">+59.5pp AME</span>
+        </div>
+      </div>
+    </div>
+  </section>
+</div>
+
+<script>
+  function bindAccentPreview() {
+    const root = document.querySelector<HTMLElement>('[data-accent-preview-root]');
+    if (!root || root.dataset.bound === 'true') return;
+    root.dataset.bound = 'true';
+
+    const buttons = root.querySelectorAll<HTMLButtonElement>('[data-preset-choice]');
+    buttons.forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const choice = btn.dataset.presetChoice;
+        if (!choice) return;
+        root.setAttribute('data-accent-preview', choice);
+        buttons.forEach((b) => b.setAttribute('aria-pressed', String(b === btn)));
+      });
+    });
+  }
+
+  bindAccentPreview();
+  document.addEventListener('astro:page-load', bindAccentPreview);
+</script>
+
+<style>
+  .preview-shell {
+    padding-bottom: clamp(2rem, 4vw, 3.5rem);
+  }
+
+  .masthead {
+    padding-block: clamp(2.75rem, 6vw, 5rem) clamp(2.25rem, 4vw, 3.5rem);
+  }
+
+  .masthead__main {
+    display: flex;
+    flex-direction: column;
+    gap: 1.25rem;
+  }
+
+  .masthead__title em {
+    font-style: italic;
+    color: var(--color-accent);
+  }
+
+  .masthead__lead {
+    font-size: var(--text-lg);
+  }
+
+  .masthead__actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.625rem;
+    margin-top: 0.25rem;
+  }
+
+  .masthead__meta {
+    align-self: end;
+  }
+
+  .meta-list {
+    margin: 0;
+    border-top: 1px solid var(--color-rule);
+  }
+
+  .meta-list__row {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 0.75rem;
+    padding-block: 0.65rem;
+    border-bottom: 1px solid var(--color-rule);
+  }
+
+  .meta-list__row dt {
+    white-space: nowrap;
+  }
+
+  .meta-list__row dd {
+    margin: 0;
+    text-align: right;
+  }
+
+  .rail-heading {
+    font-size: var(--text-xl);
+  }
+
+  .rail-note {
+    font-size: var(--text-sm);
+    color: var(--color-ink-secondary);
+    line-height: 1.6;
+  }
+
+  .section-stack {
+    display: flex;
+    flex-direction: column;
+    gap: 1.5rem;
+    min-width: 0;
+  }
+
+  .preset-bar {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(11rem, 1fr));
+    gap: 1px;
+    background-color: var(--color-rule);
+    border: 1px solid var(--color-rule);
+  }
+
+  .preset-btn {
+    display: flex;
+    align-items: center;
+    gap: 0.55rem;
+    padding: 0.7rem 0.9rem;
+    background-color: var(--color-bg);
+    text-align: left;
+    transition: background-color var(--duration-fast) var(--ease-editorial);
+  }
+
+  .preset-btn:hover {
+    background-color: var(--color-bg-subtle);
+  }
+
+  .preset-btn[aria-pressed='true'] {
+    background-color: var(--color-accent-subtle);
+    box-shadow: inset 0 -2px 0 0 var(--color-accent);
+  }
+
+  .preset-btn__dot {
+    width: 0.65rem;
+    height: 0.65rem;
+    flex-shrink: 0;
+  }
+
+  .preset-btn__name {
+    font-size: var(--text-sm);
+    font-weight: 500;
+    color: var(--color-ink);
+  }
+
+  .preset-btn__tag {
+    margin-left: auto;
+    font-family: var(--font-mono);
+    font-size: var(--text-2xs);
+    color: var(--color-ink-tertiary);
+  }
+
+  .swatch-cell {
+    display: flex;
+    flex-direction: column;
+    gap: 0.45rem;
+  }
+
+  .swatch-bar {
+    height: 2.25rem;
+    border: 1px solid var(--color-rule);
+  }
+
+  .swatch-label {
+    color: var(--color-ink);
+  }
+
+  .swatch-note {
+    font-size: var(--text-xs);
+    color: var(--color-ink-tertiary);
+  }
+
+  .chart-specimen {
+    padding: clamp(1.125rem, 2.2vw, 1.5rem);
+    background-color: var(--color-bg-subtle);
+    display: flex;
+    flex-direction: column;
+    gap: 1.25rem;
+  }
+
+  .chart-specimen__head {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: flex-end;
+    gap: 0.75rem 1.5rem;
+  }
+
+  .chart-specimen__title {
+    margin-top: 0.25rem;
+    font-family: var(--font-serif);
+    font-size: var(--text-lg);
+    color: var(--color-ink);
+  }
+
+  .chart-legend {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 1rem;
+  }
+
+  .legend-dot {
+    display: inline-block;
+    width: 0.55rem;
+    height: 0.55rem;
+    margin-right: 0.4rem;
+    vertical-align: middle;
+  }
+
+  .legend-dot--1 {
+    background-color: var(--chart-1);
+  }
+
+  .legend-dot--2 {
+    background-color: var(--chart-2);
+  }
+
+  .chart-bars {
+    display: flex;
+    flex-direction: column;
+    gap: 0.85rem;
+  }
+
+  .chart-row {
+    display: grid;
+    grid-template-columns: minmax(0, 10.5rem) minmax(0, 1fr) 4.75rem;
+    align-items: center;
+    gap: 0.85rem;
+  }
+
+  @media (max-width: 36rem) {
+    .chart-row {
+      grid-template-columns: minmax(0, 1fr) auto;
+    }
+    .chart-track {
+      grid-column: 1 / -1;
+    }
+  }
+
+  .chart-track {
+    height: 0.9rem;
+    background-color: var(--color-bg);
+    border: 1px solid var(--chart-grid);
+    position: relative;
+  }
+
+  .chart-fill {
+    height: 100%;
+    transition: background-color var(--duration-fast) var(--ease-editorial);
+  }
+
+  .chart-fill--1 {
+    background-color: var(--chart-1);
+  }
+
+  .chart-fill--2 {
+    background-color: var(--chart-2);
+  }
+
+  .metric-cell {
+    display: flex;
+    flex-direction: column;
+    gap: 0.35rem;
+  }
+
+  .metric-cell__value {
+    font-family: var(--font-serif);
+    font-optical-sizing: auto;
+    font-size: var(--text-3xl);
+    line-height: 1.05;
+    color: var(--color-accent);
+  }
+
+  .metric-cell__label {
+    font-size: var(--text-sm);
+    font-weight: 500;
+    color: var(--color-ink);
+  }
+
+  .metric-cell__meta {
+    color: var(--color-ink-tertiary);
+    font-size: var(--text-2xs);
+  }
+
+  .prose-specimen {
+    padding: clamp(1.25rem, 2.5vw, 1.75rem);
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+  }
+
+  .tag-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.45rem;
+  }
+
+  .prose-specimen__heading em {
+    font-style: italic;
+    color: var(--color-accent);
+  }
+
+  .code-specimen {
+    min-width: 0;
+  }
+
+  .code-specimen__bar {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 0.5rem;
+    padding: 0.5rem 1rem;
+    border: 1px solid var(--color-rule);
+    border-bottom: 0;
+    background-color: var(--color-bg-elevated);
+    font-size: var(--text-2xs);
+  }
+
+  .math-specimen {
+    min-width: 0;
+    max-width: 100%;
+    padding: 1.125rem 1.25rem;
+    background-color: var(--color-bg-subtle);
+  }
+
+  .timeline-preview {
+    border-top: 1px solid var(--color-rule);
+  }
+
+  .timeline-row {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0.5rem 1.25rem;
+    align-items: baseline;
+    padding-block: 1.125rem;
+    border-bottom: 1px solid var(--color-rule);
+  }
+
+  @media (min-width: 44rem) {
+    .timeline-row {
+      grid-template-columns: 11rem minmax(0, 1fr) auto;
+    }
+  }
+
+  .timeline-row__date {
+    color: var(--color-ink-tertiary);
+  }
+
+  .timeline-row__role {
+    font-family: var(--font-serif);
+    font-size: var(--text-lg);
+    color: var(--color-ink);
+  }
+
+  .timeline-row__org {
+    font-size: var(--text-sm);
+    color: var(--color-ink-secondary);
+  }
+</style>

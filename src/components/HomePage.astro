@@ -1,0 +1,15 @@
+---
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import DesignSystemPreview from '@/components/DesignSystemPreview.astro';
+import { SITE_META, type Locale } from '@/i18n';
+
+interface Props {
+  lang: Locale;
+}
+
+const { lang } = Astro.props;
+---
+
+<BaseLayout title={SITE_META.title} description={SITE_META.description} lang={lang}>
+  <DesignSystemPreview lang={lang} />
+</BaseLayout>
