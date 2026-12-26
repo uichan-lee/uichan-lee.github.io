@@ -1,0 +1,95 @@
+# Portfolio v2 Rebuild — Single Source of Truth (`rebuild/astro-v2`)
+
+> **For every new agent session:** Read this file together with `AGENTS.md` before doing anything. It lets every Phase run in a fresh chat session with zero context loss.
+
+---
+
+## 1. Branch & Safety State
+
+| Ref | Commit | Status |
+|---|---|---|
+| `main` / `origin/main` | `d1156af` | **Live site — DO NOT touch or push during Phases 0–5** |
+| `legacy/vanilla-v1` (tag: `legacy-vanilla-v1`) | `b3d3898` | Complete snapshot of Vanilla v1 + all Fall 2026 notes (77 Markdown files) |
+| `rebuild/astro-v2` | *(active)* | Active rebuild branch (Astro 7 + MDX + React 19 Islands) |
+
+- Switch **GitHub Repo → Settings → Pages → Source → `GitHub Actions`** only during Phase 6 merge to `main`.
+
+---
+
+## 2. Locked-In Design & Content Decisions
+
+- **Aesthetic direction**: **Editorial Research + Interactive Lab** hybrid (Stripe Press / Distill.pub / Swiss grid discipline — **no** generic AI SaaS/slate-blue/rounded-shadow-card template feel).
+- **Theme & color tokens (`src/styles/tokens.css`, created in Phase 1)**:
+  - Light (default): Warm editorial paper (`#F6F4EF`), deep ink (`#141413`), 1px hairline grid dividers.
+  - Dark: Obsidian charcoal (`#111110`), warm stone text.
+  - Signature accent (1-line swappable!): **Vermilion / Burnt Terracotta** default, with commented presets for **Forest Green**, **Deep Cobalt**, and **Warm Amber** at the top of `tokens.css` so swapping one line updates light/dark/charts/accents site-wide.
+- **3-tier typography**:
+  - Display / editorial serif: `Newsreader`
+  - Body sans: `Inter` + `Pretendard` (Korean)
+  - Data / dates / tags / code mono: `JetBrains Mono`
+- **Target audience**: Big tech, quant, AI recruiters, and researchers (EN primary `/`, KO microcopy/mirror `/ko/` via **shared Astro components**, zero duplicate HTML files).
+- **Long-form `Writing` section** (replaces frequent note dumps on home):
+  - Curated magazine-style section on home (no search bar, filter pills, or "Show more" clutter).
+  - Dedicated `/writing/` index and `/writing/<slug>/` essay layout with cover slot, desktop Tufte-style margin notes, responsive TOC, reading progress, Shiki dual-theme code blocks, KaTeX math, and MDX interactive components.
+  - **Initial content**: Keep empty except **1 showcase sample `.mdx` article** exercising every editorial feature (Ricky will replace/expand after the site is complete).
+- **Legacy 77 notes (`posts/` + `_legacy_data/writings.js` + `_legacy_data/title-overrides.json`)**:
+  - Migrated to `src/content/archive/` in Phase 4.
+  - Listed under `/archive/` (with search & category filters).
+  - Preserve all 77 legacy URLs at **`/p/<slug>/`** (including Hangul slugs, percent-encoded).
+  - Quiet `Archive — 77 notes →` link below the `Writing` section on home.
+- **Projects & Experiences (`_legacy_data/projects.js`, `_legacy_data/experiences.js`)**:
+  - Migrated to typed `src/data/` modules in Phase 2.
+  - Samsung Electronics DS Division internship bullet stays as a clean placeholder (Ricky will fill in after completion).
+  - Resume PDF stays at `public/assets/UichanLee_Resume.pdf` (single file swap later).
+- **Google Flow / Imagen strategy**:
+  - Restrained, art-directed accents only (no neon brains / glowing orbs / heavy full-bleed autoplay).
+  - 1 subtle 4–6s seamless hero ambient loop (with static poster + `prefers-reduced-motion` fallback), art-directed sample article cover, refreshed OG image (`1200×630`), and editorial portrait tone guidance for `profile.png`.
+
+---
+
+## 3. Phase Roadmap, Status & Recommended Models
+
+| Phase | Status | Commit | Scope & Deliverables | Recommended Model & Thinking |
+|---|---|---|---|---|
+| **Phase 0** | `[x]` Done | `fd665b3` | Backup snapshot (`legacy-vanilla-v1`), `rebuild/astro-v2` branch, legacy cleanup, static asset relocation (`public/`, `_legacy_data/`), Astro 7 + MDX + React 19 + KaTeX + `unified()` + `<ClientRouter />` scaffold, Node 24 GitHub Pages workflow (`.github/workflows/deploy.yml`). | **Gemini Helium** (`High`) |
+| **Phase 1** | `[ ]` Next | — | Design system & core architecture: `src/styles/tokens.css` (1-line accent swap presets: Vermilion default / Forest Green / Deep Cobalt / Warm Amber), Light/Dark theme engine, 3-tier typography (`Newsreader` + `Inter`/`Pretendard` + `JetBrains Mono`), 1px Swiss grid utilities, shared header/footer, EN (`/`) & KO (`/ko/`) i18n helper, upgraded `BaseLayout.astro`, `404.astro`, style/token sanity preview. | **Gemini Carbon** (`High`) *(alt: Gemini Neon `Extra`)* |
+| **Phase 2** | `[ ]` Pending | — | Homepage & Interactive Lab: Editorial Hero (serif manifesto + status meta + right Flow video frame with poster/reduced-motion fallback + portrait), typed `src/data/projects.ts` & `src/data/experiences.ts`, **3 interactive React Island visualizations** (Market Briefing z-score signal, Data Discovery × Ten Strands +59.5pp AME, A2A/LangGraph live flow), case study pages (`/work/<slug>/`), editorial timeline (Samsung DS placeholder kept clean). | **Gemini Neon** (`High` ~ `Extra`) |
+| **Phase 3** | `[ ]` Pending | — | Long-form `Writing` & sample article: curated `Writing` section on home (EN/KO), `/writing/` index, `/writing/<slug>/` essay template (wide header, cover slot, desktop Tufte margin notes, responsive TOC, reading progress, Shiki copy button, KaTeX), **1 showcase `.mdx` sample article** using math + code + margin notes + embedded interactive chart. | **Gemini Neon** (`High`) |
+| **Phase 4** | `[ ]` Pending | — | 77-note Archive migration & `⌘K` palette: automated script converting `posts/` + `_legacy_data/writings.js` + `_legacy_data/title-overrides.json` into `src/content/archive/` + `public/archive-attachments/` (remove `_legacy_data/` & `posts/` after verified), build-time remark/rehype plugin for Obsidian syntax (`![[embed]]`, `[!callout]`, `==mark==`, `[^footnote]`, wikilinks, `$math$`), `/archive/` page (search + category filter), `/p/<slug>/` legacy URL compatibility, RSS (`/feed.xml`), global **`⌘K` command palette** (projects, articles, 77 notes, theme, language). | **Parser/plugins:** Gemini Neon (`High`)<br>**Bulk migration & `⌘K`:** Gemini Helium (`High`) |
+| **Phase 5** | `[ ]` Pending | — | Google Flow / Imagen visual asset integration: generate cohesive prompt & spec sheet (4–6s seamless hero loop, sample article cover, new OG card, profile portrait tone guide), optimize/compress generated media (WebM/MP4/WebP) into `public/assets/`, wire into Hero / Article / OG tags. | **Art direction/prompts:** Gemini Neon (`Medium`)<br>**Encoding/wiring:** Gemini Helium (`Medium`) |
+| **Phase 6** | `[ ]` Pending | — | Final QA, audit & docs: desktop/mobile × light/dark × EN/KO visual browser verification, automated broken-image/link/math check across all 77 `/p/<slug>/` pages, perf/a11y/SEO/JSON-LD audit, finalize `AGENTS.md`, `CLAUDE.md`, `README.md` (how to write an essay, 1-line accent swap, resume/Samsung DS update points), remove `REBUILD.md`, merge instructions for `main` + GitHub Pages Source switch. | **Final audit:** Gemini Carbon (`Medium` ~ `High`)<br>**Docs/polish:** Gemini Helium (`High`) |
+
+---
+
+## 4. Phase Execution & Handoff Log
+
+### Phase 0 (`fd665b3`) — Completed 2026-12-26
+- Created `legacy/vanilla-v1` (`b3d3898`) and annotated tag `legacy-vanilla-v1` preserving all 77 Markdown notes (including Fall 2026 `DATA 144`, `DATA C101`).
+- Verified `main` and `origin/main` remain untouched at `d1156af`.
+- Installed Astro `7.5.3`, `@astrojs/markdown-remark`, `@astrojs/mdx`, `@astrojs/react`, `@astrojs/sitemap`, `@astrojs/rss`, `react@19`, `remark-math`, `rehype-katex`, `katex`.
+- Configured `astro.config.mjs` with `processor: unified({ remarkPlugins: [remarkMath], rehypePlugins: [rehypeKatex] })` (zero deprecation warnings), `trailingSlash: 'always'`, Shiki dual themes (`defaultColor: false`), and EN/KO i18n (`prefixDefaultLocale: false`).
+- Verified `npm run build` (`0 errors, 0 warnings, 0 hints`, 350ms) and dev server HTTP 200 on `/` and `/ko/`.
+- **Important note for Phase 1**: `src/content/articles` and `src/content/archive` currently contain `.gitkeep` only, so Astro emits harmless `[WARN] [glob-loader] No files found` notices until Phases 3 & 4 populate them.
+
+---
+
+## 5. Mandatory New-Session Handoff Protocol
+
+Every agent session working on a Phase MUST follow this loop:
+
+1. **On session start**: Read `AGENTS.md` and `REBUILD.md`, verify `git branch --show-current` is `rebuild/astro-v2`, and inspect `git status` / latest commit.
+2. **During execution**: Stay scoped to the requested Phase. Match all locked decisions in Section 2. Verify with `npm run build` (`astro check && astro build`) and visual/HTTP checks as appropriate.
+3. **Before finishing**:
+   - Update Section 3 (mark finished phase `[x] Done`, set commit hash, mark next phase `[ ] Next`).
+   - Append a concise entry to Section 4 (what changed, verification results, any gotchas for the next session).
+   - Commit cleanly on `rebuild/astro-v2` (do **not** push to `main`).
+4. **End your final user message with this exact handoff block** (in Korean, matching the user's language):
+
+```markdown
+---
+### 다음 세션 안내 (Phase N+1)
+- **새 세션 생성**: 새 채팅을 열어 진행하는 것을 권장합니다.
+- **권장 모델 & Thinking Level**: **Gemini <Model> (`<Level>`)** — <short reason from Section 3>
+- **바로 복사해 붙일 첫 메시지**:
+  `/plan Phase N+1 진행해` *(또는 바로 실행 시: `Phase N+1 진행해.`)*
+```
