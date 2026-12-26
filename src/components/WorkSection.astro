@@ -1,0 +1,374 @@
+---
+import ProjectLabRenderer from '@/components/lab/ProjectLabRenderer.astro';
+import { FEATURED_PROJECTS, OTHER_PROJECTS } from '@/data/projects';
+import { localePath, useTranslations, type Locale } from '@/i18n';
+
+interface Props {
+  lang: Locale;
+}
+
+const { lang } = Astro.props;
+const t = useTranslations(lang);
+---
+
+<section id="work" class="section-band">
+  <div class="section-band__grid">
+    <div class="section-band__rail">
+      <p class="eyebrow eyebrow--accent">{t('sectionWorkEyebrow')}</p>
+      <h2 class="rail-heading">{t('sectionWorkTitle')}</h2>
+      <p class="rail-note">{t('sectionWorkDesc')}</p>
+    </div>
+
+    <div class="work-stack">
+      <!-- 3 Flagship Interactive Lab Plates -->
+      {
+        FEATURED_PROJECTS.map((project) => {
+          const detailHref = localePath(lang, `/work/${project.slug}/`);
+          return (
+            <article class="work-plate">
+              <header class="work-plate__head">
+                <div class="work-plate__identity">
+                  <div class="work-plate__kicker">
+                    <span class="mono-meta">{project.index} / {project.year}</span>
+                    <span class="work-plate__sep" aria-hidden="true">·</span>
+                    <span class="eyebrow">{project.category}</span>
+                    <span class="tag-chip tag-chip--accent">{t('interactiveLabBadge')}</span>
+                  </div>
+                  <h3 class="work-plate__title">
+                    <a href={detailHref} class="work-plate__title-link">
+                      {project.title}
+                    </a>
+                  </h3>
+                </div>
+
+                <div class="work-plate__metric">
+                  <span class="work-plate__metric-val tabular-nums">{project.metric.value}</span>
+                  <span class="work-plate__metric-label">{project.metric.label}</span>
+                </div>
+              </header>
+
+              <p class="prose work-plate__summary">{project.summary}</p>
+
+              <div class="work-plate__tags">
+                {project.tags.map((tag) => (
+                  <span class="tag-chip">{tag}</span>
+                ))}
+              </div>
+
+              {project.labId && (
+                <div class="work-plate__lab">
+                  <ProjectLabRenderer labId={project.labId} lang={lang} />
+                </div>
+              )}
+
+              <footer class="work-plate__foot">
+                <div class="work-plate__stats">
+                  {project.secondaryMetrics.map((m) => (
+                    <span class="mono-meta work-plate__stat">
+                      <strong>{m.value}</strong> {m.label}
+                    </span>
+                  ))}
+                </div>
+
+                <div class="work-plate__links">
+                  <a href={detailHref} class="btn-accent">
+                    <span>{t('caseStudyLink')}</span>
+                    <span aria-hidden="true">→</span>
+                  </a>
+                  <a
+                    href={project.links.code}
+                    class="btn-hairline"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                  >
+                    <span>{t('viewCode')}</span>
+                    <span aria-hidden="true">↗</span>
+                  </a>
+                </div>
+              </footer>
+            </article>
+          );
+        })
+      }
+
+      <!-- Additional Engineering Matrix -->
+      <div class="additional-work">
+        <div class="additional-work__head">
+          <p class="eyebrow">{t('additionalWorkEyebrow')}</p>
+          <h3 class="additional-work__title">{t('additionalWorkTitle')}</h3>
+        </div>
+
+        <div class="hairline-cells hairline-cells--2">
+          {
+            OTHER_PROJECTS.map((project) => {
+              const detailHref = localePath(lang, `/work/${project.slug}/`);
+              return (
+                <article class="hairline-cell compact-project">
+                  <div class="compact-project__top">
+                    <span class="mono-meta">{project.index} · {project.year}</span>
+                    <span class="tag-chip">{project.metric.value}</span>
+                  </div>
+
+                  <h4 class="compact-project__title">
+                    <a href={detailHref} class="compact-project__title-link">
+                      {project.title}
+                    </a>
+                  </h4>
+
+                  <p class="compact-project__desc">{project.summary}</p>
+
+                  <div class="compact-project__tags">
+                    {project.tags.map((tag) => (
+                      <span class="tag-chip">{tag}</span>
+                    ))}
+                  </div>
+
+                  <div class="compact-project__actions">
+                    <a href={detailHref} class="editorial-link mono-meta">
+                      {t('caseStudyLink')} →
+                    </a>
+                    {project.links.demo && (
+                      <a
+                        href={project.links.demo}
+                        class="editorial-link mono-meta"
+                        target="_blank"
+                        rel="noopener noreferrer"
+                      >
+                        {project.links.demoLabel ?? t('viewDemo')} ↗
+                      </a>
+                    )}
+                    <a
+                      href={project.links.code}
+                      class="editorial-link mono-meta"
+                      target="_blank"
+                      rel="noopener noreferrer"
+                    >
+                      {t('viewCode')} ↗
+                    </a>
+                  </div>
+                </article>
+              );
+            })
+          }
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<style>
+  .rail-heading {
+    font-size: var(--text-xl);
+  }
+
+  .rail-note {
+    font-size: var(--text-sm);
+    color: var(--color-ink-secondary);
+    line-height: 1.6;
+  }
+
+  .work-stack {
+    display: flex;
+    flex-direction: column;
+    gap: clamp(1.75rem, 3vw, 2.5rem);
+    min-width: 0;
+  }
+
+  .work-plate {
+    border: 1px solid var(--color-rule);
+    background-color: var(--color-bg);
+    padding: clamp(1.15rem, 2.5vw, 1.75rem);
+    display: flex;
+    flex-direction: column;
+    gap: 1.15rem;
+    min-width: 0;
+  }
+
+  .work-plate__head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 1rem 1.5rem;
+    padding-bottom: 1rem;
+    border-bottom: 1px solid var(--color-rule);
+  }
+
+  .work-plate__identity {
+    display: flex;
+    flex-direction: column;
+    gap: 0.45rem;
+    min-width: 0;
+    flex: 1 1 20rem;
+  }
+
+  .work-plate__kicker {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.45rem;
+  }
+
+  .work-plate__sep {
+    color: var(--color-rule-strong);
+  }
+
+  .work-plate__title {
+    font-size: var(--text-2xl);
+    line-height: 1.16;
+  }
+
+  .work-plate__title-link {
+    text-decoration: none;
+    transition: color var(--duration-fast) var(--ease-editorial);
+  }
+
+  .work-plate__title-link:hover {
+    color: var(--color-accent);
+  }
+
+  .work-plate__metric {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 0.15rem;
+    padding-left: 0;
+  }
+
+  @media (min-width: 48rem) {
+    .work-plate__metric {
+      align-items: flex-end;
+      text-align: right;
+      padding-left: 1.25rem;
+      border-left: 1px solid var(--color-rule);
+    }
+  }
+
+  .work-plate__metric-val {
+    font-family: var(--font-serif);
+    font-optical-sizing: auto;
+    font-size: clamp(1.75rem, 1.4rem + 1.2vw, 2.35rem);
+    line-height: 1;
+    color: var(--color-accent);
+  }
+
+  .work-plate__metric-label {
+    font-family: var(--font-mono);
+    font-size: var(--text-2xs);
+    color: var(--color-ink-tertiary);
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+  }
+
+  .work-plate__summary {
+    max-width: 70ch;
+    font-size: var(--text-base);
+  }
+
+  .work-plate__tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.35rem;
+  }
+
+  .work-plate__lab {
+    margin-top: 0.15rem;
+    min-width: 0;
+  }
+
+  .work-plate__foot {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.85rem 1.25rem;
+    padding-top: 1rem;
+    border-top: 1px solid var(--color-rule);
+  }
+
+  .work-plate__stats {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem 1.25rem;
+  }
+
+  .work-plate__stat strong {
+    color: var(--color-ink);
+    font-weight: 500;
+  }
+
+  .work-plate__links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+  }
+
+  /* Additional Engineering Matrix */
+  .additional-work {
+    display: flex;
+    flex-direction: column;
+    gap: 0.9rem;
+    padding-top: 0.5rem;
+  }
+
+  .additional-work__head {
+    display: flex;
+    flex-direction: column;
+    gap: 0.25rem;
+  }
+
+  .additional-work__title {
+    font-size: var(--text-xl);
+  }
+
+  .compact-project {
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+  }
+
+  .compact-project__top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem;
+  }
+
+  .compact-project__title {
+    font-family: var(--font-serif);
+    font-optical-sizing: auto;
+    font-weight: 400;
+    font-size: 1.3rem;
+    line-height: 1.22;
+  }
+
+  .compact-project__title-link {
+    text-decoration: none;
+    transition: color var(--duration-fast) var(--ease-editorial);
+  }
+
+  .compact-project__title-link:hover {
+    color: var(--color-accent);
+  }
+
+  .compact-project__desc {
+    font-size: var(--text-sm);
+    color: var(--color-ink-secondary);
+    line-height: 1.62;
+    flex: 1 0 auto;
+  }
+
+  .compact-project__tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.3rem;
+  }
+
+  .compact-project__actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.85rem;
+    padding-top: 0.65rem;
+    border-top: 1px solid var(--color-rule);
+  }
+</style>

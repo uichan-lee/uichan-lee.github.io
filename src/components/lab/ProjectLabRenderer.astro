@@ -1,0 +1,18 @@
+---
+import MarketBriefingLab from '@/components/lab/MarketBriefingLab';
+import StaffingAmeLab from '@/components/lab/StaffingAmeLab';
+import A2aFlowLab from '@/components/lab/A2aFlowLab';
+import type { LabId } from '@/data/projects';
+import type { Locale } from '@/i18n';
+
+interface Props {
+  labId: LabId;
+  lang: Locale;
+}
+
+const { labId, lang } = Astro.props;
+---
+
+{labId === 'market-briefing' && <MarketBriefingLab client:visible lang={lang} />}
+{labId === 'dd-staffing' && <StaffingAmeLab client:visible lang={lang} />}
+{labId === 'a2a-flow' && <A2aFlowLab client:visible lang={lang} />}

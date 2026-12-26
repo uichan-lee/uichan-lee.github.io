@@ -46,6 +46,53 @@ export const UI_STRINGS = {
     notFoundHomeKo: '한국어 홈 (KO)',
     notFoundResume: 'Open Resume (PDF)',
     // Shared microcopy for Phases 2–4 (narrow UI chrome localization)
+    heroEyebrow: 'DATA SCIENCE · UC BERKELEY · DEC 2026',
+    heroCtaWork: 'Selected Work',
+    heroCtaResume: 'Resume (PDF)',
+    heroStatusCurrent: 'Current',
+    heroStatusIncoming: 'Summer 2026',
+    heroStatusBase: 'Base',
+    heroStatusFocus: 'Focus',
+    heroFigureCaption: 'FIG. 00 // AMBIENT LAB STUDY',
+    heroFigureNote: 'STATIC TOPOGRAPHIC SIGNAL · REDUCED-MOTION SAFE',
+    heroVideoPause: 'Pause ambient loop',
+    heroVideoPlay: 'Play ambient loop',
+    sectionWorkEyebrow: '01 / SELECTED WORK',
+    sectionWorkTitle: 'Interactive Lab & Systems',
+    sectionWorkDesc:
+      'Empirical models, quantitative pipelines, and distributed agent protocols — built for reproducibility and inspectable directly in the browser.',
+    additionalWorkEyebrow: 'ADDITIONAL ENGINEERING',
+    additionalWorkTitle: 'Selected Systems & Applications',
+    interactiveLabBadge: 'INTERACTIVE LAB',
+    caseStudyLink: 'Case Study',
+    sectionWritingEyebrow: '02 / WRITING',
+    sectionWritingTitle: 'Long-Form Essays & Notes',
+    sectionWritingDesc:
+      'Curated technical essays on statistical modeling, causal inference, and agent architectures, paired with a searchable archive of 77 Berkeley study notes.',
+    sectionWritingStatus: 'CURATED ESSAY & 77-NOTE ARCHIVE PUBLISHING NEXT',
+    sectionExpEyebrow: '03 / EXPERIENCE',
+    sectionExpTitle: 'Research, Engineering & Education',
+    sectionExpDesc:
+      'Academic research, quantitative modeling, product engineering, and leadership across Berkeley, Pasadena, and South Korea.',
+    filterAll: 'All',
+    filterWork: 'Work',
+    filterEducation: 'Education',
+    expTypeWork: 'WORK',
+    expTypeEducation: 'EDU',
+    expPendingBadge: 'UPCOMING · PLACEHOLDER',
+    relatedCaseStudy: 'Related case study',
+    backToWork: 'Back to Selected Work',
+    caseStudyEyebrow: 'CASE STUDY',
+    specRole: 'Role',
+    specYear: 'Timeline',
+    specMetric: 'Key Metric',
+    specStack: 'Primary Stack',
+    sectionProblem: '01 / Problem & Motivation',
+    sectionArchitecture: '02 / Architecture & Methodology',
+    sectionOutcomes: '03 / Outcomes & Verification',
+    sectionTakeaways: '04 / Engineering Takeaways',
+    prevCaseStudy: 'Previous Study',
+    nextCaseStudy: 'Next Study',
     viewCode: 'View Code',
     viewDemo: 'View Demo',
     readEssay: 'Read essay',
@@ -83,6 +130,53 @@ export const UI_STRINGS = {
     notFoundHomeKo: '한국어 홈 (KO)',
     notFoundResume: '이력서 열기 (PDF)',
     // Shared microcopy for Phases 2–4 (narrow UI chrome localization)
+    heroEyebrow: 'DATA SCIENCE · UC BERKELEY · 2026년 12월 졸업 예정',
+    heroCtaWork: '대표 프로젝트',
+    heroCtaResume: '이력서 (PDF)',
+    heroStatusCurrent: '소속',
+    heroStatusIncoming: '2026 여름',
+    heroStatusBase: '활동 지역',
+    heroStatusFocus: '연구·개발 분야',
+    heroFigureCaption: 'FIG. 00 // AMBIENT LAB STUDY',
+    heroFigureNote: '정적 시그널 포스터 · 모션 감소 환경 자동 대응',
+    heroVideoPause: '배경 루프 일시정지',
+    heroVideoPlay: '배경 루프 재생',
+    sectionWorkEyebrow: '01 / SELECTED WORK',
+    sectionWorkTitle: '인터랙티브 랩 & 프로젝트',
+    sectionWorkDesc:
+      '통계 모델링, 정량 시그널 파이프라인, 멀티 에이전트 프로토콜 작업을 브라우저에서 직접 조작하며 확인할 수 있도록 구성했습니다.',
+    additionalWorkEyebrow: 'ADDITIONAL ENGINEERING',
+    additionalWorkTitle: '추가 시스템 & 애플리케이션',
+    interactiveLabBadge: '인터랙티브 랩',
+    caseStudyLink: '케이스 스터디',
+    sectionWritingEyebrow: '02 / WRITING',
+    sectionWritingTitle: '롱폼 에세이 & 리서치 노트',
+    sectionWritingDesc:
+      '통계 모델링, 인과추론, 에이전트 아키텍처에 관한 큐레이션 에세이와 77편의 버클리 학습 노트 아카이브가 연결될 섹션입니다.',
+    sectionWritingStatus: '에세이 및 77편 아카이브 연결 예정',
+    sectionExpEyebrow: '03 / EXPERIENCE',
+    sectionExpTitle: '경력 및 학력',
+    sectionExpDesc:
+      '버클리, 패서디나, 한국을 오가며 수행한 연구, 엔지니어링 및 리더십 이력입니다.',
+    filterAll: '전체',
+    filterWork: '경력',
+    filterEducation: '학력',
+    expTypeWork: 'WORK',
+    expTypeEducation: 'EDU',
+    expPendingBadge: '예정 · 추후 업데이트',
+    relatedCaseStudy: '관련 케이스 스터디',
+    backToWork: '프로젝트 목록으로',
+    caseStudyEyebrow: '케이스 스터디',
+    specRole: '역할',
+    specYear: '시기',
+    specMetric: '핵심 지표',
+    specStack: '주요 기술',
+    sectionProblem: '01 / 문제 정의 및 배경',
+    sectionArchitecture: '02 / 아키텍처 및 방법론',
+    sectionOutcomes: '03 / 결과 및 검증',
+    sectionTakeaways: '04 / 핵심 인사이트',
+    prevCaseStudy: '이전 케이스 스터디',
+    nextCaseStudy: '다음 케이스 스터디',
     viewCode: '코드 보기',
     viewDemo: '데모 보기',
     readEssay: '에세이 읽기',
@@ -144,12 +238,13 @@ function normalizePathname(pathname: string): string {
 }
 
 export function isMirroredPath(pathname: string): boolean {
-  return MIRRORED_BASE_PATHS.has(normalizePathname(pathname));
+  const normalized = normalizePathname(pathname);
+  return MIRRORED_BASE_PATHS.has(normalized) || normalized.startsWith('/work/');
 }
 
 export function getAlternateLocaleUrl(pathname: string, targetLocale: Locale): string {
   const normalized = normalizePathname(pathname);
-  if (!MIRRORED_BASE_PATHS.has(normalized)) {
+  if (!isMirroredPath(normalized)) {
     return targetLocale === 'ko' ? '/ko/' : '/';
   }
   if (targetLocale === 'ko') {

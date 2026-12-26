@@ -1,0 +1,75 @@
+---
+import { useTranslations, type Locale } from '@/i18n';
+
+interface Props {
+  lang: Locale;
+}
+
+const { lang } = Astro.props;
+const t = useTranslations(lang);
+---
+
+<section id="writing" class="section-band">
+  <div class="section-band__grid">
+    <div class="section-band__rail">
+      <p class="eyebrow eyebrow--accent">{t('sectionWritingEyebrow')}</p>
+      <h2 class="rail-heading">{t('sectionWritingTitle')}</h2>
+      <p class="rail-note">{t('sectionWritingDesc')}</p>
+    </div>
+
+    <div class="writing-slot rule-box">
+      <div class="writing-slot__head">
+        <span class="tag-chip tag-chip--accent">PHASE 03–04 SLOT</span>
+        <span class="mono-meta">{t('sectionWritingStatus')}</span>
+      </div>
+      <p class="writing-slot__headline">
+        Curated long-form MDX essays with Tufte margin notes, KaTeX derivations, and interactive figures.
+      </p>
+      <p class="writing-slot__sub mono-meta">
+        /writing/&lt;slug&gt;/ · /archive/ (77 legacy Berkeley study notes preserved at /p/&lt;slug&gt;/)
+      </p>
+    </div>
+  </div>
+</section>
+
+<style>
+  .rail-heading {
+    font-size: var(--text-xl);
+  }
+
+  .rail-note {
+    font-size: var(--text-sm);
+    color: var(--color-ink-secondary);
+    line-height: 1.6;
+  }
+
+  .writing-slot {
+    padding: clamp(1.25rem, 2.5vw, 1.75rem);
+    background-color: var(--color-bg-subtle);
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+  }
+
+  .writing-slot__head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.65rem;
+  }
+
+  .writing-slot__headline {
+    font-family: var(--font-serif);
+    font-optical-sizing: auto;
+    font-size: var(--text-xl);
+    color: var(--color-ink);
+    line-height: 1.3;
+    max-width: 48ch;
+  }
+
+  .writing-slot__sub {
+    color: var(--color-ink-tertiary);
+    padding-top: 0.5rem;
+    border-top: 1px solid var(--color-rule);
+  }
+</style>

@@ -1,6 +1,9 @@
 ---
 import BaseLayout from '@/layouts/BaseLayout.astro';
-import DesignSystemPreview from '@/components/DesignSystemPreview.astro';
+import Hero from '@/components/Hero.astro';
+import WorkSection from '@/components/WorkSection.astro';
+import WritingPreviewSlot from '@/components/WritingPreviewSlot.astro';
+import ExperienceSection from '@/components/ExperienceSection.astro';
 import { SITE_META, type Locale } from '@/i18n';
 
 interface Props {
@@ -11,5 +14,10 @@ const { lang } = Astro.props;
 ---
 
 <BaseLayout title={SITE_META.title} description={SITE_META.description} lang={lang}>
-  <DesignSystemPreview lang={lang} />
+  <div class="swiss-container swiss-rails">
+    <Hero lang={lang} />
+    <WorkSection lang={lang} />
+    <WritingPreviewSlot lang={lang} />
+    <ExperienceSection lang={lang} />
+  </div>
 </BaseLayout>

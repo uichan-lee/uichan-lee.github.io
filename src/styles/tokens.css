@@ -93,44 +93,6 @@ html[data-theme='dark'] {
 }
 
 /* ==========================================================================
-   SCOPED LIVE ACCENT PREVIEW (used by Phase 1 Design System Preview only)
-   ========================================================================== */
-[data-accent-preview='vermilion'] {
-  --preset-l: #B83A20; --preset-l-ink: #942C16; --preset-d: #E56E53; --preset-d-ink: #F28D75; --preset-c2-l: #235B6B; --preset-c2-d: #63A8BC;
-}
-[data-accent-preview='forest'] {
-  --preset-l: #1B5E41; --preset-l-ink: #134630; --preset-d: #56B88E; --preset-d-ink: #76CCA7; --preset-c2-l: #B83A20; --preset-c2-d: #E56E53;
-}
-[data-accent-preview='cobalt'] {
-  --preset-l: #1D49B8; --preset-l-ink: #15368A; --preset-d: #6F98FA; --preset-d-ink: #92B2FD; --preset-c2-l: #B83A20; --preset-c2-d: #E56E53;
-}
-[data-accent-preview='amber'] {
-  --preset-l: #9A4406; --preset-l-ink: #7A3404; --preset-d: #E89B3C; --preset-d-ink: #F3B464; --preset-c2-l: #235B6B; --preset-c2-d: #63A8BC;
-}
-
-[data-accent-preview] {
-  --color-accent: var(--preset-l);
-  --color-accent-hover: var(--preset-l-ink);
-  --color-accent-subtle: color-mix(in srgb, var(--color-accent) 9%, transparent);
-  --color-accent-border: color-mix(in srgb, var(--color-accent) 34%, var(--color-rule));
-  --chart-1: var(--color-accent);
-  --chart-1-fill: color-mix(in srgb, var(--color-accent) 15%, transparent);
-  --chart-2: var(--preset-c2-l);
-  --chart-2-fill: color-mix(in srgb, var(--preset-c2-l) 15%, transparent);
-}
-
-html[data-theme='dark'] [data-accent-preview] {
-  --color-accent: var(--preset-d);
-  --color-accent-hover: var(--preset-d-ink);
-  --color-accent-subtle: color-mix(in srgb, var(--color-accent) 14%, transparent);
-  --color-accent-border: color-mix(in srgb, var(--color-accent) 38%, var(--color-rule));
-  --chart-1: var(--color-accent);
-  --chart-1-fill: color-mix(in srgb, var(--color-accent) 20%, transparent);
-  --chart-2: var(--preset-c2-d);
-  --chart-2-fill: color-mix(in srgb, var(--preset-c2-d) 20%, transparent);
-}
-
-/* ==========================================================================
    3-TIER TYPOGRAPHY, FLUID SCALE, LAYOUT & MOTION TOKENS
    ========================================================================== */
 :root {
