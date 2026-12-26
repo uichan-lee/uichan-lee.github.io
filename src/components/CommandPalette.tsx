@@ -111,6 +111,7 @@ export default function CommandPalette() {
   const [theme, setTheme] = useState<'light' | 'dark'>('light');
   const [pathname, setPathname] = useState('/');
 
+  const dialogRef = useRef<HTMLDivElement | null>(null);
   const inputRef = useRef<HTMLInputElement | null>(null);
   const listRef = useRef<HTMLDivElement | null>(null);
   const prevFocusRef = useRef<HTMLElement | null>(null);
@@ -404,6 +405,33 @@ export default function CommandPalette() {
     }
   };
 
+  const onDialogKeyDown = (e: React.KeyboardEvent<HTMLDivElement>) => {
+    if (e.key === 'Escape') {
+      e.preventDefault();
+      closePalette();
+      return;
+    }
+    if (e.key !== 'Tab' || !dialogRef.current) return;
+    const focusables = Array.from(
+      dialogRef.current.querySelectorAll<HTMLElement>(
+        'input:not([disabled]), button:not([disabled]), [tabindex]:not([tabindex="-1"])',
+      ),
+    );
+    if (focusables.length === 0) return;
+    const first = focusables[0];
+    const last = focusables[focusables.length - 1];
+    const active = document.activeElement;
+    if (e.shiftKey) {
+      if (active === first || !dialogRef.current.contains(active)) {
+        e.preventDefault();
+        last.focus();
+      }
+    } else if (active === last || !dialogRef.current.contains(active)) {
+      e.preventDefault();
+      first.focus();
+    }
+  };
+
   if (!open) return null;
 
   const activeEntry = grouped.flat[activeIndex];
@@ -418,10 +446,12 @@ export default function CommandPalette() {
       }}
     >
       <div
+        ref={dialogRef}
         className="cmdk-dialog"
         role="dialog"
         aria-modal="true"
         aria-label={t.cmdKHint}
+        onKeyDown={onDialogKeyDown}
       >
         <div className="cmdk-search">
           <svg

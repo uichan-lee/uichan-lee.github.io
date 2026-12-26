@@ -200,7 +200,7 @@ export default function A2aFlowLab({ lang }: Props) {
       <div className="lab-body lab-body--balanced">
         {/* Left: SVG Topology & Step Strip */}
         <div className="lab-pane lab-pane--paper">
-          <div className="lab-step-list" role="tablist" aria-label="Protocol sequence steps">
+          <div className="lab-step-list" role="group" aria-label="Protocol sequence steps">
             {STEPS.map((s, idx) => (
               <button
                 key={s.id}

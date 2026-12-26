@@ -10,6 +10,7 @@
     "dev": "astro dev",
     "build": "astro check && astro build",
     "preview": "astro preview",
+    "verify": "node scripts/verify-archive.mjs && node scripts/verify-site.mjs",
     "astro": "astro"
   },
   "dependencies": {

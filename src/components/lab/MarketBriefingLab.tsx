@@ -281,6 +281,12 @@ export default function MarketBriefingLab({ lang }: Props) {
                     onMouseEnter={() => setSelectedIdx(i)}
                     onFocus={() => setSelectedIdx(i)}
                     onClick={() => setSelectedIdx(i)}
+                    onKeyDown={(e) => {
+                      if (e.key === 'Enter' || e.key === ' ') {
+                        e.preventDefault();
+                        setSelectedIdx(i);
+                      }
+                    }}
                     style={{ cursor: 'pointer' }}
                   >
                     <circle

@@ -40,11 +40,13 @@ const readMinutes = estimateReadingTime(
 
 const pageTitle = `${article.data.title} — ${SITE_META.author}`;
 const canonicalUrl = `${SITE_META.siteUrl}${localePath(lang, `/writing/${slug}/`)}`;
+const resolvedOgImage = article.data.cover ?? SITE_META.ogImagePath;
 const articleJsonLd = {
   '@type': 'TechArticle',
   '@id': `${canonicalUrl}#article`,
   headline: article.data.title,
   description: article.data.summary,
+  image: new URL(resolvedOgImage, SITE_META.siteUrl).toString(),
   datePublished: article.data.publishedAt.toISOString(),
   ...(article.data.updatedAt ? { dateModified: article.data.updatedAt.toISOString() } : {}),
   inLanguage: article.data.lang,
@@ -61,7 +63,10 @@ const articleJsonLd = {
   description={article.data.summary}
   lang={lang}
   ogType="article"
-  ogImage={article.data.cover ?? SITE_META.ogImagePath}
+  ogImage={resolvedOgImage}
+  ogImageWidth={article.data.cover ? 1600 : 1200}
+  ogImageHeight={article.data.cover ? 900 : 630}
+  ogImageAlt={article.data.coverAlt ?? article.data.title}
   publishedTime={article.data.publishedAt.toISOString()}
   modifiedTime={article.data.updatedAt?.toISOString()}
   extraJsonLd={articleJsonLd}

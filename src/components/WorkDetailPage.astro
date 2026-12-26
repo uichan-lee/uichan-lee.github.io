@@ -26,9 +26,31 @@ const equationHtml = project.caseStudy.equation
   : null;
 
 const pageTitle = `${project.title} — ${SITE_META.author}`;
+const canonicalUrl = `${SITE_META.siteUrl}${localePath(lang, `/work/${project.slug}/`)}`;
+const workJsonLd = {
+  '@type': 'CreativeWork',
+  '@id': `${canonicalUrl}#work`,
+  name: project.title,
+  headline: project.title,
+  description: project.summary,
+  dateCreated: project.year,
+  inLanguage: lang,
+  genre: project.category,
+  keywords: project.tags.join(', '),
+  url: canonicalUrl,
+  sameAs: [project.links.code, ...(project.links.demo ? [project.links.demo] : [])],
+  author: { '@id': `${SITE_META.siteUrl}/#person` },
+  mainEntityOfPage: canonicalUrl,
+};
 ---
 
-<BaseLayout title={pageTitle} description={project.summary} lang={lang} ogType="article">
+<BaseLayout
+  title={pageTitle}
+  description={project.summary}
+  lang={lang}
+  ogType="article"
+  extraJsonLd={workJsonLd}
+>
   <article class="swiss-container swiss-rails case-study">
     <!-- Breadcrumb & Masthead -->
     <header class="case-head">
@@ -217,7 +239,7 @@ const pageTitle = `${project.title} — ${SITE_META.author}`;
             ) : (
               <a href={localePath(lang, '#work')} class="case-pager__link">
                 <span class="eyebrow">← {t('backToWork')}</span>
-                <span class="case-pager__title">All Selected Work</span>
+                <span class="case-pager__title">{t('allSelectedWork')}</span>
               </a>
             )
           }
@@ -232,7 +254,7 @@ const pageTitle = `${project.title} — ${SITE_META.author}`;
             ) : (
               <a href={localePath(lang, '#work')} class="case-pager__link">
                 <span class="eyebrow">{t('backToWork')} →</span>
-                <span class="case-pager__title">All Selected Work</span>
+                <span class="case-pager__title">{t('allSelectedWork')}</span>
               </a>
             )
           }
