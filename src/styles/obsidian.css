@@ -243,12 +243,27 @@ html[data-theme='dark'] .obsidian-embed-img {
   text-decoration: none !important;
 }
 
-/* Archive Note Prose Typography (mirrors .essay-prose + styles H1 used in 62 notes) */
+/* Archive Note Prose Typography */
 .archive-prose {
   color: var(--color-ink-secondary);
   font-size: 1.015rem;
   line-height: 1.76;
   min-width: 0;
+}
+
+.archive-prose .obsidian-embed-img {
+  display: block;
+  max-width: min(100%, 42rem);
+  max-height: 30rem;
+  width: auto;
+  height: auto;
+  object-fit: contain;
+  margin-block: 1.25rem;
+  border: 1px solid var(--color-rule);
+}
+
+html[data-theme='dark'] .archive-prose .obsidian-embed-img {
+  filter: brightness(0.92) contrast(1.03);
 }
 
 .archive-prose[lang='ko'] {

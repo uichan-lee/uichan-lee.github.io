@@ -28,11 +28,4 @@ export default defineConfig({
       defaultColor: false,
     },
   },
-  i18n: {
-    defaultLocale: 'en',
-    locales: ['en', 'ko'],
-    routing: {
-      prefixDefaultLocale: false,
-    },
-  },
 });

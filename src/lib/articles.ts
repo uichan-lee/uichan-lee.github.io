@@ -21,7 +21,7 @@ export async function getPublishedArticles(): Promise<ArticleEntry[]> {
 
 export function estimateReadingTime(
   body: string | undefined,
-  articleLang: Locale = 'en',
+  articleLang: 'en' | 'ko' = 'en',
   override?: number,
 ): number {
   if (override && override > 0) return override;
@@ -51,16 +51,9 @@ export function estimateReadingTime(
 
 export function formatArticleDate(
   date: Date,
-  lang: Locale,
+  _lang: Locale = 'en',
   style: 'long' | 'short' = 'long',
 ): string {
-  if (lang === 'ko') {
-    const year = date.getUTCFullYear();
-    const month = String(date.getUTCMonth() + 1).padStart(2, '0');
-    const day = String(date.getUTCDate()).padStart(2, '0');
-    return style === 'short' ? `${year}.${month}` : `${year}.${month}.${day}`;
-  }
-
   return new Intl.DateTimeFormat('en-US', {
     year: 'numeric',
     month: 'short',
@@ -69,6 +62,6 @@ export function formatArticleDate(
   }).format(date);
 }
 
-export function formatReadingTime(minutes: number, lang: Locale): string {
-  return lang === 'ko' ? `${minutes}분 읽기` : `${minutes} min read`;
+export function formatReadingTime(minutes: number, _lang: Locale = 'en'): string {
+  return `${minutes} min read`;
 }

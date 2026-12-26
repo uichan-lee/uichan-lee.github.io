@@ -1,6 +1,6 @@
 import { useMemo, useState } from 'react';
 import type { Locale } from '@/i18n';
-import './lab.css';
+import '@/components/lab/lab.css';
 
 interface Props {
   lang: Locale;
@@ -57,8 +57,8 @@ function sigmoid(x: number): number {
   return 1 / (1 + Math.exp(-x));
 }
 
-export default function StaffingAmeLab({ lang }: Props) {
-  const isKo = lang === 'ko';
+export default function StaffingAmeLab({ lang: _lang }: Props) {
+  const isKo = false;
   const [hasCoordinator, setHasCoordinator] = useState<boolean>(true);
   const [baselineEta, setBaselineEta] = useState<number>(-1.45);
   const [activeDomainId, setActiveDomainId] = useState<string>('campus');

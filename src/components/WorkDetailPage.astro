@@ -1,8 +1,10 @@
 ---
 import { Code } from 'astro:components';
 import katex from 'katex';
+import 'katex/dist/katex.min.css';
 import BaseLayout from '@/layouts/BaseLayout.astro';
 import ProjectLabRenderer from '@/components/lab/ProjectLabRenderer.astro';
+import CodeBlockEnhancer from '@/components/writing/CodeBlockEnhancer.astro';
 import { PROJECTS, type Project } from '@/data/projects';
 import { SITE_META, localePath, useTranslations, type Locale } from '@/i18n';
 
@@ -262,6 +264,10 @@ const workJsonLd = {
       </div>
     </nav>
   </article>
+  <CodeBlockEnhancer
+    copyLabel={t('copyCodeLabel')}
+    copiedLabel={t('copiedCodeLabel')}
+  />
 </BaseLayout>
 
 <style>

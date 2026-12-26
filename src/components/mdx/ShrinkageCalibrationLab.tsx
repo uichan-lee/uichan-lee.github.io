@@ -141,8 +141,8 @@ export default function ShrinkageCalibrationLab() {
       const raw = mu + noise + sent;
       // Ridge shrinkage scales the composite toward 0 while bounded sentiment caps tail impact
       const cal = shrink * (mu + noise + boundedSent);
-      // Deterministic expectation (zero-mean noise dropped) to decompose Bias^2 vs Variance
-      const expEst = shrink * (mu + boundedSent * 0.25);
+      // Deterministic shrinkage mean (zero-mean observation perturbation dropped)
+      const expEst = shrink * mu;
 
       rawSignal.push(raw);
       calibrated.push(cal);

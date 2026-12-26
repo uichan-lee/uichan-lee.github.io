@@ -3,7 +3,6 @@ import BaseLayout from '@/layouts/BaseLayout.astro';
 import { SITE_META, useTranslations } from '@/i18n';
 
 const t = useTranslations('en');
-const tKo = useTranslations('ko');
 ---
 
 <BaseLayout title="404 — Uichan Lee" lang="en" noindex={true}>
@@ -13,18 +12,16 @@ const tKo = useTranslations('ko');
       <h1 class="not-found__title">{t('notFoundTitle')}</h1>
       <p class="prose not-found__body">
         {t('notFoundBody')}
-        <br />
-        <span lang="ko">{tKo('notFoundBody')}</span>
       </p>
 
       <div class="hairline-cells hairline-cells--3 not-found__links">
         <a href="/" class="hairline-cell not-found__card">
-          <span class="eyebrow">01 / EN</span>
-          <span class="not-found__card-title">{t('notFoundHomeEn')} →</span>
+          <span class="eyebrow">01 / HOME</span>
+          <span class="not-found__card-title">Return to Home →</span>
         </a>
-        <a href="/ko/" class="hairline-cell not-found__card" lang="ko">
-          <span class="eyebrow">02 / KO</span>
-          <span class="not-found__card-title">{tKo('notFoundHomeKo')} →</span>
+        <a href="/archive/" class="hairline-cell not-found__card">
+          <span class="eyebrow">02 / ARCHIVE</span>
+          <span class="not-found__card-title">Browse 77 Study Notes →</span>
         </a>
         <a
           href={SITE_META.resumePath}

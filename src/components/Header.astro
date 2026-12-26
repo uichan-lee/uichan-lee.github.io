@@ -1,26 +1,39 @@
 ---
 import {
   SITE_META,
-  getAlternateLocaleUrl,
   localePath,
   useTranslations,
   type Locale,
 } from '@/i18n';
 
 interface Props {
-  lang: Locale;
+  lang?: Locale;
 }
 
-const { lang } = Astro.props;
+const { lang = 'en' } = Astro.props;
 const t = useTranslations(lang);
-const altLang: Locale = lang === 'ko' ? 'en' : 'ko';
-const altHref = getAlternateLocaleUrl(Astro.url.pathname, altLang);
 const homeHref = localePath(lang, '/');
+const pathname = Astro.url.pathname;
 
 const navItems = [
-  { index: '01', label: t('navWork'), href: localePath(lang, '#work') },
-  { index: '02', label: t('navWriting'), href: localePath(lang, '#writing') },
-  { index: '03', label: t('navExperience'), href: localePath(lang, '#experience') },
+  {
+    index: '01',
+    label: t('navWork'),
+    href: localePath(lang, '#work'),
+    active: pathname.startsWith('/work/'),
+  },
+  {
+    index: '02',
+    label: t('navWriting'),
+    href: localePath(lang, '#writing'),
+    active: pathname.startsWith('/writing/') || pathname.startsWith('/archive/') || pathname.startsWith('/p/'),
+  },
+  {
+    index: '03',
+    label: t('navExperience'),
+    href: localePath(lang, '#experience'),
+    active: false,
+  },
 ];
 ---
 
@@ -36,7 +49,11 @@ const navItems = [
       <nav class="site-nav" aria-label={t('navLabel')}>
         {
           navItems.map((item) => (
-            <a href={item.href} class="site-nav__link">
+            <a
+              href={item.href}
+              class="site-nav__link"
+              aria-current={item.active ? 'page' : undefined}
+            >
               <span class="site-nav__index" aria-hidden="true">{item.index}</span>
               <span>{item.label}</span>
             </a>
@@ -79,16 +96,6 @@ const navItems = [
           </svg>
           <span class="cmdk-trigger-label">⌘K</span>
         </button>
-
-        <a
-          href={altHref}
-          hreflang={altLang}
-          class="control-btn control-btn--mono"
-          aria-label={t('langSwitchAria')}
-          title={t('langSwitchAria')}
-        >
-          {t('langSwitchCode')}
-        </a>
 
         <button
           type="button"
@@ -343,7 +350,8 @@ const navItems = [
     transition: color var(--duration-fast) var(--ease-editorial);
   }
 
-  .site-nav__link:hover {
+  .site-nav__link:hover,
+  .site-nav__link[aria-current='page'] {
     color: var(--color-accent);
   }
 
@@ -354,7 +362,8 @@ const navItems = [
     font-variant-numeric: tabular-nums;
   }
 
-  .site-nav__link:hover .site-nav__index {
+  .site-nav__link:hover .site-nav__index,
+  .site-nav__link[aria-current='page'] .site-nav__index {
     color: var(--color-accent);
   }
 

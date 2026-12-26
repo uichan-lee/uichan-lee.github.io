@@ -1,6 +1,6 @@
 import { useMemo, useState } from 'react';
 import type { Locale } from '@/i18n';
-import './lab.css';
+import '@/components/lab/lab.css';
 
 interface Props {
   lang: Locale;
@@ -76,8 +76,8 @@ const KODEX_SERIES = [
   0.21, 0.11, 0.18, 0.32, 0.44, 0.39, 0.29, 0.36, 0.41, 0.35,
 ];
 
-export default function MarketBriefingLab({ lang }: Props) {
-  const isKo = lang === 'ko';
+export default function MarketBriefingLab({ lang: _lang }: Props) {
+  const isKo = false;
   const [presetId, setPresetId] = useState<PresetId>('baseline');
   const [weights, setWeights] = useState(PRESETS[0].weights);
   const [newsOverride, setNewsOverride] = useState<number>(PRESETS[0].factors.news);

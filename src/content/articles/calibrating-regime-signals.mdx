@@ -44,7 +44,7 @@ Here $\lambda \ge 0$ acts as an $L_2$ ridge shrinkage penalty pulling noisy esti
 Decomposing expected squared error against latent drift $\mu_t$ clarifies why neither parameter alone is sufficient:
 
 $$
-\operatorname{MSE}\big(\hat{y}_t(\lambda, \tau)\big) = \underbrace{\left(\mathbb{E}[\hat{y}_t] - \mu_t\right)^2}_{\text{Shrinkage \& Clipping Bias}^2} + \underbrace{\operatorname{Var}(\hat{y}_t)}_{\text{Factor + Narrative Variance}}
+\operatorname{MSE}\big(\hat{y}_t(\lambda, \tau)\big) = \underbrace{\left(\mathbb{E}[\hat{y}_t] - \mu_t\right)^2}_{\text{Shrinkage \& Clipping Bias}^2} \;\;+\;\; \underbrace{\operatorname{Var}(\hat{y}_t)}_{\text{Factor + Narrative Variance}}
 $$
 
 In a **Headline Shock** regime, clipping $\tau$ eliminates the asymmetric spike without slowing down trend tracking on normal days. In a **High-Vol Chop** regime, cross-asset noise itself dominates, so raising $\lambda$ compresses variance far faster than it introduces bias. Conversely, in a **Calm Drift** regime, over-shrinking ($\lambda \gg 1$) pulls the estimator unnecessarily toward zero and creates systematic lag.
@@ -154,10 +154,10 @@ Comparing four estimator variants across the three synthetic regimes illustrated
 
 | Estimator Variant | Headline Shock MSE | Calm Drift MSE | High-Vol Chop MSE | Operational Risk |
 | :--- | :---: | :---: | :---: | :--- |
-| Raw Unclipped ($\lambda=0, \tau=\infty$) | `0.159` | `0.011` | `0.422` | Tail-spike blowup |
-| Clipped Only ($\lambda=0, \tau=0.35$) | `0.044` | `0.011` | `0.296` | Whipsaw in high vol |
-| Ridge Only ($\lambda=0.65, \tau=\infty$) | `0.068` | `0.041` | `0.159` | Lag on persistent drift |
-| **Joint Walk-Forward ($\lambda^*, \tau^*$)** | **`0.023`** | **`0.010`** | **`0.072`** | **Bounded & adaptive** |
+| Raw Unclipped ($\lambda=0, \tau=\infty$) | `0.151` | `0.010` | `0.864` | Tail-spike blowup |
+| Clipped Only ($\lambda=0, \tau=0.35$) | `0.047` | `0.010` | `0.666` | Whipsaw in high vol |
+| Ridge Only ($\lambda=0.65, \tau=\infty$) | `0.055` | `0.032` | `0.318` | Lag on persistent drift |
+| **Joint Walk-Forward ($\lambda^*, \tau^*$)** | **`0.023`** | **`0.007`** | **`0.095`** | **Bounded & adaptive** |
 
 ## 5. Takeaways for Applied ML Systems
 
@@ -166,7 +166,3 @@ Three engineering habits generalize well beyond market pipelines to any producti
 1. **Bound every unstructured channel before fusion.** Treat LLM scores as heavy-tailed sensors whose maximum marginal contribution is capped by architecture, not prompt phrasing.
 2. **Separate outlier rejection from variance shrinkage.** Clipping and $L_2$ regularization solve distinct statistical pathologies and should remain orthogonal parameters.
 3. **Test invariants deterministically.** Encoding clipping bounds, finite-value checks, and shift-before-join assertions in automated test suites catches subtle regressions long before live deployment.
-
-<Callout type="note" title="About This Showcase Essay">
-  This article serves as the initial reference essay for the v2 portfolio writing system — exercising KaTeX equations, Shiki dual-theme code blocks with one-click copy, desktop Tufte margin notes, responsive TOC scroll-spy, and embedded React 19 interactive figures. New essays drop straight into <code>src/content/articles/*.mdx</code>.
-</Callout>

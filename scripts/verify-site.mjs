@@ -95,12 +95,9 @@ function checkDistHygieneAndCoreAssets(allDistFiles) {
     'search-index.json',
     '404.html',
     'assets/UichanLee_Resume.pdf',
-    'assets/profile.jpeg',
+    'assets/profile-warm-stone.webp',
     'assets/og-image.jpg',
     'assets/og-image.png',
-    'assets/hero-ambient.webm',
-    'assets/hero-ambient.mp4',
-    'assets/hero-ambient-poster.webp',
     'assets/cover-calibrating-regime-signals.webp',
   ];
 
@@ -165,8 +162,8 @@ function stripRawCodeAndScripts(html) {
 }
 
 function checkAllHtmlPages(htmlFiles) {
-  if (htmlFiles.length < 96) {
-    fail(`Expected at least 96 HTML pages in dist/, found ${htmlFiles.length}`);
+  if (htmlFiles.length < 85) {
+    fail(`Expected at least 85 HTML pages in dist/, found ${htmlFiles.length}`);
   }
 
   const htmlCache = new Map();
@@ -187,35 +184,29 @@ function checkAllHtmlPages(htmlFiles) {
     const rel = path.relative(DIST, file).replace(/\\/g, '/');
     const html = htmlCache.get(file);
     const ids = idCache.get(file);
-    const isKoRoute = rel === 'ko/index.html' || rel.startsWith('ko/');
     const isArchiveNote = rel.startsWith('p/');
     const is404 = rel === '404.html';
-    const isWorkDetail = /^(?:ko\/)?work\/[^/]+\/index\.html$/.test(rel);
-    const isArticleDetail = /^(?:ko\/)?writing\/[^/]+\/index\.html$/.test(rel);
+    const isWorkDetail = /^work\/[^/]+\/index\.html$/.test(rel);
+    const isArticleDetail = /^writing\/[^/]+\/index\.html$/.test(rel);
     const isStaticProseShell =
       isArchiveNote ||
       is404 ||
       rel === 'writing/index.html' ||
-      rel === 'ko/writing/index.html' ||
-      rel === 'archive/index.html' ||
-      rel === 'ko/archive/index.html';
+      rel === 'archive/index.html';
 
     // 1. <html lang> & skip-link target #main
     const htmlLang = (html.match(/<html[^>]*\blang="([^"]+)"/) || [])[1];
-    const expectedLang = isKoRoute ? 'ko' : 'en';
-    if (htmlLang !== expectedLang) {
-      fail(`[${rel}] Expected <html lang="${expectedLang}">, found "${htmlLang}"`);
+    if (htmlLang !== 'en') {
+      fail(`[${rel}] Expected <html lang="en">, found "${htmlLang}"`);
     }
     if (!ids.has('main')) {
       fail(`[${rel}] Missing <main id="main"> skip-link target`);
     }
 
-    // 2. Single <h1> on all site template pages (archive notes author internal Markdown # headings)
-    if (!isArchiveNote) {
-      const h1Count = (html.match(/<h1[\s>]/g) || []).length;
-      if (h1Count !== 1) {
-        fail(`[${rel}] Expected exactly 1 <h1>, found ${h1Count}`);
-      }
+    // 2. Single <h1> on every page (archive body H1s are demoted to H2 by remark-obsidian)
+    const h1Count = (html.match(/<h1[\s>]/g) || []).length;
+    if (h1Count !== 1) {
+      fail(`[${rel}] Expected exactly 1 <h1>, found ${h1Count}`);
     }
 
     // 3. Core SEO meta & canonical
@@ -232,27 +223,10 @@ function checkAllHtmlPages(htmlFiles) {
       fail(`[${rel}] Missing <link rel="sitemap" href="/sitemap-index.xml">`);
     }
 
-    // 4. Symmetric hreflang checks
+    // 4. Single-locale EN site: no hreflang alternates expected
     const hreflangs = [...html.matchAll(/<link rel="alternate" hreflang="([^"]+)" href="([^"]+)">/g)];
-    if (isArchiveNote || is404) {
-      if (hreflangs.length > 0) {
-        fail(`[${rel}] Non-mirrored page should not emit hreflang alternates`);
-      }
-    } else {
-      const langs = new Set(hreflangs.map((m) => m[1]));
-      if (!langs.has('en') || !langs.has('ko') || !langs.has('x-default')) {
-        fail(`[${rel}] Mirrored route missing en/ko/x-default hreflang tags`);
-      }
-      for (const [, , href] of hreflangs) {
-        if (!href.startsWith(`${SITE_ORIGIN}/`)) {
-          fail(`[${rel}] Invalid hreflang origin: ${href}`);
-          continue;
-        }
-        const targetDisk = resolveDistPath(href.slice(SITE_ORIGIN.length));
-        if (!targetDisk || !fs.existsSync(targetDisk)) {
-          fail(`[${rel}] hreflang points to nonexistent page: ${href}`);
-        }
-      }
+    if (hreflangs.length > 0) {
+      fail(`[${rel}] Single-locale site should not emit hreflang alternates`);
     }
 
     // 5. Open Graph & Twitter card verification
@@ -318,9 +292,8 @@ function checkAllHtmlPages(htmlFiles) {
 
     if (isStaticProseShell) {
       const islands = [...markupOnly.matchAll(/<astro-island\b([^>]*)>/g)];
-      const nonCmdk = islands.filter((m) => !m[1].includes('CommandPalette'));
-      if (nonCmdk.length > 0) {
-        fail(`[${rel}] Static prose route unexpectedly hydrates ${nonCmdk.length} page React island(s)`);
+      if (islands.length > 0) {
+        fail(`[${rel}] Static prose route unexpectedly hydrates ${islands.length} React island(s)`);
       }
     }
 

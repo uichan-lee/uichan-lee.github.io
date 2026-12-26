@@ -1,218 +1,358 @@
 ---
-import { useTranslations, type Locale } from '@/i18n';
+import type { Locale } from '@/i18n';
 
 interface Props {
-  lang: Locale;
-  /** Optional Phase 5 Google Flow seamless ambient loop sources */
-  videoWebm?: string;
-  videoMp4?: string;
-  posterSrc?: string;
+  lang?: Locale;
 }
-
-const { lang, videoWebm, videoMp4, posterSrc } = Astro.props;
-const t = useTranslations(lang);
-const hasVideo = Boolean(videoWebm || videoMp4);
 ---
 
-<figure class="hero-media" data-hero-media>
+<figure class="hero-media" data-hero-bayes>
   <div class="hero-media__stage">
-    {
-      hasVideo ? (
-        <>
-          <video
-            class="hero-media__video"
-            data-hero-video
-            width="960"
-            height="576"
-            autoplay
-            muted
-            loop
-            playsinline
-            preload="metadata"
-            poster={posterSrc}
-            aria-label="Ambient architectural fluted glass light study"
-          >
-            {videoWebm && <source src={videoWebm} type="video/webm" />}
-            {videoMp4 && <source src={videoMp4} type="video/mp4" />}
-          </video>
-          <button
-            type="button"
-            class="hero-media__toggle"
-            data-hero-video-toggle
-            data-label-pause={t('heroVideoPause')}
-            data-label-play={t('heroVideoPlay')}
-            aria-label={t('heroVideoPause')}
-            aria-pressed="false"
-          >
-            PAUSE
-          </button>
-        </>
-      ) : (
-        /* Art-directed architectural SVG poster until Phase 5 drops in the Google Flow loop.
-           All strokes inherit CSS tokens (--chart-1, --chart-2, --color-rule) so Light/Dark
-           mode and 1-line accent swaps re-skin this plate automatically. */
-        <svg
-          class="hero-media__poster"
-          viewBox="0 0 480 288"
-          role="img"
-          aria-label="Architectural contour field depicting statistical distributions and signal trajectories"
-        >
-          <defs>
-            <pattern id="hero-swiss-grid" width="24" height="24" patternUnits="userSpaceOnUse">
-              <path
-                d="M 24 0 L 0 0 0 24"
-                fill="none"
-                stroke="var(--chart-grid)"
-                stroke-width="0.8"
-              />
-            </pattern>
-            <linearGradient id="hero-signal-wash" x1="0" y1="0" x2="0" y2="1">
-              <stop offset="0%" stop-color="var(--chart-1)" stop-opacity="0.22" />
-              <stop offset="100%" stop-color="var(--chart-1)" stop-opacity="0" />
-            </linearGradient>
-          </defs>
-
-          <rect width="480" height="288" fill="var(--color-bg-subtle)" />
-          <rect width="480" height="288" fill="url(#hero-swiss-grid)" />
-
-          {/* Architectural crosshairs & coordinate ticks */}
-          <line x1="0" y1="144" x2="480" y2="144" stroke="var(--color-rule-strong)" stroke-width="0.9" stroke-dasharray="3 4" />
-          <line x1="240" y1="0" x2="240" y2="288" stroke="var(--color-rule-strong)" stroke-width="0.9" stroke-dasharray="3 4" />
-
-          {/* Nested Gaussian ridge contours (editorial research aesthetic) */}
+    <svg
+      class="bayes-svg"
+      viewBox="0 0 360 400"
+      role="img"
+      aria-label="Interactive Bayesian posterior update showing prior N(0, 1) converging to posterior N(mu_n, sigma_n^2) as sample size n increases"
+    >
+      <defs>
+        <pattern id="hero-bayes-grid" width="24" height="24" patternUnits="userSpaceOnUse">
           <path
-            d="M 24 226 C 92 224, 134 196, 178 148 C 212 110, 232 90, 260 92 C 292 94, 314 134, 356 172 C 394 206, 424 218, 456 222"
+            d="M 24 0 L 0 0 0 24"
             fill="none"
-            stroke="var(--chart-2)"
-            stroke-width="1.35"
-            opacity="0.72"
+            stroke="var(--color-rule)"
+            stroke-width="0.6"
+            opacity="0.55"
           />
-          <path
-            d="M 24 238 C 102 234, 152 178, 198 112 C 228 69, 250 56, 276 68 C 310 84, 336 154, 384 198 C 414 224, 434 230, 456 234 L 456 264 L 24 264 Z"
-            fill="url(#hero-signal-wash)"
-          />
-          <path
-            d="M 24 238 C 102 234, 152 178, 198 112 C 228 69, 250 56, 276 68 C 310 84, 336 154, 384 198 C 414 224, 434 230, 456 234"
-            fill="none"
-            stroke="var(--chart-1)"
-            stroke-width="2"
-          />
-          <path
-            d="M 24 248 C 118 244, 170 202, 218 144 C 246 110, 268 104, 294 122 C 330 148, 362 204, 412 232 C 432 243, 444 246, 456 247"
-            fill="none"
-            stroke="var(--color-ink-tertiary)"
-            stroke-width="1"
-            stroke-dasharray="2 3"
-          />
+        </pattern>
+        <linearGradient id="hero-bayes-fill" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stop-color="var(--color-accent)" stop-opacity="0.28" />
+          <stop offset="100%" stop-color="var(--color-accent)" stop-opacity="0.02" />
+        </linearGradient>
+      </defs>
 
-          {/* Calibration reference markers */}
-          <line x1="258" y1="62" x2="258" y2="238" stroke="var(--chart-1)" stroke-width="1" stroke-dasharray="2 2" />
-          <circle cx="258" cy="62" r="4" fill="var(--color-bg)" stroke="var(--chart-1)" stroke-width="2" />
-          <circle cx="258" cy="92" r="3" fill="var(--color-bg)" stroke="var(--chart-2)" stroke-width="1.6" />
+      <!-- Subtle Swiss grid background -->
+      <rect x="0" y="0" width="360" height="400" fill="url(#hero-bayes-grid)" />
 
-          {/* Corner technical indices */}
-          <text x="16" y="24" fill="var(--color-ink-tertiary)" font-size="9.5" font-family="var(--font-mono)">
-            SIGNAL FIELD // σ = 1.00
-          </text>
-          <text x="464" y="24" text-anchor="end" fill="var(--color-accent)" font-size="9.5" font-family="var(--font-mono)">
-            +59.5pp · Z_t · A2A
-          </text>
-          <text x="16" y="274" fill="var(--color-ink-tertiary)" font-size="9" font-family="var(--font-mono)">
-            37.8715°N 122.2730°W
-          </text>
-          <text x="464" y="274" text-anchor="end" fill="var(--color-ink-tertiary)" font-size="9" font-family="var(--font-mono)">
-            REPRODUCIBLE MODELS
-          </text>
-        </svg>
-      )
-    }
+      <!-- Top mathematical header -->
+      <text x="20" y="28" class="bayes-kicker">BAYESIAN CONJUGATE UPDATE</text>
+      <text x="20" y="45" class="bayes-formula">p(θ | x₁:ₙ) ∝ p(x₁:ₙ | θ) · p(θ)</text>
+
+      <!-- Legend -->
+      <g transform="translate(20, 62)">
+        <line x1="0" y1="5" x2="14" y2="5" stroke="var(--color-ink-tertiary)" stroke-width="1.4" stroke-dasharray="3 3" />
+        <text x="19" y="8" class="bayes-legend">Prior N(0, 1²)</text>
+        <line x1="112" y1="5" x2="126" y2="5" stroke="var(--color-accent)" stroke-width="2" />
+        <text x="131" y="8" class="bayes-legend bayes-legend--accent">Posterior</text>
+      </g>
+
+      <!-- Plot area: x in [24, 336], baseline y = 278, top y = 94 -->
+      <!-- Zero prior mean guide -->
+      <line
+        x1="138"
+        y1="94"
+        x2="138"
+        y2="278"
+        stroke="var(--color-rule-strong)"
+        stroke-width="1"
+        stroke-dasharray="2 3"
+      />
+      <!-- True latent parameter theta* = 0.85 -->
+      <line
+        x1="212"
+        y1="94"
+        x2="212"
+        y2="278"
+        stroke="var(--chart-2)"
+        stroke-width="1"
+        stroke-dasharray="3 3"
+        opacity="0.85"
+      />
+      <text x="216" y="106" class="bayes-annot">θ* = 0.85</text>
+
+      <!-- 95% Credible Interval band (updated dynamically) -->
+      <rect
+        data-bayes-ci
+        x="164"
+        y="96"
+        width="88"
+        height="182"
+        fill="var(--color-accent)"
+        opacity="0.08"
+      />
+
+      <!-- Prior curve N(0, 1) -->
+      <path data-bayes-prior fill="none" stroke="var(--color-ink-tertiary)" stroke-width="1.35" stroke-dasharray="4 3" />
+
+      <!-- Posterior shaded area & stroke -->
+      <path data-bayes-area fill="url(#hero-bayes-fill)" />
+      <path data-bayes-post fill="none" stroke="var(--color-accent)" stroke-width="2.15" />
+
+      <!-- Posterior mean marker -->
+      <line
+        data-bayes-mean-line
+        x1="208"
+        y1="108"
+        x2="208"
+        y2="278"
+        stroke="var(--color-accent)"
+        stroke-width="1.15"
+      />
+      <circle data-bayes-mean-dot cx="208" cy="278" r="3.2" fill="var(--color-accent)" />
+
+      <!-- Baseline & ticks -->
+      <line x1="20" y1="278" x2="340" y2="278" stroke="var(--color-rule-strong)" stroke-width="1" />
+      <text x="51" y="294" class="bayes-tick" text-anchor="middle">-1.0</text>
+      <text x="138" y="294" class="bayes-tick" text-anchor="middle">0.0</text>
+      <text x="225" y="294" class="bayes-tick" text-anchor="middle">1.0</text>
+      <text x="312" y="294" class="bayes-tick" text-anchor="middle">2.0</text>
+
+      <!-- Live Telemetry Readout -->
+      <line x1="20" y1="312" x2="340" y2="312" stroke="var(--color-rule)" stroke-width="1" />
+      <g transform="translate(20, 332)">
+        <text x="0" y="0" class="bayes-metric-label">POSTERIOR MEAN</text>
+        <text x="0" y="18" class="bayes-metric-val" data-bayes-mu>μₙ = 0.78</text>
+      </g>
+      <g transform="translate(132, 332)">
+        <text x="0" y="0" class="bayes-metric-label">POSTERIOR SD</text>
+        <text x="0" y="18" class="bayes-metric-val" data-bayes-sd>σₙ = 0.20</text>
+      </g>
+      <g transform="translate(236, 332)">
+        <text x="0" y="0" class="bayes-metric-label">95% CREDIBLE</text>
+        <text x="0" y="18" class="bayes-metric-val" data-bayes-ci-text>[0.39, 1.17]</text>
+      </g>
+    </svg>
+
+    <div class="bayes-controls" role="group" aria-label="Sample size n">
+      <span class="bayes-controls__label">SAMPLES</span>
+      <div class="bayes-controls__chips">
+        <button type="button" class="bayes-chip" data-bayes-n="0" aria-pressed="false">n=0</button>
+        <button type="button" class="bayes-chip" data-bayes-n="6" aria-pressed="false">n=6</button>
+        <button type="button" class="bayes-chip" data-bayes-n="24" aria-pressed="true">n=24</button>
+        <button type="button" class="bayes-chip" data-bayes-n="96" aria-pressed="false">n=96</button>
+      </div>
+    </div>
   </div>
 
   <figcaption class="hero-media__caption">
-    <span class="hero-media__fig">{t('heroFigureCaption')}</span>
-    <span class="hero-media__note">{t('heroFigureNote')}</span>
+    <span class="eyebrow">FIG. 00 // POSTERIOR SHRINKAGE</span>
+    <span class="mono-meta">INTERACTIVE · 0KB REACT</span>
   </figcaption>
 </figure>
 
-{
-  hasVideo && (
-    <script>
-      function bindHeroVideo() {
-        const video = document.querySelector<HTMLVideoElement>('[data-hero-video]');
-        const toggle = document.querySelector<HTMLButtonElement>('[data-hero-video-toggle]');
-        if (!video || !toggle || toggle.dataset.bound === 'true') return;
-        toggle.dataset.bound = 'true';
+<script>
+  function initHeroBayes() {
+    const root = document.querySelector<HTMLElement>('[data-hero-bayes]');
+    if (!root || root.dataset.bound === 'true') return;
+    root.dataset.bound = 'true';
 
-        const prefersReduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-        const syncState = (paused: boolean) => {
-          toggle.textContent = paused ? 'PLAY' : 'PAUSE';
-          toggle.setAttribute('aria-pressed', String(paused));
-          toggle.setAttribute(
-            'aria-label',
-            paused ? (toggle.dataset.labelPlay ?? 'Play') : (toggle.dataset.labelPause ?? 'Pause'),
-          );
-        };
+    const priorPath = root.querySelector<SVGPathElement>('[data-bayes-prior]');
+    const postPath = root.querySelector<SVGPathElement>('[data-bayes-post]');
+    const areaPath = root.querySelector<SVGPathElement>('[data-bayes-area]');
+    const ciRect = root.querySelector<SVGRectElement>('[data-bayes-ci]');
+    const meanLine = root.querySelector<SVGLineElement>('[data-bayes-mean-line]');
+    const meanDot = root.querySelector<SVGCircleElement>('[data-bayes-mean-dot]');
+    const muText = root.querySelector<SVGTextElement>('[data-bayes-mu]');
+    const sdText = root.querySelector<SVGTextElement>('[data-bayes-sd]');
+    const ciText = root.querySelector<SVGTextElement>('[data-bayes-ci-text]');
+    const chips = Array.from(root.querySelectorAll<HTMLButtonElement>('[data-bayes-n]'));
 
-        if (prefersReduced) {
-          video.pause();
-          syncState(true);
-        }
+    if (!priorPath || !postPath || !areaPath || !ciRect || !meanLine || !meanDot) return;
 
-        toggle.addEventListener('click', () => {
-          if (video.paused) {
-            video.play().catch(() => {});
-            syncState(false);
-          } else {
-            video.pause();
-            syncState(true);
-          }
-        });
+    const xMin = -1.35;
+    const xMax = 2.35;
+    const pxLeft = 20;
+    const pxRight = 340;
+    const baseY = 278;
+    const maxHeight = 172;
+    const thetaTrue = 0.85;
+    const obsSigma = 1.0;
+    const priorSigma = 1.0;
+
+    const xToPx = (x: number) => pxLeft + ((x - xMin) / (xMax - xMin)) * (pxRight - pxLeft);
+    const normalPdf = (x: number, mu: number, sd: number) =>
+      Math.exp(-0.5 * ((x - mu) / sd) ** 2) / (sd * Math.sqrt(2 * Math.PI));
+
+    // Precompute prior curve scaled cleanly
+    const priorScale = 1.0 / normalPdf(0, 0, priorSigma);
+    const buildCurve = (mu: number, sd: number, peakCap: number) => {
+      const steps = 80;
+      const pts: string[] = [];
+      for (let i = 0; i <= steps; i++) {
+        const x = xMin + (i / steps) * (xMax - xMin);
+        const density = normalPdf(x, mu, sd);
+        const y = baseY - Math.min(maxHeight, (density / peakCap) * maxHeight);
+        pts.push(`${i === 0 ? 'M' : 'L'}${xToPx(x).toFixed(1)},${y.toFixed(1)}`);
       }
+      return pts.join(' ');
+    };
 
-      bindHeroVideo();
-      document.addEventListener('astro:page-load', bindHeroVideo);
-    </script>
-  )
-}
+    priorPath.setAttribute('d', buildCurve(0, priorSigma, 1 / priorScale * 3.8));
+
+    const update = (n: number) => {
+      // Conjugate Normal-Normal update: prior N(0, 1), likelihood N(theta, 1)
+      const postVar = 1 / (1 / (priorSigma * priorSigma) + n / (obsSigma * obsSigma));
+      const postSd = Math.sqrt(postVar);
+      const postMu = postVar * ((n * thetaTrue) / (obsSigma * obsSigma));
+
+      // Shared vertical scale so n=0..96 visually sharpens & rises naturally
+      const peakCap = normalPdf(0, 0, 0.14);
+      const d = buildCurve(postMu, postSd, peakCap);
+      postPath.setAttribute('d', d);
+      areaPath.setAttribute('d', `${d} L${pxRight},${baseY} L${pxLeft},${baseY} Z`);
+
+      const ciLow = postMu - 1.96 * postSd;
+      const ciHigh = postMu + 1.96 * postSd;
+      const x1 = Math.max(pxLeft, xToPx(ciLow));
+      const x2 = Math.min(pxRight, xToPx(ciHigh));
+      ciRect.setAttribute('x', x1.toFixed(1));
+      ciRect.setAttribute('width', Math.max(2, x2 - x1).toFixed(1));
+
+      const mx = xToPx(postMu);
+      const peakY = baseY - Math.min(maxHeight, (normalPdf(postMu, postMu, postSd) / peakCap) * maxHeight);
+      meanLine.setAttribute('x1', mx.toFixed(1));
+      meanLine.setAttribute('x2', mx.toFixed(1));
+      meanLine.setAttribute('y1', peakY.toFixed(1));
+      meanDot.setAttribute('cx', mx.toFixed(1));
+
+      if (muText) muText.textContent = `μₙ = ${postMu.toFixed(2)}`;
+      if (sdText) sdText.textContent = `σₙ = ${postSd.toFixed(2)}`;
+      if (ciText) ciText.textContent = `[${ciLow.toFixed(2)}, ${ciHigh.toFixed(2)}]`;
+
+      chips.forEach((btn) => {
+        btn.setAttribute('aria-pressed', String(Number(btn.dataset.bayesN) === n));
+      });
+    };
+
+    chips.forEach((btn) => {
+      btn.addEventListener('click', () => {
+        update(Number(btn.dataset.bayesN ?? 24));
+      });
+    });
+
+    update(24);
+  }
+
+  initHeroBayes();
+  document.addEventListener('astro:page-load', initHeroBayes);
+</script>
 
 <style>
   .hero-media {
     margin: 0;
+    display: flex;
+    flex-direction: column;
     border: 1px solid var(--color-rule);
-    background-color: var(--color-bg);
-  }
-
-  .hero-media__stage {
-    position: relative;
-    aspect-ratio: 5 / 3;
-    overflow: hidden;
     background-color: var(--color-bg-subtle);
   }
 
-  .hero-media__video,
-  .hero-media__poster {
-    width: 100%;
-    height: 100%;
-    object-fit: cover;
+  .hero-media__stage {
+    display: flex;
+    flex-direction: column;
+    background-color: var(--color-bg-subtle);
+  }
+
+  .bayes-svg {
     display: block;
-    transition: filter var(--duration-base) var(--ease-editorial);
+    width: 100%;
+    height: auto;
   }
 
-  :global(html[data-theme='dark']) .hero-media__video {
-    filter: brightness(0.86) contrast(1.05);
+  .bayes-kicker {
+    font-family: var(--font-mono);
+    font-size: 9px;
+    letter-spacing: 0.1em;
+    fill: var(--color-accent);
   }
 
-  .hero-media__toggle {
-    position: absolute;
-    right: 0.65rem;
-    bottom: 0.65rem;
-    padding: 0.25rem 0.5rem;
-    border: 1px solid var(--color-rule-strong);
-    background-color: var(--color-header-bg);
-    backdrop-filter: blur(6px);
+  .bayes-formula {
+    font-family: var(--font-serif);
+    font-style: italic;
+    font-size: 13px;
+    fill: var(--color-ink);
+  }
+
+  .bayes-legend {
+    font-family: var(--font-mono);
+    font-size: 9px;
+    fill: var(--color-ink-tertiary);
+  }
+
+  .bayes-legend--accent {
+    fill: var(--color-accent);
+  }
+
+  .bayes-annot {
+    font-family: var(--font-mono);
+    font-size: 9px;
+    fill: var(--chart-2);
+  }
+
+  .bayes-tick {
+    font-family: var(--font-mono);
+    font-size: 9px;
+    fill: var(--color-ink-tertiary);
+  }
+
+  .bayes-metric-label {
+    font-family: var(--font-mono);
+    font-size: 8px;
+    letter-spacing: 0.08em;
+    fill: var(--color-ink-tertiary);
+  }
+
+  .bayes-metric-val {
+    font-family: var(--font-mono);
+    font-size: 11px;
+    font-weight: 500;
+    fill: var(--color-ink);
+  }
+
+  .bayes-controls {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem;
+    padding: 0.55rem 0.75rem;
+    border-top: 1px solid var(--color-rule);
+    background-color: var(--color-bg);
+  }
+
+  .bayes-controls__label {
     font-family: var(--font-mono);
     font-size: var(--text-2xs);
-    color: var(--color-ink);
+    letter-spacing: 0.08em;
+    color: var(--color-ink-tertiary);
+  }
+
+  .bayes-controls__chips {
+    display: inline-flex;
+    gap: 0.3rem;
+  }
+
+  .bayes-chip {
+    font-family: var(--font-mono);
+    font-size: var(--text-2xs);
+    padding: 0.2rem 0.48rem;
+    border: 1px solid var(--color-rule);
+    background-color: transparent;
+    color: var(--color-ink-secondary);
+    cursor: pointer;
+    transition:
+      border-color var(--duration-fast) var(--ease-editorial),
+      color var(--duration-fast) var(--ease-editorial),
+      background-color var(--duration-fast) var(--ease-editorial);
+  }
+
+  .bayes-chip:hover {
+    border-color: var(--color-accent);
+    color: var(--color-accent);
+  }
+
+  .bayes-chip[aria-pressed='true'] {
+    border-color: var(--color-accent);
+    background-color: var(--color-accent-subtle);
+    color: var(--color-accent);
+    font-weight: 500;
   }
 
   .hero-media__caption {
@@ -220,20 +360,9 @@ const hasVideo = Boolean(videoWebm || videoMp4);
     flex-wrap: wrap;
     align-items: center;
     justify-content: space-between;
-    gap: 0.35rem 0.75rem;
-    padding: 0.55rem 0.75rem;
+    gap: 0.4rem 0.75rem;
+    padding: 0.65rem 0.85rem;
     border-top: 1px solid var(--color-rule);
     background-color: var(--color-bg);
-    font-family: var(--font-mono);
-    font-size: var(--text-2xs);
-  }
-
-  .hero-media__fig {
-    color: var(--color-ink-secondary);
-    letter-spacing: 0.05em;
-  }
-
-  .hero-media__note {
-    color: var(--color-ink-tertiary);
   }
 </style>

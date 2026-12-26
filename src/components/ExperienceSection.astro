@@ -1,5 +1,6 @@
 ---
 import { EXPERIENCES } from '@/data/experiences';
+import { PROJECTS } from '@/data/projects';
 import { localePath, useTranslations, type Locale } from '@/i18n';
 
 interface Props {
@@ -8,6 +9,7 @@ interface Props {
 
 const { lang } = Astro.props;
 const t = useTranslations(lang);
+const projectTitleBySlug = new Map(PROJECTS.map((p) => [p.slug, p.title]));
 ---
 
 <section id="experience" class="section-band">
@@ -68,7 +70,7 @@ const t = useTranslations(lang);
                     href={localePath(lang, `/work/${item.relatedWorkSlug}/`)}
                     class="editorial-link mono-meta"
                   >
-                    {t('relatedCaseStudy')}: {item.relatedWorkSlug} →
+                    {t('relatedCaseStudy')}: {projectTitleBySlug.get(item.relatedWorkSlug) ?? item.relatedWorkSlug} →
                   </a>
                 </p>
               )}

@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import type { Locale } from '@/i18n';
-import './lab.css';
+import '@/components/lab/lab.css';
 
 interface Props {
   lang: Locale;
@@ -113,8 +113,8 @@ Accept: application/json
   },
 ];
 
-export default function A2aFlowLab({ lang }: Props) {
-  const isKo = lang === 'ko';
+export default function A2aFlowLab({ lang: _lang }: Props) {
+  const isKo = false;
   const [stepIndex, setStepIndex] = useState<number>(0);
   const [playing, setPlaying] = useState<boolean>(false);
   const [reducedMotion, setReducedMotion] = useState<boolean>(false);

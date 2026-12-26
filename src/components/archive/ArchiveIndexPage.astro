@@ -127,7 +127,7 @@ const totalCount = notes.length;
                 data-archive-cat={cat.id}
                 aria-pressed="false"
               >
-                <span>{lang === 'ko' ? cat.labelKo : cat.labelEn}</span>
+                <span>{cat.labelEn}</span>
                 <span class="filter-pill__count">{count}</span>
               </button>
             );
@@ -206,7 +206,10 @@ const totalCount = notes.length;
   function loadBodyIndex(): Promise<Map<string, string>> {
     if (bodyIndexPromise) return bodyIndexPromise;
     bodyIndexPromise = fetch('/search-index.json')
-      .then((res) => (res.ok ? (res.json() as Promise<SearchEntry[]>) : []))
+      .then((res) => {
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        return res.json() as Promise<SearchEntry[]>;
+      })
       .then((entries) => {
         const map = new Map<string, string>();
         for (const item of entries) {
@@ -216,7 +219,10 @@ const totalCount = notes.length;
         }
         return map;
       })
-      .catch(() => new Map<string, string>());
+      .catch(() => {
+        bodyIndexPromise = null;
+        return new Map<string, string>();
+      });
     return bodyIndexPromise;
   }
 

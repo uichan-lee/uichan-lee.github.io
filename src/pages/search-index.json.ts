@@ -18,7 +18,6 @@ export interface SearchIndexItem {
   categoryId?: string;
   date?: string;
   url: string;
-  koUrl?: string;
   meta?: string;
   tags?: string[];
   body?: string;
@@ -41,7 +40,6 @@ export const GET: APIRoute = async () => {
       category: project.category,
       date: project.year,
       url: `/work/${project.slug}/`,
-      koUrl: `/ko/work/${project.slug}/`,
       meta: `${project.metric.value} ${project.metric.label}`,
       tags: project.tags,
     });
@@ -57,7 +55,6 @@ export const GET: APIRoute = async () => {
       category: article.data.category,
       date: article.data.publishedAt.toISOString().slice(0, 10),
       url: `/writing/${slug}/`,
-      koUrl: `/ko/writing/${slug}/`,
       tags: article.data.tags,
       body: stripMarkdownForSearch(article.body, 2500),
     });

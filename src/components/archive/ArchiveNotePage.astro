@@ -1,5 +1,6 @@
 ---
 import { render } from 'astro:content';
+import 'katex/dist/katex.min.css';
 import BaseLayout from '@/layouts/BaseLayout.astro';
 import ArticleToc from '@/components/writing/ArticleToc.astro';
 import CodeBlockEnhancer from '@/components/writing/CodeBlockEnhancer.astro';
@@ -52,6 +53,7 @@ const noteJsonLd = {
   ogType="article"
   publishedTime={entry.data.date.toISOString()}
   extraJsonLd={noteJsonLd}
+  loadKoreanFont={entry.data.lang === 'ko'}
 >
   <!-- Reading Progress Hairline -->
   <div class="reading-progress" aria-hidden="true">

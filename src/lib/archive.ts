@@ -27,14 +27,14 @@ const CATEGORY_MAP = new Map<ArchiveCategoryId, ArchiveCategoryMeta>(
   ARCHIVE_CATEGORIES.map((c) => [c.id, c]),
 );
 
-export function getArchiveCategoryLabel(id: ArchiveCategoryId, lang: Locale = 'en'): string {
+export function getArchiveCategoryLabel(id: ArchiveCategoryId, _lang: Locale = 'en'): string {
   const meta = CATEGORY_MAP.get(id);
   if (!meta) return id;
-  return lang === 'ko' ? meta.labelKo : meta.labelEn;
+  return meta.labelEn;
 }
 
 export function getArchiveNoteUrl(legacySlug: string): string {
-  return `/p/${encodeURIComponent(legacySlug)}/`;
+  return `/p/${encodeURIComponent(legacySlug.normalize('NFC'))}/`;
 }
 
 export async function getArchiveNotes(): Promise<ArchiveEntry[]> {
@@ -77,8 +77,23 @@ export function getArchiveSummary(entry: ArchiveEntry, maxLen = 155): string {
   const existing = entry.data.summary?.trim();
   if (existing) return existing;
 
-  const plain = stripMarkdownForSearch(entry.body, maxLen + 60);
-  if (!plain) return '';
+  // Strip a leading duplicate H1 title if it repeats the note's frontmatter title
+  const rawBody = (entry.body ?? '').replace(/^---[\s\S]*?^---\s*/m, '');
+  const titleNorm = entry.data.title.trim().toLowerCase();
+  const lines = rawBody.split('\n');
+  const firstNonEmpty = lines.findIndex((l) => l.trim().length > 0);
+  if (firstNonEmpty !== -1) {
+    const firstHeading = lines[firstNonEmpty].replace(/^#\s+/, '').trim().toLowerCase();
+    if (firstHeading === titleNorm || lines[firstNonEmpty].startsWith('# ')) {
+      lines.splice(firstNonEmpty, 1);
+    }
+  }
+
+  const plain = stripMarkdownForSearch(lines.join('\n'), maxLen + 80)
+    .replace(/\s+([,.;:!?])/g, '$1')
+    .replace(/([,:;])\s*([,:;])/g, '$1')
+    .trim();
+  if (!plain) return `${entry.data.sourceCourse} study note.`;
   if (plain.length <= maxLen) return plain;
 
   const sliced = plain.slice(0, maxLen);

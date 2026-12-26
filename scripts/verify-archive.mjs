@@ -67,9 +67,7 @@ function findArchivePage(slug) {
 function checkCoreFiles() {
   for (const rel of [
     'index.html',
-    'ko/index.html',
     'archive/index.html',
-    'ko/archive/index.html',
     'feed.xml',
     'search-index.json',
   ]) {
@@ -164,8 +162,8 @@ function checkArchivePages(slugs) {
       }
     }
     if (slug === 'data-100-week-13') {
-      if (!bodyHtml.includes('Pasted%20image%2020251119144409.png')) {
-        fail(`[${slug}] Expected double-pipe embed Pasted image 20251119144409.png missing`);
+      if (!bodyHtml.includes('Pasted%20image%2020251119144409.webp')) {
+        fail(`[${slug}] Expected double-pipe embed Pasted image 20251119144409.webp missing`);
       }
       if (bodyHtml.includes('alt="600"')) {
         fail(`[${slug}] Double-pipe width segment "600" leaked into alt text`);
@@ -181,13 +179,13 @@ function checkArchivePages(slugs) {
         fail(`[${slug}] Target heading id="${targetAnchor}" missing`);
       }
     }
-    if (slug === 'cs-61b-week-10' && !bodyHtml.includes('image-4.png')) {
-      fail(`[${slug}] Vault-path embed image-4.png missing`);
+    if (slug === 'cs-61b-week-10' && !bodyHtml.includes('image-4.webp')) {
+      fail(`[${slug}] Vault-path embed image-4.webp missing`);
     }
     if (slug === 'data-science-machine-learning-ml-fundamentals') {
       for (const n of [1, 2, 3]) {
-        if (!bodyHtml.includes(`image-${n}.png`)) {
-          fail(`[${slug}] Vault-path embed image-${n}.png missing`);
+        if (!bodyHtml.includes(`image-${n}.webp`)) {
+          fail(`[${slug}] Vault-path embed image-${n}.webp missing`);
         }
       }
     }
@@ -213,12 +211,8 @@ function checkFeed() {
   if (!fs.existsSync(feedPath)) return;
   const xml = fs.readFileSync(feedPath, 'utf8');
   const itemCount = (xml.match(/<item>/g) || []).length;
-  if (itemCount < 78) {
-    fail(`feed.xml expected >= 78 items (77 archive + articles), found ${itemCount}`);
-  }
-  const encodedKo = encodeURIComponent('others-반도체-산업-동향의-이해');
-  if (!xml.includes(`/p/${encodedKo}/`)) {
-    fail(`feed.xml missing percent-encoded Hangul URL /p/${encodedKo}/`);
+  if (itemCount < 1) {
+    fail(`feed.xml expected >= 1 curated essay item, found ${itemCount}`);
   }
   console.log(`RSS feed items:        ${itemCount}`);
 }
