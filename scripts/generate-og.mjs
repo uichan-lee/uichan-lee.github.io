@@ -17,7 +17,7 @@ import { fileURLToPath } from 'node:url';
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const ROOT = path.resolve(__dirname, '..');
 const TOKENS_PATH = path.join(ROOT, 'src/styles/tokens.css');
-const PROFILE_PATH = path.join(ROOT, 'public/assets/profile.png');
+const PROFILE_PATH = path.join(ROOT, 'public/assets/profile.jpeg');
 const OUT_PNG = path.join(ROOT, 'public/assets/og-image.png');
 const OUT_JPG = path.join(ROOT, 'public/assets/og-image.jpg');
 
@@ -45,7 +45,8 @@ const extractHex = (line, varName, fallback) => {
 const accentLight = extractHex(activeLine, '--preset-l', '#B83A20');
 const accentC2 = extractHex(activeLine, '--preset-c2-l', '#235B6B');
 
-const profileDataUri = `data:image/png;base64,${fs.readFileSync(PROFILE_PATH).toString('base64')}`;
+const profileMime = PROFILE_PATH.endsWith('.png') ? 'image/png' : 'image/jpeg';
+const profileDataUri = `data:${profileMime};base64,${fs.readFileSync(PROFILE_PATH).toString('base64')}`;
 
 const html = `<!doctype html>
 <html lang="en">
@@ -205,8 +206,8 @@ const html = `<!doctype html>
       width: 100%;
       height: 100%;
       object-fit: cover;
-      object-position: center top;
-      filter: contrast(1.03) saturate(0.92);
+      object-position: center 22%;
+      filter: contrast(1.02) saturate(0.92);
     }
     .portrait-meta {
       display: flex;

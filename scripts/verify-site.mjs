@@ -95,7 +95,7 @@ function checkDistHygieneAndCoreAssets(allDistFiles) {
     'search-index.json',
     '404.html',
     'assets/UichanLee_Resume.pdf',
-    'assets/profile.png',
+    'assets/profile.jpeg',
     'assets/og-image.jpg',
     'assets/og-image.png',
     'assets/hero-ambient.webm',

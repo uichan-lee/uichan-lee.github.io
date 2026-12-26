@@ -77,9 +77,9 @@ Minimalist architectural fine art photograph shot on medium format film: crisp g
 
 ---
 
-## 5. Asset 4 — Editorial Portrait Tone Guide (`public/assets/profile.png`)
+## 5. Asset 4 — Editorial Portrait Tone Guide (`public/assets/profile.jpeg`)
 
-Keep `profile.png` authentic (never AI-alter facial features). When refreshing or color-grading a future portrait photo to harmonize with the site:
+Keep `profile.jpeg` authentic (never AI-alter facial features). When refreshing or color-grading a future portrait photo to harmonize with the site:
 
 - **Backdrop**: Matte warm neutral stone (`#E8E4DA`) or soft architectural gray-beige — avoids stark `#FFFFFF` studio blowout.
 - **Lighting**: Diffused window or softbox key light at 30–45° from camera left; gentle shadow falloff on the opposite cheek (avoid flat flash).

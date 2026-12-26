@@ -13,7 +13,7 @@ export const SITE_META = {
   linkedinUrl: 'https://www.linkedin.com/in/uichan-lee/',
   resumePath: '/assets/UichanLee_Resume.pdf',
   ogImagePath: '/assets/og-image.jpg',
-  profileImagePath: '/assets/profile.png',
+  profileImagePath: '/assets/profile.jpeg',
   goatCounterEndpoint: 'https://uichan-portfolio.goatcounter.com/count',
 } as const;
 
