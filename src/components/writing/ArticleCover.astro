@@ -25,6 +25,8 @@ const {
         <img
           src={cover}
           alt={coverAlt ?? title}
+          width="1600"
+          height="900"
           class="article-cover__img"
           loading={compact ? 'lazy' : 'eager'}
           decoding="async"
@@ -227,6 +229,11 @@ const {
     height: 100%;
     object-fit: cover;
     display: block;
+    transition: filter var(--dur-base) var(--ease-out);
+  }
+
+  :global(html[data-theme='dark']) .article-cover__img {
+    filter: brightness(0.9) contrast(1.04);
   }
 
   .article-cover__caption {

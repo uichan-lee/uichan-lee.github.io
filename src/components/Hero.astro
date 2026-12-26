@@ -78,7 +78,12 @@ const statusCells = [
 
     <!-- Right Column: Flow Ambient Frame + Editorial Portrait Plate -->
     <aside class="col-12 lg-col-5 hero__aside">
-      <HeroMediaFrame lang={lang} />
+      <HeroMediaFrame
+        lang={lang}
+        videoWebm="/assets/hero-ambient.webm"
+        videoMp4="/assets/hero-ambient.mp4"
+        posterSrc="/assets/hero-ambient-poster.webp"
+      />
 
       <div class="portrait-plate">
         <div class="portrait-plate__photo-wrap">
@@ -207,6 +212,10 @@ const statusCells = [
     object-fit: cover;
     object-position: center top;
     filter: contrast(1.03) saturate(0.9);
+  }
+
+  :global(html[data-theme='dark']) .portrait-plate__photo {
+    filter: brightness(0.93) contrast(1.04) saturate(0.88);
   }
 
   .portrait-plate__meta {

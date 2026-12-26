@@ -22,13 +22,15 @@ const hasVideo = Boolean(videoWebm || videoMp4);
           <video
             class="hero-media__video"
             data-hero-video
+            width="960"
+            height="576"
             autoplay
             muted
             loop
             playsinline
             preload="metadata"
             poster={posterSrc}
-            aria-label="Ambient generative visual study"
+            aria-label="Ambient architectural fluted glass light study"
           >
             {videoWebm && <source src={videoWebm} type="video/webm" />}
             {videoMp4 && <source src={videoMp4} type="video/mp4" />}
@@ -193,6 +195,11 @@ const hasVideo = Boolean(videoWebm || videoMp4);
     height: 100%;
     object-fit: cover;
     display: block;
+    transition: filter var(--dur-base) var(--ease-out);
+  }
+
+  :global(html[data-theme='dark']) .hero-media__video {
+    filter: brightness(0.86) contrast(1.05);
   }
 
   .hero-media__toggle {
