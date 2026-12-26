@@ -1,0 +1,373 @@
+---
+import ArticleCover from '@/components/writing/ArticleCover.astro';
+import {
+  estimateReadingTime,
+  formatArticleDate,
+  formatReadingTime,
+  getArticleSlug,
+  getPublishedArticles,
+} from '@/lib/articles';
+import { localePath, useTranslations, type Locale } from '@/i18n';
+
+interface Props {
+  lang: Locale;
+}
+
+const { lang } = Astro.props;
+const t = useTranslations(lang);
+
+const articles = await getPublishedArticles();
+const [leadArticle, ...moreArticles] = articles;
+const writingIndexHref = localePath(lang, '/writing/');
+---
+
+<section id="writing" class="section-band">
+  <div class="section-band__grid">
+    <div class="section-band__rail">
+      <p class="eyebrow eyebrow--accent">{t('sectionWritingEyebrow')}</p>
+      <h2 class="rail-heading">{t('sectionWritingTitle')}</h2>
+      <p class="rail-note">{t('sectionWritingDesc')}</p>
+      <a href={writingIndexHref} class="editorial-link mono-meta rail-link">
+        {t('allEssaysLink')} →
+      </a>
+    </div>
+
+    <div class="writing-stack">
+      {
+        leadArticle && (
+          <article class="lead-essay rule-box">
+            <div class="lead-essay__media">
+              <a
+                href={localePath(lang, `/writing/${getArticleSlug(leadArticle)}/`)}
+                class="lead-essay__media-link"
+                aria-label={leadArticle.data.title}
+              >
+                <ArticleCover
+                  cover={leadArticle.data.cover}
+                  coverAlt={leadArticle.data.coverAlt}
+                  title={leadArticle.data.title}
+                  category={leadArticle.data.category}
+                  compact
+                />
+              </a>
+            </div>
+
+            <div class="lead-essay__body">
+              <div class="lead-essay__kicker">
+                <span class="tag-chip tag-chip--accent">{t('writingLeadLabel')}</span>
+                <span class="eyebrow">{leadArticle.data.category}</span>
+                <span class="lead-essay__sep" aria-hidden="true">·</span>
+                <time class="mono-meta" datetime={leadArticle.data.publishedAt.toISOString()}>
+                  {formatArticleDate(leadArticle.data.publishedAt, lang)}
+                </time>
+                <span class="lead-essay__sep" aria-hidden="true">·</span>
+                <span class="mono-meta">
+                  {formatReadingTime(
+                    estimateReadingTime(
+                      leadArticle.body,
+                      leadArticle.data.lang,
+                      leadArticle.data.readingTimeMinutes,
+                    ),
+                    lang,
+                  )}
+                </span>
+              </div>
+
+              <h3 class="lead-essay__title">
+                <a
+                  href={localePath(lang, `/writing/${getArticleSlug(leadArticle)}/`)}
+                  class="lead-essay__title-link"
+                >
+                  {leadArticle.data.title}
+                </a>
+              </h3>
+
+              {leadArticle.data.subtitle && (
+                <p class="lead-essay__subtitle">{leadArticle.data.subtitle}</p>
+              )}
+
+              <p class="prose lead-essay__summary">{leadArticle.data.summary}</p>
+
+              <div class="lead-essay__foot">
+                <div class="lead-essay__tags">
+                  {leadArticle.data.tags.slice(0, 4).map((tag) => (
+                    <span class="tag-chip">{tag}</span>
+                  ))}
+                </div>
+
+                <a
+                  href={localePath(lang, `/writing/${getArticleSlug(leadArticle)}/`)}
+                  class="btn-accent"
+                >
+                  <span>{t('readEssay')}</span>
+                  <span aria-hidden="true">→</span>
+                </a>
+              </div>
+            </div>
+          </article>
+        )
+      }
+
+      {
+        moreArticles.length > 0 && (
+          <ul class="essay-rows">
+            {moreArticles.slice(0, 4).map((article) => {
+              const href = localePath(lang, `/writing/${getArticleSlug(article)}/`);
+              const readMins = estimateReadingTime(
+                article.body,
+                article.data.lang,
+                article.data.readingTimeMinutes,
+              );
+              return (
+                <li class="essay-row">
+                  <a href={href} class="essay-row__link">
+                    <div class="essay-row__meta">
+                      <time class="mono-meta" datetime={article.data.publishedAt.toISOString()}>
+                        {formatArticleDate(article.data.publishedAt, lang, 'short')}
+                      </time>
+                      <span class="eyebrow">{article.data.category}</span>
+                    </div>
+                    <div class="essay-row__main">
+                      <h4 class="essay-row__title">{article.data.title}</h4>
+                      <p class="essay-row__summary">{article.data.summary}</p>
+                    </div>
+                    <span class="mono-meta essay-row__read">
+                      {formatReadingTime(readMins, lang)} →
+                    </span>
+                  </a>
+                </li>
+              );
+            })}
+          </ul>
+        )
+      }
+
+      <!-- Quiet Archive Link Bar (becomes active /archive/ link in Phase 4) -->
+      <div class="archive-quiet rule-box" aria-disabled="true">
+        <div class="archive-quiet__left">
+          <span class="eyebrow">{t('archiveRowEyebrow')}</span>
+          <span class="archive-quiet__title">{t('archiveRowTitle')}</span>
+        </div>
+        <span class="mono-meta archive-quiet__status">{t('archiveRowPending')}</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<style>
+  .rail-heading {
+    font-size: var(--text-xl);
+  }
+
+  .rail-note {
+    font-size: var(--text-sm);
+    color: var(--color-ink-secondary);
+    line-height: 1.6;
+  }
+
+  .rail-link {
+    margin-top: 0.35rem;
+    align-self: flex-start;
+  }
+
+  .writing-stack {
+    display: flex;
+    flex-direction: column;
+    gap: 1.25rem;
+    min-width: 0;
+  }
+
+  .lead-essay {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    background-color: var(--color-bg);
+    min-width: 0;
+  }
+
+  @media (min-width: 52rem) {
+    .lead-essay {
+      grid-template-columns: minmax(0, 0.92fr) minmax(0, 1.08fr);
+    }
+  }
+
+  .lead-essay__media {
+    border-bottom: 1px solid var(--color-rule);
+    background-color: var(--color-bg-subtle);
+    padding: 0.9rem;
+    display: flex;
+    align-items: center;
+  }
+
+  @media (min-width: 52rem) {
+    .lead-essay__media {
+      border-bottom: 0;
+      border-right: 1px solid var(--color-rule);
+    }
+  }
+
+  .lead-essay__media-link {
+    display: block;
+    width: 100%;
+    text-decoration: none;
+  }
+
+  .lead-essay__body {
+    padding: clamp(1.2rem, 2.5vw, 1.75rem);
+    display: flex;
+    flex-direction: column;
+    gap: 0.8rem;
+    min-width: 0;
+  }
+
+  .lead-essay__kicker {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.45rem;
+  }
+
+  .lead-essay__sep {
+    color: var(--color-rule-strong);
+  }
+
+  .lead-essay__title {
+    font-size: clamp(1.4rem, 1.2rem + 0.8vw, 1.85rem);
+    line-height: 1.18;
+  }
+
+  .lead-essay__title-link {
+    text-decoration: none;
+    transition: color var(--duration-fast) var(--ease-editorial);
+  }
+
+  .lead-essay__title-link:hover {
+    color: var(--color-accent);
+  }
+
+  .lead-essay__subtitle {
+    font-family: var(--font-serif);
+    font-optical-sizing: auto;
+    font-style: italic;
+    font-size: 1.04rem;
+    line-height: 1.42;
+    color: var(--color-ink-secondary);
+  }
+
+  .lead-essay__summary {
+    font-size: var(--text-sm);
+    line-height: 1.68;
+  }
+
+  .lead-essay__foot {
+    margin-top: auto;
+    padding-top: 0.9rem;
+    border-top: 1px solid var(--color-rule);
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem 1rem;
+  }
+
+  .lead-essay__tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.3rem;
+  }
+
+  .essay-rows {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    border-top: 1px solid var(--color-rule);
+  }
+
+  .essay-row {
+    border-bottom: 1px solid var(--color-rule);
+  }
+
+  .essay-row__link {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0.45rem 1.25rem;
+    padding: 1rem 0.25rem;
+    text-decoration: none;
+    transition: background-color var(--duration-fast) var(--ease-editorial);
+  }
+
+  @media (min-width: 48rem) {
+    .essay-row__link {
+      grid-template-columns: 9.5rem minmax(0, 1fr) auto;
+      align-items: baseline;
+    }
+  }
+
+  .essay-row__link:hover {
+    background-color: var(--color-accent-subtle);
+  }
+
+  .essay-row__link:hover .essay-row__title {
+    color: var(--color-accent);
+  }
+
+  .essay-row__meta {
+    display: flex;
+    flex-direction: column;
+    gap: 0.15rem;
+  }
+
+  .essay-row__main {
+    display: flex;
+    flex-direction: column;
+    gap: 0.25rem;
+    min-width: 0;
+  }
+
+  .essay-row__title {
+    font-family: var(--font-serif);
+    font-optical-sizing: auto;
+    font-weight: 400;
+    font-size: 1.2rem;
+    line-height: 1.25;
+    color: var(--color-ink);
+    transition: color var(--duration-fast) var(--ease-editorial);
+  }
+
+  .essay-row__summary {
+    font-size: var(--text-sm);
+    color: var(--color-ink-secondary);
+    line-height: 1.55;
+  }
+
+  .essay-row__read {
+    color: var(--color-accent);
+    white-space: nowrap;
+  }
+
+  .archive-quiet {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem 1.25rem;
+    padding: 0.85rem 1.1rem;
+    background-color: var(--color-bg-subtle);
+  }
+
+  .archive-quiet__left {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 0.35rem 0.85rem;
+  }
+
+  .archive-quiet__title {
+    font-size: var(--text-sm);
+    color: var(--color-ink-secondary);
+  }
+
+  .archive-quiet__status {
+    color: var(--color-ink-tertiary);
+    font-size: var(--text-2xs);
+  }
+</style>

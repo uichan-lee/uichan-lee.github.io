@@ -97,6 +97,34 @@ export const UI_STRINGS = {
     viewDemo: 'View Demo',
     readEssay: 'Read essay',
     readMore: 'Read more',
+    allEssaysLink: 'All essays',
+    writingIndexEyebrow: 'WRITING // LONG-FORM ESSAYS',
+    writingIndexTitle: 'Essays & Technical Notes',
+    writingIndexDesc:
+      'Long-form notes on quantitative pipelines, statistical modeling, causal inference, and agentic systems — written with derivations, code, and interactive figures.',
+    writingLeadLabel: 'FEATURED ESSAY',
+    writingCountLabel: 'PUBLISHED',
+    writingMoreTitle: 'More Essays',
+    backToWriting: 'Back to Writing',
+    backToHome: 'Back to Home',
+    essayEyebrow: 'ESSAY',
+    publishedLabel: 'Published',
+    updatedLabel: 'Updated',
+    readingTimeLabel: 'Reading Time',
+    categoryLabel: 'Category',
+    tocLabel: 'Contents',
+    tocToggleLabel: 'Table of Contents',
+    marginNoteLabel: 'Note',
+    copyCodeLabel: 'Copy',
+    copiedCodeLabel: 'Copied ✓',
+    prevEssay: 'Previous Essay',
+    nextEssay: 'Next Essay',
+    essayColophonLabel: 'COLOPHON',
+    essayColophonText:
+      'Typeset in Newsreader, Inter & JetBrains Mono. Interactive figures inherit active theme & accent tokens.',
+    archiveRowEyebrow: 'ARCHIVE // 77 NOTES',
+    archiveRowTitle: 'Berkeley study & course notes (CS, STAT, DATA)',
+    archiveRowPending: 'Migrating to /archive/ in Phase 4',
     allCategories: 'All',
     searchPlaceholder: 'Search notes (title + content)…',
     noResults: 'No entries match your query.',
@@ -181,6 +209,34 @@ export const UI_STRINGS = {
     viewDemo: '데모 보기',
     readEssay: '에세이 읽기',
     readMore: '더 읽기',
+    allEssaysLink: '전체 에세이 보기',
+    writingIndexEyebrow: 'WRITING // 롱폼 에세이',
+    writingIndexTitle: '에세이 & 테크니컬 노트',
+    writingIndexDesc:
+      '정량 시그널 파이프라인, 통계 모델링, 인과추론, 멀티 에이전트 아키텍처에 관한 롱폼 에세이입니다. 수식 유도, 코드, 인터랙티브 차트를 함께 수록합니다.',
+    writingLeadLabel: '대표 에세이',
+    writingCountLabel: '편 발행',
+    writingMoreTitle: '추가 에세이',
+    backToWriting: '에세이 목록으로',
+    backToHome: '홈으로 돌아가기',
+    essayEyebrow: 'ESSAY',
+    publishedLabel: '발행일',
+    updatedLabel: '수정일',
+    readingTimeLabel: '읽기 시간',
+    categoryLabel: '분야',
+    tocLabel: '목차',
+    tocToggleLabel: '목차 열기 / 닫기',
+    marginNoteLabel: '각주',
+    copyCodeLabel: '복사',
+    copiedCodeLabel: '복사됨 ✓',
+    prevEssay: '이전 에세이',
+    nextEssay: '다음 에세이',
+    essayColophonLabel: 'COLOPHON',
+    essayColophonText:
+      'Newsreader · Inter · Pretendard · JetBrains Mono로 조판되었습니다. 본문 내 인터랙티브 차트는 현재 테마와 액센트 토큰을 그대로 반영합니다.',
+    archiveRowEyebrow: 'ARCHIVE // 77 NOTES',
+    archiveRowTitle: '버클리 학습 및 강의 노트 77편 (CS · STAT · DATA)',
+    archiveRowPending: 'Phase 4에서 /archive/로 연결 예정',
     allCategories: '전체',
     searchPlaceholder: '글 검색 (제목 + 본문)…',
     noResults: '검색 결과와 일치하는 항목이 없습니다.',
@@ -239,7 +295,12 @@ function normalizePathname(pathname: string): string {
 
 export function isMirroredPath(pathname: string): boolean {
   const normalized = normalizePathname(pathname);
-  return MIRRORED_BASE_PATHS.has(normalized) || normalized.startsWith('/work/');
+  return (
+    MIRRORED_BASE_PATHS.has(normalized) ||
+    normalized.startsWith('/work/') ||
+    normalized === '/writing/' ||
+    normalized.startsWith('/writing/')
+  );
 }
 
 export function getAlternateLocaleUrl(pathname: string, targetLocale: Locale): string {

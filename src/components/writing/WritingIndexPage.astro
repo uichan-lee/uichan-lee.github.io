@@ -1,0 +1,400 @@
+---
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import ArticleCover from '@/components/writing/ArticleCover.astro';
+import {
+  estimateReadingTime,
+  formatArticleDate,
+  formatReadingTime,
+  getArticleSlug,
+  getPublishedArticles,
+} from '@/lib/articles';
+import { SITE_META, localePath, useTranslations, type Locale } from '@/i18n';
+
+interface Props {
+  lang: Locale;
+}
+
+const { lang } = Astro.props;
+const t = useTranslations(lang);
+const articles = await getPublishedArticles();
+const [leadArticle, ...restArticles] = articles;
+
+const pageTitle = `${t('navWriting')} — ${SITE_META.author}`;
+const pageDescription = t('writingIndexDesc');
+const countStr = String(articles.length).padStart(2, '0');
+---
+
+<BaseLayout title={pageTitle} description={pageDescription} lang={lang}>
+  <div class="swiss-container swiss-rails writing-page">
+    <!-- Editorial Masthead -->
+    <header class="writing-head">
+      <div class="writing-head__bar">
+        <a href={localePath(lang, '/')} class="editorial-link mono-meta">
+          ← {t('backToHome')}
+        </a>
+        <span class="mono-meta writing-head__count">
+          {countStr} {t('writingCountLabel')}
+        </span>
+      </div>
+
+      <p class="eyebrow eyebrow--accent">{t('writingIndexEyebrow')}</p>
+      <h1 class="writing-head__title">{t('writingIndexTitle')}</h1>
+      <p class="prose writing-head__lead">{t('writingIndexDesc')}</p>
+    </header>
+
+    <!-- Featured Essay Plate -->
+    {
+      leadArticle && (
+        <section class="section-band" aria-label={t('writingLeadLabel')}>
+          <article class="index-lead rule-box">
+            <div class="index-lead__cover">
+              <a
+                href={localePath(lang, `/writing/${getArticleSlug(leadArticle)}/`)}
+                class="index-lead__cover-link"
+                aria-label={leadArticle.data.title}
+              >
+                <ArticleCover
+                  cover={leadArticle.data.cover}
+                  coverAlt={leadArticle.data.coverAlt}
+                  title={leadArticle.data.title}
+                  category={leadArticle.data.category}
+                  compact
+                />
+              </a>
+            </div>
+
+            <div class="index-lead__content">
+              <div class="index-lead__meta">
+                <span class="tag-chip tag-chip--accent">{t('writingLeadLabel')}</span>
+                <span class="eyebrow">{leadArticle.data.category}</span>
+                <span class="index-lead__sep" aria-hidden="true">·</span>
+                <time class="mono-meta" datetime={leadArticle.data.publishedAt.toISOString()}>
+                  {formatArticleDate(leadArticle.data.publishedAt, lang)}
+                </time>
+                <span class="index-lead__sep" aria-hidden="true">·</span>
+                <span class="mono-meta">
+                  {formatReadingTime(
+                    estimateReadingTime(
+                      leadArticle.body,
+                      leadArticle.data.lang,
+                      leadArticle.data.readingTimeMinutes,
+                    ),
+                    lang,
+                  )}
+                </span>
+              </div>
+
+              <h2 class="index-lead__title">
+                <a
+                  href={localePath(lang, `/writing/${getArticleSlug(leadArticle)}/`)}
+                  class="index-lead__title-link"
+                >
+                  {leadArticle.data.title}
+                </a>
+              </h2>
+
+              {leadArticle.data.subtitle && (
+                <p class="index-lead__subtitle">{leadArticle.data.subtitle}</p>
+              )}
+
+              <p class="prose index-lead__summary">{leadArticle.data.summary}</p>
+
+              <div class="index-lead__foot">
+                <div class="index-lead__tags">
+                  {leadArticle.data.tags.map((tag) => (
+                    <span class="tag-chip">{tag}</span>
+                  ))}
+                </div>
+                <a
+                  href={localePath(lang, `/writing/${getArticleSlug(leadArticle)}/`)}
+                  class="btn-accent"
+                >
+                  <span>{t('readEssay')}</span>
+                  <span aria-hidden="true">→</span>
+                </a>
+              </div>
+            </div>
+          </article>
+        </section>
+      )
+    }
+
+    <!-- Chronological Index List (grows cleanly as more essays are published) -->
+    {
+      restArticles.length > 0 && (
+        <section class="section-band">
+          <div class="section-band__grid">
+            <div class="section-band__rail">
+              <p class="eyebrow eyebrow--accent">INDEX</p>
+              <h2 class="rail-heading">{t('writingMoreTitle')}</h2>
+            </div>
+
+            <ul class="index-list">
+              {restArticles.map((article, idx) => {
+                const href = localePath(lang, `/writing/${getArticleSlug(article)}/`);
+                const readMins = estimateReadingTime(
+                  article.body,
+                  article.data.lang,
+                  article.data.readingTimeMinutes,
+                );
+                return (
+                  <li class="index-item">
+                    <a href={href} class="index-item__link">
+                      <div class="index-item__left">
+                        <span class="mono-meta">{String(idx + 2).padStart(2, '0')}</span>
+                        <time class="mono-meta" datetime={article.data.publishedAt.toISOString()}>
+                          {formatArticleDate(article.data.publishedAt, lang)}
+                        </time>
+                        <span class="eyebrow">{article.data.category}</span>
+                      </div>
+                      <div class="index-item__body">
+                        <h3 class="index-item__title">{article.data.title}</h3>
+                        <p class="index-item__summary">{article.data.summary}</p>
+                      </div>
+                      <span class="mono-meta index-item__cta">
+                        {formatReadingTime(readMins, lang)} →
+                      </span>
+                    </a>
+                  </li>
+                );
+              })}
+            </ul>
+          </div>
+        </section>
+      )
+    }
+
+    <!-- Quiet Archive Companion Note -->
+    <section class="section-band writing-archive-note">
+      <div class="archive-banner rule-box" aria-disabled="true">
+        <div class="archive-banner__left">
+          <p class="eyebrow">{t('archiveRowEyebrow')}</p>
+          <p class="archive-banner__title">{t('archiveRowTitle')}</p>
+        </div>
+        <span class="tag-chip">{t('archiveRowPending')}</span>
+      </div>
+    </section>
+  </div>
+</BaseLayout>
+
+<style>
+  .writing-head {
+    padding-block: clamp(2rem, 4vw, 3.5rem) clamp(2rem, 4vw, 3rem);
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+  }
+
+  .writing-head__bar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem 1rem;
+    padding-bottom: 1rem;
+    border-bottom: 1px solid var(--color-rule);
+  }
+
+  .writing-head__count {
+    color: var(--color-ink-tertiary);
+  }
+
+  .writing-head__title {
+    max-width: 18ch;
+  }
+
+  .writing-head__lead {
+    font-size: var(--text-lg);
+    max-width: 66ch;
+  }
+
+  .index-lead {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    background-color: var(--color-bg);
+  }
+
+  @media (min-width: 56rem) {
+    .index-lead {
+      grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr);
+    }
+  }
+
+  .index-lead__cover {
+    padding: clamp(0.9rem, 2vw, 1.4rem);
+    background-color: var(--color-bg-subtle);
+    border-bottom: 1px solid var(--color-rule);
+    display: flex;
+    align-items: center;
+  }
+
+  @media (min-width: 56rem) {
+    .index-lead__cover {
+      border-bottom: 0;
+      border-right: 1px solid var(--color-rule);
+    }
+  }
+
+  .index-lead__cover-link {
+    display: block;
+    width: 100%;
+    text-decoration: none;
+  }
+
+  .index-lead__content {
+    padding: clamp(1.35rem, 3vw, 2.25rem);
+    display: flex;
+    flex-direction: column;
+    gap: 0.9rem;
+    min-width: 0;
+  }
+
+  .index-lead__meta {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.45rem;
+  }
+
+  .index-lead__sep {
+    color: var(--color-rule-strong);
+  }
+
+  .index-lead__title {
+    font-size: clamp(1.65rem, 1.35rem + 1vw, 2.25rem);
+    line-height: 1.14;
+  }
+
+  .index-lead__title-link {
+    text-decoration: none;
+    transition: color var(--duration-fast) var(--ease-editorial);
+  }
+
+  .index-lead__title-link:hover {
+    color: var(--color-accent);
+  }
+
+  .index-lead__subtitle {
+    font-family: var(--font-serif);
+    font-optical-sizing: auto;
+    font-style: italic;
+    font-size: var(--text-lg);
+    line-height: 1.4;
+    color: var(--color-ink-secondary);
+  }
+
+  .index-lead__summary {
+    font-size: var(--text-base);
+  }
+
+  .index-lead__foot {
+    margin-top: auto;
+    padding-top: 1.1rem;
+    border-top: 1px solid var(--color-rule);
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.85rem 1rem;
+  }
+
+  .index-lead__tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.35rem;
+  }
+
+  .rail-heading {
+    font-size: var(--text-xl);
+  }
+
+  .index-list {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    border-top: 1px solid var(--color-rule);
+  }
+
+  .index-item {
+    border-bottom: 1px solid var(--color-rule);
+  }
+
+  .index-item__link {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0.6rem 1.5rem;
+    padding-block: 1.25rem;
+    text-decoration: none;
+    transition: background-color var(--duration-fast) var(--ease-editorial);
+  }
+
+  @media (min-width: 52rem) {
+    .index-item__link {
+      grid-template-columns: 10.5rem minmax(0, 1fr) auto;
+      align-items: baseline;
+    }
+  }
+
+  .index-item__link:hover {
+    background-color: var(--color-accent-subtle);
+  }
+
+  .index-item__link:hover .index-item__title {
+    color: var(--color-accent);
+  }
+
+  .index-item__left {
+    display: flex;
+    flex-direction: column;
+    gap: 0.2rem;
+  }
+
+  .index-item__body {
+    display: flex;
+    flex-direction: column;
+    gap: 0.35rem;
+    min-width: 0;
+  }
+
+  .index-item__title {
+    font-size: var(--text-xl);
+    line-height: 1.22;
+    transition: color var(--duration-fast) var(--ease-editorial);
+  }
+
+  .index-item__summary {
+    font-size: var(--text-sm);
+    color: var(--color-ink-secondary);
+    line-height: 1.62;
+  }
+
+  .index-item__cta {
+    color: var(--color-accent);
+    white-space: nowrap;
+  }
+
+  .writing-archive-note {
+    padding-block: clamp(2rem, 3.5vw, 3rem);
+  }
+
+  .archive-banner {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem 1.5rem;
+    padding: 1.1rem 1.25rem;
+    background-color: var(--color-bg-subtle);
+  }
+
+  .archive-banner__left {
+    display: flex;
+    flex-direction: column;
+    gap: 0.25rem;
+  }
+
+  .archive-banner__title {
+    font-size: var(--text-base);
+    color: var(--color-ink-secondary);
+  }
+</style>

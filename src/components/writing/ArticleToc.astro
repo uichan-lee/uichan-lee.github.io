@@ -1,0 +1,281 @@
+---
+import type { MarkdownHeading } from 'astro';
+import { useTranslations, type Locale } from '@/i18n';
+
+interface Props {
+  headings: MarkdownHeading[];
+  lang: Locale;
+  variant: 'rail' | 'mobile';
+}
+
+const { headings, lang, variant } = Astro.props;
+const t = useTranslations(lang);
+const items = headings.filter((h) => h.depth === 2 || h.depth === 3);
+---
+
+{
+  items.length > 0 && variant === 'rail' && (
+    <nav class="toc-rail" aria-label={t('tocLabel')} data-toc-rail>
+      <p class="eyebrow toc-rail__title">{t('tocLabel')}</p>
+      <ol class="toc-rail__list">
+        {items.map((heading) => (
+          <li class:list={['toc-rail__item', { 'toc-rail__item--sub': heading.depth === 3 }]}>
+            <a href={`#${heading.slug}`} class="toc-rail__link" data-toc-link={heading.slug}>
+              {heading.text}
+            </a>
+          </li>
+        ))}
+      </ol>
+    </nav>
+  )
+}
+
+{
+  items.length > 0 && variant === 'mobile' && (
+    <details class="toc-mobile rule-box" data-toc-mobile>
+      <summary class="toc-mobile__summary">
+        <span class="eyebrow eyebrow--accent">{t('tocLabel')}</span>
+        <span class="toc-mobile__meta mono-meta">
+          {items.length} {lang === 'ko' ? '개 섹션' : 'sections'}
+        </span>
+      </summary>
+      <nav aria-label={t('tocToggleLabel')} class="toc-mobile__nav">
+        <ol class="toc-mobile__list">
+          {items.map((heading) => (
+            <li class:list={['toc-mobile__item', { 'toc-mobile__item--sub': heading.depth === 3 }]}>
+              <a href={`#${heading.slug}`} class="toc-mobile__link" data-toc-mobile-link>
+                {heading.text}
+              </a>
+            </li>
+          ))}
+        </ol>
+      </nav>
+    </details>
+  )
+}
+
+<script>
+  function initArticleToc() {
+    const rail = document.querySelector<HTMLElement>('[data-toc-rail]');
+    const mobile = document.querySelector<HTMLDetailsElement>('[data-toc-mobile]');
+
+    if (mobile && mobile.dataset.bound !== 'true') {
+      mobile.dataset.bound = 'true';
+      mobile.querySelectorAll('[data-toc-mobile-link]').forEach((link) => {
+        link.addEventListener('click', () => {
+          mobile.open = false;
+        });
+      });
+    }
+
+    if (!rail || rail.dataset.bound === 'true') return;
+    rail.dataset.bound = 'true';
+
+    const links = Array.from(rail.querySelectorAll<HTMLAnchorElement>('[data-toc-link]'));
+    if (links.length === 0) return;
+
+    const map = new Map<string, HTMLAnchorElement>();
+    const targets: HTMLElement[] = [];
+
+    for (const link of links) {
+      const slug = link.dataset.tocLink;
+      if (!slug) continue;
+      const el = document.getElementById(slug);
+      if (el) {
+        map.set(slug, link);
+        targets.push(el);
+      }
+    }
+
+    if (targets.length === 0) return;
+
+    let activeSlug = targets[0].id;
+
+    const setActive = (slug: string) => {
+      activeSlug = slug;
+      for (const [id, link] of map.entries()) {
+        if (id === slug) {
+          link.setAttribute('aria-current', 'location');
+        } else {
+          link.removeAttribute('aria-current');
+        }
+      }
+    };
+
+    setActive(activeSlug);
+
+    const observer = new IntersectionObserver(
+      (entries) => {
+        const visible = entries
+          .filter((entry) => entry.isIntersecting)
+          .sort((a, b) => a.boundingClientRect.top - b.boundingClientRect.top);
+        if (visible.length > 0 && visible[0].target.id) {
+          setActive(visible[0].target.id);
+        }
+      },
+      {
+        rootMargin: '-76px 0px -68% 0px',
+        threshold: 0,
+      },
+    );
+
+    targets.forEach((el) => observer.observe(el));
+
+    const onScrollFallback = () => {
+      const threshold = 110;
+      let current = targets[0].id;
+      for (const el of targets) {
+        if (el.getBoundingClientRect().top <= threshold) {
+          current = el.id;
+        } else {
+          break;
+        }
+      }
+      if (current !== activeSlug) {
+        setActive(current);
+      }
+    };
+
+    window.addEventListener('scroll', onScrollFallback, { passive: true });
+
+    document.addEventListener(
+      'astro:before-swap',
+      () => {
+        observer.disconnect();
+        window.removeEventListener('scroll', onScrollFallback);
+      },
+      { once: true },
+    );
+  }
+
+  initArticleToc();
+  document.addEventListener('astro:page-load', initArticleToc);
+</script>
+
+<style>
+  .toc-rail {
+    position: sticky;
+    top: calc(var(--header-height) + 2rem);
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+    max-height: calc(100svh - var(--header-height) - 3.5rem);
+    overflow-y: auto;
+    padding-right: 0.5rem;
+  }
+
+  .toc-rail__title {
+    color: var(--color-ink-tertiary);
+  }
+
+  .toc-rail__list {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    border-left: 1px solid var(--color-rule);
+    display: flex;
+    flex-direction: column;
+  }
+
+  .toc-rail__item {
+    margin: 0;
+  }
+
+  .toc-rail__link {
+    display: block;
+    padding: 0.34rem 0 0.34rem 0.85rem;
+    margin-left: -1px;
+    border-left: 2px solid transparent;
+    font-size: 0.8rem;
+    line-height: 1.42;
+    color: var(--color-ink-secondary);
+    text-decoration: none;
+    transition:
+      color var(--duration-fast) var(--ease-editorial),
+      border-color var(--duration-fast) var(--ease-editorial);
+  }
+
+  .toc-rail__item--sub .toc-rail__link {
+    padding-left: 1.4rem;
+    font-size: 0.75rem;
+    color: var(--color-ink-tertiary);
+  }
+
+  .toc-rail__link:hover {
+    color: var(--color-ink);
+  }
+
+  .toc-rail__link[aria-current='location'] {
+    color: var(--color-accent);
+    border-left-color: var(--color-accent);
+    font-weight: 500;
+  }
+
+  /* Mobile / Tablet accordion */
+  .toc-mobile {
+    background-color: var(--color-bg-subtle);
+    margin-bottom: 1.75rem;
+  }
+
+  .toc-mobile__summary {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem;
+    padding: 0.8rem 1rem;
+    cursor: pointer;
+    list-style: none;
+  }
+
+  .toc-mobile__summary::-webkit-details-marker {
+    display: none;
+  }
+
+  .toc-mobile__summary::after {
+    content: '+';
+    font-family: var(--font-mono);
+    font-size: var(--text-sm);
+    color: var(--color-accent);
+    margin-left: auto;
+  }
+
+  .toc-mobile[open] .toc-mobile__summary::after {
+    content: '−';
+  }
+
+  .toc-mobile__meta {
+    color: var(--color-ink-tertiary);
+  }
+
+  .toc-mobile__nav {
+    border-top: 1px solid var(--color-rule);
+    padding: 0.6rem 1rem 0.85rem;
+  }
+
+  .toc-mobile__list {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 0.35rem;
+  }
+
+  .toc-mobile__link {
+    display: block;
+    padding-block: 0.2rem;
+    font-size: var(--text-sm);
+    color: var(--color-ink-secondary);
+    text-decoration: none;
+  }
+
+  .toc-mobile__link:hover {
+    color: var(--color-accent);
+  }
+
+  .toc-mobile__item--sub .toc-mobile__link {
+    padding-left: 0.9rem;
+    font-size: var(--text-xs);
+    color: var(--color-ink-tertiary);
+  }
+</style>
