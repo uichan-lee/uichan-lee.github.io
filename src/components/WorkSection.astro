@@ -32,7 +32,12 @@ const t = useTranslations(lang);
                     <span class="mono-meta">{project.index} / {project.year}</span>
                     <span class="work-plate__sep" aria-hidden="true">·</span>
                     <span class="eyebrow">{project.category}</span>
-                    <span class="tag-chip tag-chip--accent">{t('interactiveLabBadge')}</span>
+                    {project.labId && (
+                      <span class="tag-chip tag-chip--accent">{t('interactiveLabBadge')}</span>
+                    )}
+                    {project.links.codePrivate && (
+                      <span class="tag-chip">{t('codePrivateSoon')}</span>
+                    )}
                   </div>
                   <h3 class="work-plate__title">
                     <a href={detailHref} class="work-plate__title-link">
@@ -75,15 +80,34 @@ const t = useTranslations(lang);
                     <span>{t('caseStudyLink')}</span>
                     <span aria-hidden="true">→</span>
                   </a>
-                  <a
-                    href={project.links.code}
-                    class="btn-hairline"
-                    target="_blank"
-                    rel="noopener noreferrer"
-                  >
-                    <span>{t('viewCode')}</span>
-                    <span aria-hidden="true">↗</span>
-                  </a>
+                  {project.links.demo && (
+                    <a
+                      href={project.links.demo}
+                      class="btn-hairline"
+                      target="_blank"
+                      rel="noopener noreferrer"
+                    >
+                      <span>{project.links.demoLabel ?? t('viewDemo')}</span>
+                      <span aria-hidden="true">↗</span>
+                    </a>
+                  )}
+                  {project.links.code ? (
+                    <a
+                      href={project.links.code}
+                      class="btn-hairline"
+                      target="_blank"
+                      rel="noopener noreferrer"
+                    >
+                      <span>{t('viewCode')}</span>
+                      <span aria-hidden="true">↗</span>
+                    </a>
+                  ) : (
+                    project.links.codePrivate && (
+                      <span class="btn-hairline btn-hairline--muted" aria-disabled="true">
+                        <span>{t('codePrivateSoon')}</span>
+                      </span>
+                    )
+                  )}
                 </div>
               </footer>
             </article>
@@ -91,39 +115,29 @@ const t = useTranslations(lang);
         })
       }
 
-      <!-- Additional Engineering Matrix -->
-      <div class="additional-work">
-        <div class="additional-work__head">
+      <!-- Compact Project Archive -->
+      <div class="project-archive">
+        <div class="project-archive__head">
           <p class="eyebrow">{t('additionalWorkEyebrow')}</p>
-          <h3 class="additional-work__title">{t('additionalWorkTitle')}</h3>
+          <h3 class="project-archive__title">{t('additionalWorkTitle')}</h3>
         </div>
 
-        <div class="hairline-cells hairline-cells--2">
+        <ul class="project-archive__list">
           {
             OTHER_PROJECTS.map((project) => {
               const detailHref = localePath(lang, `/work/${project.slug}/`);
               return (
-                <article class="hairline-cell compact-project">
-                  <div class="compact-project__top">
-                    <span class="mono-meta">{project.index} · {project.year}</span>
-                    <span class="tag-chip">{project.metric.value}</span>
-                  </div>
-
-                  <h4 class="compact-project__title">
-                    <a href={detailHref} class="compact-project__title-link">
+                <li class="archive-row">
+                  <span class="mono-meta archive-row__meta">
+                    {project.index} · {project.year}
+                  </span>
+                  <div class="archive-row__main">
+                    <a href={detailHref} class="archive-row__title">
                       {project.title}
                     </a>
-                  </h4>
-
-                  <p class="compact-project__desc">{project.summary}</p>
-
-                  <div class="compact-project__tags">
-                    {project.tags.map((tag) => (
-                      <span class="tag-chip">{tag}</span>
-                    ))}
+                    <span class="archive-row__cat">{project.category}</span>
                   </div>
-
-                  <div class="compact-project__actions">
+                  <div class="archive-row__links">
                     <a href={detailHref} class="editorial-link mono-meta">
                       {t('caseStudyLink')} →
                     </a>
@@ -137,20 +151,22 @@ const t = useTranslations(lang);
                         {project.links.demoLabel ?? t('viewDemo')} ↗
                       </a>
                     )}
-                    <a
-                      href={project.links.code}
-                      class="editorial-link mono-meta"
-                      target="_blank"
-                      rel="noopener noreferrer"
-                    >
-                      {t('viewCode')} ↗
-                    </a>
+                    {project.links.code && (
+                      <a
+                        href={project.links.code}
+                        class="editorial-link mono-meta"
+                        target="_blank"
+                        rel="noopener noreferrer"
+                      >
+                        {t('viewCode')} ↗
+                      </a>
+                    )}
                   </div>
-                </article>
+                </li>
               );
             })
           }
-        </div>
+        </ul>
       </div>
     </div>
   </div>
@@ -303,72 +319,88 @@ const t = useTranslations(lang);
     gap: 0.5rem;
   }
 
-  /* Additional Engineering Matrix */
-  .additional-work {
+  .btn-hairline--muted {
+    opacity: 0.65;
+    cursor: default;
+    pointer-events: none;
+  }
+
+  /* Compact Project Archive */
+  .project-archive {
     display: flex;
     flex-direction: column;
-    gap: 0.9rem;
+    gap: 0.85rem;
     padding-top: 0.5rem;
   }
 
-  .additional-work__head {
+  .project-archive__head {
     display: flex;
     flex-direction: column;
     gap: 0.25rem;
   }
 
-  .additional-work__title {
+  .project-archive__title {
     font-size: var(--text-xl);
   }
 
-  .compact-project {
-    display: flex;
-    flex-direction: column;
-    gap: 0.75rem;
+  .project-archive__list {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    border-top: 1px solid var(--color-rule);
   }
 
-  .compact-project__top {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 0.5rem;
+  .archive-row {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 0.45rem 1rem;
+    align-items: baseline;
+    padding-block: 0.85rem;
+    border-bottom: 1px solid var(--color-rule);
   }
 
-  .compact-project__title {
+  @media (min-width: 48rem) {
+    .archive-row {
+      grid-template-columns: 5.5rem minmax(0, 1fr) auto;
+    }
+  }
+
+  .archive-row__meta {
+    color: var(--color-ink-tertiary);
+    white-space: nowrap;
+  }
+
+  .archive-row__main {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 0.25rem 0.75rem;
+    min-width: 0;
+  }
+
+  .archive-row__title {
     font-family: var(--font-serif);
     font-optical-sizing: auto;
-    font-weight: 400;
-    font-size: 1.3rem;
-    line-height: 1.22;
-  }
-
-  .compact-project__title-link {
+    font-size: 1.1rem;
+    line-height: 1.3;
     text-decoration: none;
+    color: var(--color-ink);
     transition: color var(--duration-fast) var(--ease-editorial);
   }
 
-  .compact-project__title-link:hover {
+  .archive-row__title:hover {
     color: var(--color-accent);
   }
 
-  .compact-project__desc {
-    font-size: var(--text-sm);
-    color: var(--color-ink-secondary);
-    line-height: 1.62;
-    flex: 1 0 auto;
+  .archive-row__cat {
+    font-size: var(--text-xs);
+    color: var(--color-ink-tertiary);
   }
 
-  .compact-project__tags {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 0.3rem;
-  }
-
-  .compact-project__actions {
+  .archive-row__links {
     display: flex;
     flex-wrap: wrap;
     gap: 0.85rem;
-    padding-top: 0.65rem;
-    border-top: 1px solid var(--color-rule);
+    white-space: nowrap;
   }
 </style>

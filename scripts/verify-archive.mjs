@@ -226,7 +226,7 @@ function checkSearchIndex() {
   for (const item of data) {
     if (item.type in byType) byType[item.type]++;
   }
-  if (byType.project !== 5) fail(`search-index.json expected 5 projects, found ${byType.project}`);
+  if (byType.project !== 6) fail(`search-index.json expected 6 projects, found ${byType.project}`);
   if (byType.article < 1) fail(`search-index.json expected >= 1 article, found ${byType.article}`);
   if (byType.archive !== 77) fail(`search-index.json expected 77 archive notes, found ${byType.archive}`);
   console.log(

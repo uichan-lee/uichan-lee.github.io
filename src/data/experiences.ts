@@ -7,69 +7,45 @@ export interface Experience {
   org: string;
   period: string;
   location: string;
-  placeholder?: boolean;
+  note?: string;
+  upcoming?: boolean;
   relatedWorkSlug?: string;
-  bullets: string[];
 }
 
 export const EXPERIENCES: Experience[] = [
   {
+    id: 'samsung-ds-2027',
+    type: 'work',
+    title: 'Engineer (Role TBD)',
+    org: 'Samsung Electronics DS · Memory Business',
+    period: 'Spring 2027 –',
+    location: 'Hwaseong, South Korea',
+    upcoming: true,
+  },
+  {
     id: 'samsung-ds-2026',
     type: 'work',
     title: 'NAND Flash Memory Product Engineer Intern',
-    org: 'Samsung Electronics DS Division',
-    period: 'Jun 2026 – Jul 2026',
+    org: 'Samsung Electronics DS',
+    period: 'Jun – Jul 2026',
     location: 'Hwaseong, South Korea',
-    placeholder: true,
-    bullets: ['Details to be updated.'],
   },
   {
     id: 'berkeley-ten-strands-2025',
     type: 'work',
     title: 'Student Researcher',
     org: 'UC Berkeley Data Discovery × Ten Strands',
-    period: 'Sep 2025 – Dec 2025',
+    period: 'Sep – Dec 2025',
     location: 'Berkeley, CA',
     relatedWorkSlug: 'dd-staffing',
-    bullets: [
-      'Advanced Statistical Modeling: Quantified the impact of staffing on environmental literacy using Average Marginal Effects (AME) in Python (Pandas, NumPy, statsmodels); discovered that Whole-System Coordinators increase the probability of superior performance by 59.5 percentage points.',
-      'Data Engineering & Preprocessing: Streamlined a dataset of 938 CA school districts using Scikit-learn for missing value imputation and one-hot encoding of categorical variables, ensuring data integrity for longitudinal analysis.',
-      'EDA & Visualization: Built visualizations with Matplotlib to reveal correlations between district partisan-lean and investment patterns, identifying disparities in compensation across 4 district domains.',
-    ],
-  },
-  {
-    id: 'uc-berkeley-ba',
-    type: 'education',
-    title: 'Bachelor of Arts, Data Science',
-    org: 'University of California, Berkeley',
-    period: 'Expected Dec 2026 (early graduation)',
-    location: 'Berkeley, CA',
-    bullets: [
-      'College of Computing, Data Science & Society.',
-      "Dean's List, College of CDSS.",
-    ],
   },
   {
     id: 'atom-tech-2024',
     type: 'work',
     title: 'Software Engineer Intern',
     org: 'Atom Tech Solutions',
-    period: 'Mar 2024 – Aug 2024',
+    period: 'Mar – Aug 2024',
     location: 'Remote / US',
-    bullets: [
-      'Collaborated in a small team environment using JavaScript and GitHub to build and refine web application features.',
-      'Practiced front-end component design, basic backend integration, and version control through agile-style sprints.',
-      'Strengthened understanding of modern web development workflows and full-stack project structure.',
-    ],
-  },
-  {
-    id: 'pcc-aa-stats',
-    type: 'education',
-    title: 'Associate of Arts, Statistics',
-    org: 'Pasadena City College',
-    period: 'Feb 2024 – Jun 2025',
-    location: 'Pasadena, CA',
-    bullets: ['Cumulative GPA: 4.00 / 4.00.'],
   },
   {
     id: 'roka-fdo',
@@ -78,9 +54,26 @@ export const EXPERIENCES: Experience[] = [
     org: 'Republic of Korea Army (ROKA)',
     period: 'Dec 2021 – Jun 2023',
     location: 'South Korea',
-    bullets: [
-      'Calculated firing solutions under strict time constraints; coordinated across crews.',
-      'Led briefings and comms; enforced safety and checklists in high-stakes operations.',
-    ],
+  },
+  {
+    id: 'uc-berkeley-ba',
+    type: 'education',
+    title: 'B.A. in Data Science',
+    org: 'University of California, Berkeley',
+    period: 'Dec 2026',
+    location: 'Berkeley, CA',
+    note: "College of CDSS · Dean's List",
+  },
+  {
+    id: 'pcc-aa-stats',
+    type: 'education',
+    title: 'A.A. in Statistics',
+    org: 'Pasadena City College',
+    period: 'Feb 2024 – Jun 2025',
+    location: 'Pasadena, CA',
+    note: 'GPA 4.00 / 4.00',
   },
 ];
+
+export const WORK_EXPERIENCES = EXPERIENCES.filter((e) => e.type === 'work');
+export const EDUCATION_EXPERIENCES = EXPERIENCES.filter((e) => e.type === 'education');

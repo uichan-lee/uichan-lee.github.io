@@ -40,7 +40,12 @@ const workJsonLd = {
   genre: project.category,
   keywords: project.tags.join(', '),
   url: canonicalUrl,
-  sameAs: [project.links.code, ...(project.links.demo ? [project.links.demo] : [])],
+  sameAs: [
+    ...(project.links.code ? [project.links.code] : []),
+    ...(project.links.demo
+      ? [project.links.demo.startsWith('/') ? `${SITE_META.siteUrl}${project.links.demo}` : project.links.demo]
+      : []),
+  ],
   author: { '@id': `${SITE_META.siteUrl}/#person` },
   mainEntityOfPage: canonicalUrl,
 };
@@ -70,15 +75,25 @@ const workJsonLd = {
       <p class="prose case-head__lead">{project.summary}</p>
 
       <div class="case-head__actions">
-        <a
-          href={project.links.code}
-          class="btn-accent"
-          target="_blank"
-          rel="noopener noreferrer"
-        >
-          <span>{t('viewCode')}</span>
-          <span aria-hidden="true">↗</span>
-        </a>
+        {
+          project.links.code ? (
+            <a
+              href={project.links.code}
+              class="btn-accent"
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              <span>{t('viewCode')}</span>
+              <span aria-hidden="true">↗</span>
+            </a>
+          ) : (
+            project.links.codePrivate && (
+              <span class="btn-hairline btn-hairline--muted" aria-disabled="true">
+                <span>{t('codePrivateSoon')}</span>
+              </span>
+            )
+          )
+        }
         {
           project.links.demo && (
             <a
@@ -306,6 +321,12 @@ const workJsonLd = {
     flex-wrap: wrap;
     gap: 0.55rem;
     padding-top: 0.25rem;
+  }
+
+  .btn-hairline--muted {
+    opacity: 0.65;
+    cursor: default;
+    pointer-events: none;
   }
 
   .case-specs {

@@ -10,10 +10,10 @@ const { lang } = Astro.props;
 const t = useTranslations(lang);
 
 const statusCells = [
-  { label: t('heroStatusCurrent'), value: 'UC Berkeley · CDSS', sub: "Dean's List · Dec 2026" },
-  { label: t('heroStatusIncoming'), value: 'Samsung Electronics DS', sub: 'NAND Flash Product Eng.' },
+  { label: t('heroStatusCurrent'), value: 'UC Berkeley · B.A. Data Science', sub: "Dec 2026 · Dean's List" },
+  { label: t('heroStatusIncoming'), value: 'Samsung Electronics DS', sub: 'Memory Business · Role TBD' },
   { label: t('heroStatusBase'), value: 'Berkeley & Seoul', sub: 'CA / South Korea' },
-  { label: t('heroStatusFocus'), value: 'Statistical ML & A2A', sub: 'Causal · Quant · Agents' },
+  { label: t('heroStatusFocus'), value: 'Statistical ML & Agents', sub: 'Forecasting · Causal · LLMs' },
 ];
 ---
 
@@ -28,10 +28,10 @@ const statusCells = [
       </h1>
 
       <p class="prose hero__lead">
-        I am <strong>Uichan Lee</strong>, a Data Science student at UC Berkeley focusing on
-        statistical modeling, machine learning, and empirical research. My work spans causal
-        inference on real-world policy data, reproducible quantitative signal pipelines, and
-        distributed multi-agent protocols.
+        I am <strong>Uichan Lee</strong>, a UC Berkeley Data Science graduate focusing on
+        statistical modeling, machine learning, and empirical research. My work spans time-series
+        forecasting pipelines, causal inference on real-world policy data, and multi-agent
+        systems.
       </p>
 
       <div class="hero__actions">
