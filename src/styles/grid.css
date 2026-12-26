@@ -1,0 +1,151 @@
+/* ==========================================================================
+   1PX SWISS GRID & ARCHITECTURAL LAYOUT PRIMITIVES
+   Sharp hairline geometry — zero drop shadows, zero rounded SaaS card bloat.
+   ========================================================================== */
+
+.swiss-container {
+  width: 100%;
+  max-width: var(--grid-max);
+  margin-inline: auto;
+  padding-inline: var(--gutter);
+}
+
+.swiss-container--wide {
+  max-width: var(--grid-wide);
+}
+
+/* Optional desktop outer structural rails (1px vertical architectural frame) */
+@media (min-width: 80rem) {
+  .swiss-rails {
+    border-inline: 1px solid var(--color-rule);
+  }
+}
+
+/* 12-column responsive Swiss grid */
+.swiss-grid {
+  display: grid;
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+  gap: 1.5rem;
+}
+
+.swiss-grid > *,
+.section-band__grid > * {
+  min-width: 0;
+}
+
+.swiss-grid--tight {
+  gap: 1rem;
+}
+
+.swiss-grid--wide {
+  gap: clamp(1.5rem, 3vw, 2.5rem);
+}
+
+.col-12 {
+  grid-column: span 12 / span 12;
+}
+
+@media (min-width: 48rem) {
+  .md-col-3 { grid-column: span 3 / span 3; }
+  .md-col-4 { grid-column: span 4 / span 4; }
+  .md-col-5 { grid-column: span 5 / span 5; }
+  .md-col-6 { grid-column: span 6 / span 6; }
+  .md-col-7 { grid-column: span 7 / span 7; }
+  .md-col-8 { grid-column: span 8 / span 8; }
+  .md-col-9 { grid-column: span 9 / span 9; }
+}
+
+@media (min-width: 64rem) {
+  .lg-col-3 { grid-column: span 3 / span 3; }
+  .lg-col-4 { grid-column: span 4 / span 4; }
+  .lg-col-5 { grid-column: span 5 / span 5; }
+  .lg-col-6 { grid-column: span 6 / span 6; }
+  .lg-col-7 { grid-column: span 7 / span 7; }
+  .lg-col-8 { grid-column: span 8 / span 8; }
+  .lg-col-9 { grid-column: span 9 / span 9; }
+}
+
+/* Editorial section band: full-width 1px top hairline + asymmetric index rail */
+.section-band {
+  border-top: 1px solid var(--color-rule);
+  padding-block: var(--section-py);
+}
+
+.section-band__grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: clamp(1.5rem, 3vw, 2.5rem);
+}
+
+@media (min-width: 56.25rem) {
+  .section-band__grid {
+    grid-template-columns: minmax(0, 15rem) minmax(0, 1fr);
+    align-items: start;
+  }
+}
+
+.section-band__rail {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+@media (min-width: 56.25rem) {
+  .section-band__rail {
+    position: sticky;
+    top: calc(var(--header-height) + 1.5rem);
+  }
+}
+
+/* Collapsed 1px hairline cell matrix (never produces doubled 2px borders) */
+.hairline-cells {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 1px;
+  background-color: var(--color-rule);
+  border: 1px solid var(--color-rule);
+}
+
+@media (min-width: 40rem) {
+  .hairline-cells--2 {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .hairline-cells--3 {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .hairline-cells--4 {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (min-width: 60rem) {
+  .hairline-cells--3 {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+  .hairline-cells--4 {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
+
+.hairline-cell {
+  background-color: var(--color-bg);
+  padding: clamp(1.125rem, 2vw, 1.5rem);
+  min-width: 0;
+}
+
+.hairline-cell--subtle {
+  background-color: var(--color-bg-subtle);
+}
+
+/* Single-edge hairline helpers */
+.rule-top {
+  border-top: 1px solid var(--color-rule);
+}
+
+.rule-bottom {
+  border-bottom: 1px solid var(--color-rule);
+}
+
+.rule-box {
+  border: 1px solid var(--color-rule);
+}

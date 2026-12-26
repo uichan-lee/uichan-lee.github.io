@@ -1,0 +1,93 @@
+---
+interface Props {
+  type?: 'note' | 'insight' | 'warning' | 'theorem';
+  title?: string;
+}
+
+const { type = 'note', title } = Astro.props;
+
+const defaultLabels: Record<NonNullable<Props['type']>, string> = {
+  note: 'EDITORIAL NOTE',
+  insight: 'KEY INSIGHT',
+  warning: 'PRACTICAL CAVEAT',
+  theorem: 'PROPOSITION',
+};
+
+const eyebrow = defaultLabels[type];
+---
+
+<aside class={`callout callout--${type}`}>
+  <div class="callout__head">
+    <span class="callout__eyebrow">{eyebrow}</span>
+    {title && <span class="callout__title">{title}</span>}
+  </div>
+  <div class="callout__body">
+    <slot />
+  </div>
+</aside>
+
+<style>
+  .callout {
+    clear: right;
+    margin-block: 1.65rem;
+    padding: 1rem 1.2rem;
+    border: 1px solid var(--color-rule);
+    border-left: 2px solid var(--color-accent);
+    background-color: var(--color-bg-subtle);
+  }
+
+  .callout--theorem {
+    border-left-color: var(--chart-2);
+  }
+
+  .callout--warning {
+    border-left-color: var(--color-negative);
+  }
+
+  .callout__head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 0.45rem 0.75rem;
+    margin-bottom: 0.5rem;
+  }
+
+  .callout__eyebrow {
+    font-family: var(--font-mono);
+    font-size: var(--text-2xs);
+    font-weight: 500;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--color-accent);
+  }
+
+  .callout--theorem .callout__eyebrow {
+    color: var(--chart-2);
+  }
+
+  .callout--warning .callout__eyebrow {
+    color: var(--color-negative);
+  }
+
+  .callout__title {
+    font-family: var(--font-serif);
+    font-optical-sizing: auto;
+    font-size: 1.05rem;
+    font-weight: 500;
+    color: var(--color-ink);
+  }
+
+  .callout__body {
+    font-size: 0.9375rem;
+    line-height: 1.68;
+    color: var(--color-ink-secondary);
+  }
+
+  .callout__body :global(p + p) {
+    margin-top: 0.75rem;
+  }
+
+  .callout__body :global(strong) {
+    color: var(--color-ink);
+  }
+</style>

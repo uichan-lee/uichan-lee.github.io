@@ -1,0 +1,159 @@
+---
+interface Props {
+  copyLabel: string;
+  copiedLabel: string;
+}
+
+const { copyLabel, copiedLabel } = Astro.props;
+---
+
+<div
+  hidden
+  data-code-enhancer
+  data-copy-label={copyLabel}
+  data-copied-label={copiedLabel}
+></div>
+
+<script>
+  function fallbackCopy(text: string): void {
+    const textarea = document.createElement('textarea');
+    textarea.value = text;
+    textarea.style.position = 'fixed';
+    textarea.style.opacity = '0';
+    document.body.appendChild(textarea);
+    textarea.select();
+    try {
+      const legacyExec = Reflect.get(document, 'execCommand');
+      if (typeof legacyExec === 'function') {
+        legacyExec.call(document, 'copy');
+      }
+    } catch (_) {}
+    document.body.removeChild(textarea);
+  }
+
+  async function copyText(text: string): Promise<void> {
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      try {
+        await navigator.clipboard.writeText(text);
+        return;
+      } catch (_) {
+        fallbackCopy(text);
+        return;
+      }
+    }
+    fallbackCopy(text);
+  }
+
+  function enhanceCodeBlocks() {
+    const config = document.querySelector<HTMLElement>('[data-code-enhancer]');
+    if (!config) return;
+    const copyLabel = config.dataset.copyLabel ?? 'Copy';
+    const copiedLabel = config.dataset.copiedLabel ?? 'Copied ✓';
+
+    const blocks = document.querySelectorAll<HTMLPreElement>(
+      '.essay-prose pre.astro-code, .archive-prose pre.astro-code',
+    );
+    blocks.forEach((pre) => {
+      if (pre.dataset.enhanced === 'true') return;
+      pre.dataset.enhanced = 'true';
+
+      const lang = (pre.getAttribute('data-language') || 'text').toUpperCase();
+
+      const frame = document.createElement('div');
+      frame.className = 'code-frame';
+
+      const head = document.createElement('div');
+      head.className = 'code-frame__head';
+
+      const langBadge = document.createElement('span');
+      langBadge.className = 'code-frame__lang';
+      langBadge.textContent = lang;
+
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'code-frame__copy';
+      btn.textContent = copyLabel;
+      btn.setAttribute('aria-label', `${copyLabel} ${lang} code`);
+
+      let timer: number | undefined;
+      btn.addEventListener('click', () => {
+        const code = pre.querySelector('code')?.textContent ?? pre.textContent ?? '';
+        copyText(code).then(() => {
+          btn.textContent = copiedLabel;
+          btn.dataset.copied = 'true';
+          if (timer) window.clearTimeout(timer);
+          timer = window.setTimeout(() => {
+            btn.textContent = copyLabel;
+            delete btn.dataset.copied;
+          }, 1800);
+        });
+      });
+
+      head.appendChild(langBadge);
+      head.appendChild(btn);
+
+      pre.parentNode?.insertBefore(frame, pre);
+      frame.appendChild(head);
+      frame.appendChild(pre);
+    });
+  }
+
+  enhanceCodeBlocks();
+  document.addEventListener('astro:page-load', enhanceCodeBlocks);
+</script>
+
+<style is:global>
+  .code-frame {
+    clear: right;
+    margin-block: 1.65rem;
+    min-width: 0;
+  }
+
+  .code-frame__head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem;
+    padding: 0.42rem 0.9rem;
+    border: 1px solid var(--color-rule);
+    border-bottom: 0;
+    background-color: var(--color-bg-elevated);
+  }
+
+  .code-frame__lang {
+    font-family: var(--font-mono);
+    font-size: var(--text-2xs);
+    font-weight: 500;
+    letter-spacing: 0.08em;
+    color: var(--color-ink-tertiary);
+  }
+
+  .code-frame__copy {
+    font-family: var(--font-mono);
+    font-size: var(--text-2xs);
+    letter-spacing: 0.04em;
+    padding: 0.16rem 0.5rem;
+    border: 1px solid var(--color-rule-strong);
+    background-color: var(--color-bg);
+    color: var(--color-ink-secondary);
+    transition:
+      border-color var(--duration-fast) var(--ease-editorial),
+      color var(--duration-fast) var(--ease-editorial),
+      background-color var(--duration-fast) var(--ease-editorial);
+  }
+
+  .code-frame__copy:hover {
+    border-color: var(--color-accent);
+    color: var(--color-accent);
+  }
+
+  .code-frame__copy[data-copied='true'] {
+    border-color: var(--color-accent);
+    background-color: var(--color-accent);
+    color: var(--color-ink-on-accent);
+  }
+
+  .code-frame .astro-code {
+    margin: 0;
+  }
+</style>

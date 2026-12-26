@@ -1,0 +1,432 @@
+/* ==========================================================================
+   OBSIDIAN ARCHIVE & LONG-FORM STUDY NOTE STYLES
+   Uses active Phase 1 Swiss Editorial CSS tokens so the 1-line accent swap
+   and Light/Dark theme engine automatically re-skin every archive element.
+   ========================================================================== */
+
+/* Callouts (<aside> and native 0KB-JS <details> for foldable [!type-]) */
+.obsidian-callout {
+  clear: right;
+  margin-block: 1.5rem;
+  border: 1px solid var(--color-rule);
+  border-left: 2px solid var(--color-accent);
+  background-color: var(--color-bg-subtle);
+}
+
+.obsidian-callout--note {
+  border-left-color: var(--color-accent);
+}
+
+.obsidian-callout--important {
+  border-left-color: var(--color-accent);
+}
+
+.obsidian-callout--definition,
+.obsidian-callout--example {
+  border-left-color: var(--chart-2);
+}
+
+.obsidian-callout--question {
+  border-left-color: var(--chart-3);
+}
+
+.obsidian-callout--tip {
+  border-left-color: var(--color-positive);
+}
+
+.obsidian-callout--warning {
+  border-left-color: var(--color-negative);
+}
+
+.obsidian-callout__head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0.45rem 0.7rem;
+  padding: 0.75rem 1rem;
+}
+
+details.obsidian-callout > summary.obsidian-callout__head {
+  cursor: pointer;
+  list-style: none;
+  user-select: none;
+  transition: background-color var(--duration-fast) var(--ease-editorial);
+}
+
+details.obsidian-callout > summary.obsidian-callout__head:hover {
+  background-color: var(--color-accent-subtle);
+}
+
+details.obsidian-callout > summary.obsidian-callout__head::-webkit-details-marker {
+  display: none;
+}
+
+details.obsidian-callout > summary.obsidian-callout__head::after {
+  content: '+';
+  margin-left: auto;
+  font-family: var(--font-mono);
+  font-size: var(--text-sm);
+  color: var(--color-accent);
+  line-height: 1;
+}
+
+details.obsidian-callout[open] > summary.obsidian-callout__head::after {
+  content: '−';
+}
+
+.obsidian-callout__eyebrow {
+  font-family: var(--font-mono);
+  font-size: var(--text-2xs);
+  font-weight: 500;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--color-accent);
+  line-height: 1.3;
+}
+
+.obsidian-callout--definition .obsidian-callout__eyebrow,
+.obsidian-callout--example .obsidian-callout__eyebrow {
+  color: var(--chart-2);
+}
+
+.obsidian-callout--question .obsidian-callout__eyebrow {
+  color: var(--chart-3);
+}
+
+.obsidian-callout--tip .obsidian-callout__eyebrow {
+  color: var(--color-positive);
+}
+
+.obsidian-callout--warning .obsidian-callout__eyebrow {
+  color: var(--color-negative);
+}
+
+.obsidian-callout__title {
+  font-family: var(--font-sans);
+  font-size: 0.9375rem;
+  font-weight: 600;
+  color: var(--color-ink);
+  line-height: 1.4;
+}
+
+.obsidian-callout__body {
+  padding: 0 1rem 0.9rem;
+  font-size: 0.9375rem;
+  line-height: 1.68;
+  color: var(--color-ink-secondary);
+}
+
+details.obsidian-callout[open] > .obsidian-callout__body {
+  padding-top: 0.75rem;
+  border-top: 1px solid var(--color-rule);
+}
+
+.obsidian-callout__body > *:first-child {
+  margin-top: 0;
+}
+
+.obsidian-callout__body > *:last-child {
+  margin-bottom: 0;
+}
+
+.obsidian-callout__body .obsidian-callout {
+  margin-block: 1rem;
+  background-color: var(--color-bg);
+}
+
+/* Embedded Images & Downloadable Attachments */
+.obsidian-embed-img {
+  display: block;
+  max-width: 100%;
+  height: auto;
+  margin-block: 1.25rem;
+  border: 1px solid var(--color-rule);
+  background-color: #ffffff;
+}
+
+html[data-theme='dark'] .obsidian-embed-img {
+  border-color: var(--color-rule-strong);
+  filter: brightness(0.92);
+}
+
+.obsidian-file-embed {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  margin-block: 0.5rem;
+  padding: 0.4rem 0.75rem;
+  border: 1px solid var(--color-rule-strong);
+  background-color: var(--color-bg-subtle);
+  font-family: var(--font-mono);
+  font-size: var(--text-xs);
+  color: var(--color-ink) !important;
+  text-decoration: none !important;
+  transition:
+    border-color var(--duration-fast) var(--ease-editorial),
+    color var(--duration-fast) var(--ease-editorial),
+    background-color var(--duration-fast) var(--ease-editorial);
+}
+
+.obsidian-file-embed:hover {
+  border-color: var(--color-accent);
+  color: var(--color-accent) !important;
+  background-color: var(--color-accent-subtle);
+}
+
+/* Highlight ==mark== */
+.obsidian-mark {
+  background-color: var(--color-selection-bg);
+  color: var(--color-ink);
+  padding: 0.04em 0.28em;
+  border-bottom: 1px solid var(--color-accent-border);
+  border-radius: var(--radius-xs);
+}
+
+/* Wikilinks */
+.obsidian-wikilink {
+  color: var(--color-accent);
+  text-decoration: underline;
+  text-decoration-color: var(--color-accent-border);
+  text-underline-offset: 0.22em;
+}
+
+.obsidian-wikilink--unresolved {
+  color: var(--color-ink-tertiary);
+  text-decoration: line-through;
+  text-decoration-style: dotted;
+}
+
+/* GFM Footnotes */
+[data-footnotes] {
+  clear: both;
+  margin-top: 3rem;
+  padding-top: 1.25rem;
+  border-top: 1px solid var(--color-rule);
+  font-size: var(--text-sm);
+  color: var(--color-ink-secondary);
+}
+
+[data-footnotes] > h2 {
+  margin: 0 0 0.75rem !important;
+  padding: 0 !important;
+  border: 0 !important;
+  font-family: var(--font-mono) !important;
+  font-size: var(--text-2xs) !important;
+  font-weight: 500 !important;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--color-ink-tertiary) !important;
+}
+
+[data-footnotes] ol {
+  margin: 0;
+  padding-left: 1.25rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.45rem;
+}
+
+[data-footnote-ref] {
+  font-family: var(--font-mono);
+  font-size: 0.72em;
+  font-weight: 500;
+  color: var(--color-accent) !important;
+  text-decoration: none !important;
+  padding-inline: 0.12em;
+}
+
+[data-footnote-backref] {
+  margin-left: 0.35rem;
+  font-family: var(--font-mono);
+  font-size: 0.85em;
+  color: var(--color-accent) !important;
+  text-decoration: none !important;
+}
+
+/* Archive Note Prose Typography (mirrors .essay-prose + styles H1 used in 62 notes) */
+.archive-prose {
+  color: var(--color-ink-secondary);
+  font-size: 1.015rem;
+  line-height: 1.76;
+  min-width: 0;
+}
+
+.archive-prose[lang='ko'] {
+  word-break: keep-all;
+  overflow-wrap: break-word;
+  line-height: 1.84;
+}
+
+.archive-prose > *:first-child {
+  margin-top: 0;
+}
+
+.archive-prose p {
+  margin: 0 0 1.15em;
+}
+
+.archive-prose h1 {
+  margin-top: 2.6rem;
+  margin-bottom: 0.9rem;
+  padding-top: 1.4rem;
+  border-top: 1px solid var(--color-rule);
+  font-family: var(--font-serif);
+  font-optical-sizing: auto;
+  font-weight: 400;
+  font-size: clamp(1.55rem, 1.35rem + 0.85vw, 2rem);
+  line-height: 1.2;
+  color: var(--color-ink);
+}
+
+.archive-prose h1:first-child {
+  margin-top: 0;
+  padding-top: 0;
+  border-top: 0;
+}
+
+.archive-prose h2 {
+  margin-top: 2.35rem;
+  margin-bottom: 0.8rem;
+  padding-top: 1.25rem;
+  border-top: 1px solid var(--color-rule);
+  font-family: var(--font-serif);
+  font-optical-sizing: auto;
+  font-weight: 400;
+  font-size: clamp(1.35rem, 1.2rem + 0.6vw, 1.65rem);
+  line-height: 1.24;
+  color: var(--color-ink);
+}
+
+.archive-prose h2:first-child {
+  margin-top: 0;
+  padding-top: 0;
+  border-top: 0;
+}
+
+.archive-prose h3 {
+  margin-top: 1.85rem;
+  margin-bottom: 0.65rem;
+  font-family: var(--font-serif);
+  font-optical-sizing: auto;
+  font-weight: 500;
+  font-size: clamp(1.15rem, 1.05rem + 0.35vw, 1.32rem);
+  line-height: 1.3;
+  color: var(--color-ink);
+}
+
+.archive-prose h4,
+.archive-prose h5,
+.archive-prose h6 {
+  margin-top: 1.35rem;
+  margin-bottom: 0.45rem;
+  font-family: var(--font-mono);
+  font-size: var(--text-xs);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--color-ink);
+}
+
+.archive-prose strong {
+  color: var(--color-ink);
+  font-weight: 600;
+}
+
+.archive-prose a {
+  color: var(--color-accent);
+  text-decoration: underline;
+  text-decoration-color: var(--color-accent-border);
+  text-underline-offset: 0.22em;
+  transition:
+    color var(--duration-fast) var(--ease-editorial),
+    text-decoration-color var(--duration-fast) var(--ease-editorial);
+}
+
+.archive-prose a:hover {
+  color: var(--color-accent-hover);
+  text-decoration-color: currentColor;
+}
+
+.archive-prose ul,
+.archive-prose ol {
+  margin: 0 0 1.2em;
+  padding-left: 1.35rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+}
+
+.archive-prose ul ul,
+.archive-prose ol ol,
+.archive-prose ul ol,
+.archive-prose ol ul {
+  margin: 0.4rem 0 0.2rem;
+}
+
+.archive-prose li::marker {
+  color: var(--color-accent);
+  font-family: var(--font-mono);
+  font-size: 0.85em;
+}
+
+.archive-prose blockquote {
+  margin: 1.5rem 0;
+  padding: 0.3rem 0 0.3rem 1.2rem;
+  border-left: 2px solid var(--color-rule-strong);
+  color: var(--color-ink-secondary);
+}
+
+.archive-prose blockquote p:last-child {
+  margin-bottom: 0;
+}
+
+.archive-prose hr {
+  border: 0;
+  border-top: 1px solid var(--color-rule);
+  margin: 2rem 0;
+}
+
+.archive-prose table {
+  width: 100%;
+  border-collapse: collapse;
+  margin: 1.5rem 0;
+  font-size: var(--text-sm);
+  font-variant-numeric: tabular-nums;
+  display: block;
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+}
+
+.archive-prose th,
+.archive-prose td {
+  padding: 0.6rem 0.75rem;
+  text-align: left;
+  border-bottom: 1px solid var(--color-rule);
+  vertical-align: top;
+}
+
+.archive-prose th {
+  font-family: var(--font-mono);
+  font-size: var(--text-2xs);
+  font-weight: 500;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--color-ink-tertiary);
+  border-bottom-color: var(--color-rule-strong);
+  background-color: var(--color-bg-subtle);
+  white-space: nowrap;
+}
+
+.archive-prose tbody tr:hover td {
+  background-color: var(--color-bg-subtle);
+}
+
+.archive-prose .katex-display {
+  margin: 1.35rem 0;
+  padding: 0.9rem 1.05rem;
+  border: 1px solid var(--color-rule);
+  background-color: var(--color-bg-subtle);
+}
+
+.archive-prose .obsidian-callout .katex-display {
+  background-color: var(--color-bg);
+}

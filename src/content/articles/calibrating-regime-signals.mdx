@@ -1,0 +1,172 @@
+---
+title: "Calibrating Regime-Aware Signals: Shrinkage, Bounded Sentiment, and Walk-Forward Discipline"
+subtitle: "Why combining deterministic cross-asset z-scores with bounded LLM sentiment beats unconstrained pipelines under headline shocks."
+summary: "A technical note on stabilizing daily quantitative market signals when combining low-frequency macro factors with high-variance LLM news sentiment — covering ridge shrinkage, symmetric clipping operators, and leak-free walk-forward validation."
+publishedAt: 2026-12-26
+category: "Quantitative Systems"
+tags:
+  - "Quantitative Finance"
+  - "Shrinkage"
+  - "LLM Guardrails"
+  - "Walk-Forward"
+cover: "/assets/cover-calibrating-regime-signals.webp"
+coverAlt: "Warm travertine colonnade divided by a crisp diagonal boundary of afternoon sunlight and calm shadow"
+coverCaption: "Architectural light and shadow corridor across warm travertine limestone — a visual study in crisp boundaries, attenuation, and structural calm."
+featured: true
+lang: "en"
+---
+
+import MarginNote from '@/components/mdx/MarginNote.astro';
+import Callout from '@/components/mdx/Callout.astro';
+import Figure from '@/components/mdx/Figure.astro';
+import ShrinkageCalibrationLab from '@/components/mdx/ShrinkageCalibrationLab.tsx';
+
+## 1. The Structural Failure of Unbounded Hybrid Signals
+
+When engineering a daily equity market briefing pipeline, the most tempting upgrade is also the most fragile: feeding raw LLM news sentiment directly alongside quantitative cross-asset factors. Price-derived series — rolling momentum, realized volatility, FX basis, and credit spreads — follow relatively well-behaved finite-variance distributions once standardized over a rolling lookback window.<MarginNote n={1} label="Distribution Shift">Standardizing each quantitative factor over a trailing 60-session rolling window keeps typical observations inside $[-2.5, +2.5]$, whereas prompt-scored news sentiment is heavily bimodal during macro events.</MarginNote> LLM sentiment scores do not.
+
+On calm sessions, an LLM reading overnight Korean and U.S. headlines outputs mild directional tilt. On a single surprise central-bank or geopolitical headline, however, the model can saturate near $+1.0$ or $-1.0$ within seconds — injecting an impulse two to three times larger than the entire cross-asset composite. Without an explicit operator limiting tail influence, a single noisy headline overrides weeks of persistent macro drift.
+
+> A production signal should degrade gracefully under hallucination or headline mania; unbounded confidence is a bug in the estimator, not a feature of the language model.
+
+## 2. Joint Ridge Shrinkage and Bounded Sentiment
+
+Rather than discarding qualitative news context or letting it dominate, we treat the composite daily score as a regularized linear-plus-bounded estimator. Let $f_t$ denote the standardized quantitative factor blend at session $t$ and $s_t$ denote the raw news sentiment score. We define the calibrated signal $\hat{y}_t(\lambda, \tau)$ as:
+
+$$
+\hat{y}_t(\lambda, \tau) = \frac{1}{1 + \lambda}\Big(f_t + \operatorname{clip}_\tau(s_t)\Big), \qquad \operatorname{clip}_\tau(s) = \max\big(-\tau,\, \min(\tau,\, s)\big)
+$$
+
+Here $\lambda \ge 0$ acts as an $L_2$ ridge shrinkage penalty pulling noisy estimates toward the neutral zero-drift prior, while $\tau > 0$ enforces a hard symmetric cap on the influence any single session's news narrative can exert.<MarginNote n={2} label="Influence Function">From a robust statistics perspective, $\operatorname{clip}_\tau(s_t)$ gives the sentiment channel a bounded influence function (analogous to Huber M-estimation), capping breakdown sensitivity under single-session outliers.</MarginNote>
+
+### Bias–Variance Tradeoff Under Regime Shifts
+
+Decomposing expected squared error against latent drift $\mu_t$ clarifies why neither parameter alone is sufficient:
+
+$$
+\operatorname{MSE}\big(\hat{y}_t(\lambda, \tau)\big) = \underbrace{\left(\mathbb{E}[\hat{y}_t] - \mu_t\right)^2}_{\text{Shrinkage \& Clipping Bias}^2} + \underbrace{\operatorname{Var}(\hat{y}_t)}_{\text{Factor + Narrative Variance}}
+$$
+
+In a **Headline Shock** regime, clipping $\tau$ eliminates the asymmetric spike without slowing down trend tracking on normal days. In a **High-Vol Chop** regime, cross-asset noise itself dominates, so raising $\lambda$ compresses variance far faster than it introduces bias. Conversely, in a **Calm Drift** regime, over-shrinking ($\lambda \gg 1$) pulls the estimator unnecessarily toward zero and creates systematic lag.
+
+<Figure
+  wide
+  number="FIG. 01"
+  caption="Explore how ridge shrinkage (λ) and sentiment clipping (τ) reshape the bias–variance tradeoff across three synthetic 24-session market regimes. Switch presets or drag either parameter to inspect MSE reduction and peak shock error."
+>
+  <ShrinkageCalibrationLab client:visible />
+</Figure>
+
+<Callout type="insight" title="Why Two Orthogonal Knobs Beat One">
+  Using a single heavy shrinkage constant $\lambda$ to suppress headline spikes severely under-weights genuine cross-asset momentum during calm trends. Separating <strong>tail bounding ($\tau$)</strong> from <strong>variance shrinkage ($\lambda$)</strong> lets the pipeline reject single-day narrative outliers while preserving signal gain on ordinary trading sessions.
+</Callout>
+
+## 3. Leak-Free Walk-Forward Implementation
+
+Even a mathematically clean estimator fails in production if its calibration parameters are selected using future returns. In our daily briefing backtest, every rolling standardization mean, volatility scale, and $(\lambda, \tau)$ grid selection is strictly causal: session $t$ may only observe closed sessions $\le t - 1$.<MarginNote n={3} label="Look-Ahead Guard">In Python pipelines, a subtle source of leakage is computing `df.rolling(60).mean()` before shifting by one session. Always apply `.shift(1)` prior to joining with same-day forward returns.</MarginNote>
+
+```python
+from dataclasses import dataclass
+import numpy as np
+
+
+@dataclass(frozen=True)
+class CalibrationParams:
+    ridge_lambda: float
+    sentiment_clip: float
+
+
+def calibrate_composite_signal(
+    factor_z: np.ndarray,
+    raw_sentiment: np.ndarray,
+    params: CalibrationParams,
+) -> np.ndarray:
+    """Compute shrunk composite signal with bounded LLM sentiment influence."""
+    bounded_sentiment = np.clip(
+        raw_sentiment,
+        -params.sentiment_clip,
+        params.sentiment_clip,
+    )
+    shrink_factor = 1.0 / (1.0 + params.ridge_lambda)
+    return shrink_factor * (factor_z + bounded_sentiment)
+
+
+def walk_forward_grid_select(
+    factor_z: np.ndarray,
+    raw_sentiment: np.ndarray,
+    realized_target: np.ndarray,
+    window: int = 60,
+) -> list[CalibrationParams]:
+    """Select (lambda, tau) strictly from trailing [t-window, t) observations."""
+    grid = [
+        CalibrationParams(lam, tau)
+        for lam in (0.25, 0.65, 1.15)
+        for tau in (0.25, 0.35, 0.50)
+    ]
+    chosen: list[CalibrationParams] = []
+
+    for t in range(window, len(factor_z)):
+        f_hist = factor_z[t - window : t]
+        s_hist = raw_sentiment[t - window : t]
+        y_hist = realized_target[t - window : t]
+
+        best = min(
+            grid,
+            key=lambda p: float(
+                np.mean((calibrate_composite_signal(f_hist, s_hist, p) - y_hist) ** 2)
+            ),
+        )
+        chosen.append(best)
+
+    return chosen
+```
+
+### Runtime Guardrails at the Inference Boundary
+
+At serving time, we enforce the exact same contract as an invariant in TypeScript/Python schemas so an upstream prompt change or malformed JSON score can never silently bypass the bound:
+
+```typescript
+export interface SignalSnapshot {
+  readonly factorCompositeZ: number;
+  readonly rawNewsSentiment: number;
+  readonly ridgeLambda: number;
+  readonly sentimentBoundTau: number;
+}
+
+export function computeCalibratedScore(input: SignalSnapshot): number {
+  const { factorCompositeZ, rawNewsSentiment, ridgeLambda, sentimentBoundTau } = input;
+
+  if (!Number.isFinite(factorCompositeZ) || !Number.isFinite(rawNewsSentiment)) {
+    throw new RangeError('Signal inputs must be finite numeric values.');
+  }
+
+  const tau = Math.max(0.05, Math.min(0.5, sentimentBoundTau));
+  const boundedSentiment = Math.max(-tau, Math.min(tau, rawNewsSentiment));
+  const shrink = 1 / (1 + Math.max(0, ridgeLambda));
+
+  return Number((shrink * (factorCompositeZ + boundedSentiment)).toFixed(4));
+}
+```
+
+## 4. Regime Comparison Summary
+
+Comparing four estimator variants across the three synthetic regimes illustrated in **FIG. 01** shows why joint calibration dominates across every failure mode:<MarginNote n={4} label="Evaluation Metric">Values reflect deterministic 24-session MSE in FIG. 01 using each regime's default calibrated $(\lambda, \tau)$ pair compared against unregularized raw signals ($\lambda=0, \tau=\infty$).</MarginNote>
+
+| Estimator Variant | Headline Shock MSE | Calm Drift MSE | High-Vol Chop MSE | Operational Risk |
+| :--- | :---: | :---: | :---: | :--- |
+| Raw Unclipped ($\lambda=0, \tau=\infty$) | `0.159` | `0.011` | `0.422` | Tail-spike blowup |
+| Clipped Only ($\lambda=0, \tau=0.35$) | `0.044` | `0.011` | `0.296` | Whipsaw in high vol |
+| Ridge Only ($\lambda=0.65, \tau=\infty$) | `0.068` | `0.041` | `0.159` | Lag on persistent drift |
+| **Joint Walk-Forward ($\lambda^*, \tau^*$)** | **`0.023`** | **`0.010`** | **`0.072`** | **Bounded & adaptive** |
+
+## 5. Takeaways for Applied ML Systems
+
+Three engineering habits generalize well beyond market pipelines to any production system blending statistical features with LLM outputs:
+
+1. **Bound every unstructured channel before fusion.** Treat LLM scores as heavy-tailed sensors whose maximum marginal contribution is capped by architecture, not prompt phrasing.
+2. **Separate outlier rejection from variance shrinkage.** Clipping and $L_2$ regularization solve distinct statistical pathologies and should remain orthogonal parameters.
+3. **Test invariants deterministically.** Encoding clipping bounds, finite-value checks, and shift-before-join assertions in automated test suites catches subtle regressions long before live deployment.
+
+<Callout type="note" title="About This Showcase Essay">
+  This article serves as the initial reference essay for the v2 portfolio writing system — exercising KaTeX equations, Shiki dual-theme code blocks with one-click copy, desktop Tufte margin notes, responsive TOC scroll-spy, and embedded React 19 interactive figures. New essays drop straight into <code>src/content/articles/*.mdx</code>.
+</Callout>

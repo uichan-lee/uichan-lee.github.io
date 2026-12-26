@@ -1,0 +1,370 @@
+---
+import { render } from 'astro:content';
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import ArticleToc from '@/components/writing/ArticleToc.astro';
+import CodeBlockEnhancer from '@/components/writing/CodeBlockEnhancer.astro';
+import '@/styles/obsidian.css';
+import {
+  estimateArchiveReadingTime,
+  getArchiveCategoryLabel,
+  getArchiveNoteUrl,
+  getArchiveSummary,
+  type ArchiveEntry,
+} from '@/lib/archive';
+import { formatArticleDate, formatReadingTime } from '@/lib/articles';
+import { SITE_META, useTranslations } from '@/i18n';
+
+interface Props {
+  entry: ArchiveEntry;
+  prevEntry: ArchiveEntry | null;
+  nextEntry: ArchiveEntry | null;
+}
+
+const { entry, prevEntry, nextEntry } = Astro.props;
+const lang = 'en';
+const t = useTranslations(lang);
+const { Content, headings } = await render(entry);
+
+const categoryLabel = getArchiveCategoryLabel(entry.data.category, lang);
+const summary = getArchiveSummary(entry);
+const readMinutes = estimateArchiveReadingTime(entry);
+const canonicalUrl = `${SITE_META.siteUrl}${getArchiveNoteUrl(entry.data.legacySlug)}`;
+const pageTitle = `${entry.data.title} — ${SITE_META.author}`;
+
+const noteJsonLd = {
+  '@type': 'TechArticle',
+  '@id': `${canonicalUrl}#article`,
+  headline: entry.data.title,
+  description: summary || entry.data.title,
+  datePublished: entry.data.date.toISOString(),
+  inLanguage: entry.data.lang,
+  articleSection: categoryLabel,
+  author: { '@id': `${SITE_META.siteUrl}/#person` },
+  publisher: { '@id': `${SITE_META.siteUrl}/#person` },
+  mainEntityOfPage: canonicalUrl,
+};
+---
+
+<BaseLayout
+  title={pageTitle}
+  description={summary || entry.data.title}
+  lang={lang}
+  ogType="article"
+  publishedTime={entry.data.date.toISOString()}
+  extraJsonLd={noteJsonLd}
+>
+  <!-- Reading Progress Hairline -->
+  <div class="reading-progress" aria-hidden="true">
+    <div class="reading-progress__fill" data-note-progress></div>
+  </div>
+
+  <article class="swiss-container swiss-container--wide note-shell">
+    <!-- Editorial Masthead -->
+    <header class="note-head">
+      <div class="note-head__bar">
+        <a href="/archive/" class="editorial-link mono-meta">
+          ← {t('backToArchive')}
+        </a>
+        <span class="mono-meta note-head__crumb">
+          ARCHIVE // {categoryLabel.toUpperCase()}
+          {entry.data.sourceCourse ? ` · ${entry.data.sourceCourse.toUpperCase()}` : ''}
+        </span>
+      </div>
+
+      <div class="note-head__main">
+        <p class="eyebrow eyebrow--accent">{categoryLabel}</p>
+        <h1 class="note-head__title">{entry.data.title}</h1>
+        {entry.data.summary && <p class="prose note-head__summary">{entry.data.summary}</p>}
+      </div>
+
+      <dl class="hairline-cells hairline-cells--3 note-specs">
+        <div class="hairline-cell note-spec">
+          <dt class="eyebrow">{t('publishedLabel')}</dt>
+          <dd class="note-spec__val mono-meta">
+            <time datetime={entry.data.date.toISOString()}>
+              {formatArticleDate(entry.data.date, lang)}
+            </time>
+          </dd>
+        </div>
+
+        <div class="hairline-cell note-spec">
+          <dt class="eyebrow">{t('readingTimeLabel')}</dt>
+          <dd class="note-spec__val mono-meta">{formatReadingTime(readMinutes, lang)}</dd>
+        </div>
+
+        <div class="hairline-cell note-spec">
+          <dt class="eyebrow">{t('archiveCourseLabel')}</dt>
+          <dd class="note-spec__val mono-meta">
+            {entry.data.sourceCourse ? `${entry.data.sourceCourse} · ${categoryLabel}` : categoryLabel}
+          </dd>
+        </div>
+      </dl>
+    </header>
+
+    <!-- 2-Column Reading Grid: Sticky Left TOC | Prose Column -->
+    <div class="note-layout" data-note-body>
+      <aside class="note-rail-toc">
+        <ArticleToc headings={headings} lang={lang} variant="rail" minDepth={1} />
+      </aside>
+
+      <div class="note-column">
+        <div class="note-mobile-toc">
+          <ArticleToc headings={headings} lang={lang} variant="mobile" minDepth={1} />
+        </div>
+
+        <div class="archive-prose" lang={entry.data.lang}>
+          <Content />
+        </div>
+      </div>
+    </div>
+
+    <!-- Bottom Prev/Next Pager -->
+    <nav class="note-pager" aria-label="Archive note navigation">
+      <div class="hairline-cells hairline-cells--2">
+        <div class="hairline-cell note-pager__cell">
+          {
+            prevEntry ? (
+              <a href={getArchiveNoteUrl(prevEntry.data.legacySlug)} class="note-pager__link">
+                <span class="eyebrow">← {t('archivePrevNote')}</span>
+                <span class="note-pager__title">{prevEntry.data.title}</span>
+              </a>
+            ) : (
+              <a href="/archive/" class="note-pager__link">
+                <span class="eyebrow">← {t('backToArchive')}</span>
+                <span class="note-pager__title">{t('archiveIndexTitle')}</span>
+              </a>
+            )
+          }
+        </div>
+
+        <div class="hairline-cell note-pager__cell note-pager__cell--right">
+          {
+            nextEntry ? (
+              <a href={getArchiveNoteUrl(nextEntry.data.legacySlug)} class="note-pager__link">
+                <span class="eyebrow">{t('archiveNextNote')} →</span>
+                <span class="note-pager__title">{nextEntry.data.title}</span>
+              </a>
+            ) : (
+              <a href="/archive/" class="note-pager__link">
+                <span class="eyebrow">{t('backToArchive')} →</span>
+                <span class="note-pager__title">{t('archiveIndexTitle')}</span>
+              </a>
+            )
+          }
+        </div>
+      </div>
+    </nav>
+  </article>
+
+  <CodeBlockEnhancer copyLabel={t('copyCodeLabel')} copiedLabel={t('copiedCodeLabel')} />
+</BaseLayout>
+
+<script>
+  function initNoteProgress() {
+    const bar = document.querySelector<HTMLElement>('[data-note-progress]');
+    const body = document.querySelector<HTMLElement>('[data-note-body]');
+    if (!bar || !body || bar.dataset.bound === 'true') return;
+    bar.dataset.bound = 'true';
+
+    let rafId = 0;
+
+    const update = () => {
+      rafId = 0;
+      const rect = body.getBoundingClientRect();
+      const total = Math.max(1, body.offsetHeight - window.innerHeight * 0.65);
+      const scrolled = Math.min(total, Math.max(0, -rect.top + 84));
+      const progress = Math.min(1, Math.max(0, scrolled / total));
+      bar.style.transform = `scaleX(${progress.toFixed(4)})`;
+    };
+
+    const onScroll = () => {
+      if (!rafId) rafId = window.requestAnimationFrame(update);
+    };
+
+    update();
+    window.addEventListener('scroll', onScroll, { passive: true });
+    window.addEventListener('resize', onScroll, { passive: true });
+
+    document.addEventListener(
+      'astro:before-swap',
+      () => {
+        if (rafId) window.cancelAnimationFrame(rafId);
+        window.removeEventListener('scroll', onScroll);
+        window.removeEventListener('resize', onScroll);
+      },
+      { once: true },
+    );
+  }
+
+  initNoteProgress();
+  document.addEventListener('astro:page-load', initNoteProgress);
+</script>
+
+<style>
+  .reading-progress {
+    position: fixed;
+    top: var(--header-height);
+    left: 0;
+    right: 0;
+    height: 2px;
+    z-index: calc(var(--z-header) - 1);
+    pointer-events: none;
+  }
+
+  .reading-progress__fill {
+    height: 100%;
+    width: 100%;
+    transform-origin: left center;
+    transform: scaleX(0);
+    background-color: var(--color-accent);
+    will-change: transform;
+  }
+
+  .note-shell {
+    padding-bottom: clamp(2.5rem, 5vw, 4rem);
+  }
+
+  .note-head {
+    padding-top: clamp(2rem, 4vw, 3rem);
+    padding-bottom: clamp(1.75rem, 3vw, 2.5rem);
+    border-bottom: 1px solid var(--color-rule);
+    display: flex;
+    flex-direction: column;
+    gap: 1.1rem;
+  }
+
+  .note-head__bar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem 1rem;
+    padding-bottom: 1rem;
+    border-bottom: 1px solid var(--color-rule);
+  }
+
+  .note-head__crumb {
+    color: var(--color-ink-tertiary);
+  }
+
+  .note-head__main {
+    display: flex;
+    flex-direction: column;
+    gap: 0.65rem;
+    max-width: 54rem;
+  }
+
+  .note-head__title {
+    font-size: clamp(1.95rem, 1.5rem + 1.8vw, 3rem);
+    line-height: 1.12;
+  }
+
+  .note-head__summary {
+    font-size: var(--text-base);
+    max-width: 68ch;
+  }
+
+  .note-specs {
+    margin: 0.25rem 0 0;
+  }
+
+  .note-spec {
+    display: flex;
+    flex-direction: column;
+    gap: 0.3rem;
+    padding: 0.8rem 1rem;
+  }
+
+  .note-spec__val {
+    margin: 0;
+    font-size: var(--text-sm);
+    color: var(--color-ink);
+  }
+
+  /* 2-Column Reading Grid */
+  .note-layout {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    padding-top: clamp(2rem, 4vw, 3rem);
+    align-items: start;
+  }
+
+  .note-rail-toc {
+    display: none;
+    min-width: 0;
+    align-self: stretch;
+  }
+
+  .note-column {
+    min-width: 0;
+    width: 100%;
+    max-width: 46rem;
+    margin-inline: auto;
+  }
+
+  .note-mobile-toc {
+    display: block;
+  }
+
+  @media (min-width: 62rem) {
+    .note-layout {
+      grid-template-columns: 14rem minmax(0, 48rem);
+      column-gap: 2.75rem;
+      justify-content: center;
+    }
+
+    .note-rail-toc {
+      display: block;
+    }
+
+    .note-mobile-toc {
+      display: none;
+    }
+
+    .note-column {
+      margin-inline: 0;
+      max-width: none;
+    }
+  }
+
+  .note-pager {
+    margin-top: clamp(2.5rem, 5vw, 4rem);
+    padding-top: clamp(1.75rem, 3vw, 2.5rem);
+    border-top: 1px solid var(--color-rule);
+  }
+
+  .note-pager__cell {
+    padding: 0;
+  }
+
+  .note-pager__link {
+    display: flex;
+    flex-direction: column;
+    gap: 0.35rem;
+    padding: 1.1rem 1.25rem;
+    text-decoration: none;
+    height: 100%;
+    transition: background-color var(--duration-fast) var(--ease-editorial);
+  }
+
+  .note-pager__link:hover {
+    background-color: var(--color-accent-subtle);
+  }
+
+  .note-pager__link:hover .note-pager__title {
+    color: var(--color-accent);
+  }
+
+  .note-pager__cell--right .note-pager__link {
+    align-items: flex-end;
+    text-align: right;
+  }
+
+  .note-pager__title {
+    font-family: var(--font-serif);
+    font-optical-sizing: auto;
+    font-size: 1.12rem;
+    color: var(--color-ink);
+    transition: color var(--duration-fast) var(--ease-editorial);
+  }
+</style>

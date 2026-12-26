@@ -1,0 +1,145 @@
+/* ==========================================================================
+   1-LINE ACCENT SWAP — Uncomment ONE preset line below to re-skin the site.
+   Swapping one line updates Light mode, Dark mode, hover/focus inks, subtle
+   washes, hairline accent borders, selection, and Interactive Lab charts.
+   All 4 presets are WCAG AA verified (>= 4.77:1 on light & dark surfaces).
+   ========================================================================== */
+:root {
+  --preset-l: #B83A20; --preset-l-ink: #942C16; --preset-d: #E56E53; --preset-d-ink: #F28D75; --preset-c2-l: #235B6B; --preset-c2-d: #63A8BC; /* [DEFAULT] Vermilion / Burnt Terracotta */
+  /* --preset-l: #1B5E41; --preset-l-ink: #134630; --preset-d: #56B88E; --preset-d-ink: #76CCA7; --preset-c2-l: #B83A20; --preset-c2-d: #E56E53; */ /* Forest Green */
+  /* --preset-l: #1D49B8; --preset-l-ink: #15368A; --preset-d: #6F98FA; --preset-d-ink: #92B2FD; --preset-c2-l: #B83A20; --preset-c2-d: #E56E53; */ /* Deep Cobalt */
+  /* --preset-l: #9A4406; --preset-l-ink: #7A3404; --preset-d: #E89B3C; --preset-d-ink: #F3B464; --preset-c2-l: #235B6B; --preset-c2-d: #63A8BC; */ /* Warm Amber */
+}
+
+/* ==========================================================================
+   LIGHT THEME (DEFAULT) — Warm Editorial Paper (#F6F4EF) & Deep Ink (#141413)
+   ========================================================================== */
+:root,
+html[data-theme='light'] {
+  /* Surfaces */
+  --color-bg: #F6F4EF;
+  --color-bg-subtle: #F1EFE9;
+  --color-bg-elevated: #EDEAE2;
+  --color-surface-code: #EFECE4;
+  --color-header-bg: rgba(246, 244, 239, 0.88);
+
+  /* Ink hierarchy (all WCAG AA+ on #F6F4EF and #EDEAE2) */
+  --color-ink: #141413;
+  --color-ink-secondary: #57554F;
+  --color-ink-tertiary: #6B675F;
+  --color-ink-on-accent: #FAF9F6;
+
+  /* 1px Swiss Grid Hairlines */
+  --color-rule: #DFDCD3;
+  --color-rule-strong: #C6C1B5;
+
+  /* Active Accent (derived from the 1-line preset above) */
+  --color-accent: var(--preset-l);
+  --color-accent-hover: var(--preset-l-ink);
+  --color-accent-subtle: color-mix(in srgb, var(--color-accent) 9%, transparent);
+  --color-accent-border: color-mix(in srgb, var(--color-accent) 34%, var(--color-rule));
+  --color-selection-bg: color-mix(in srgb, var(--color-accent) 18%, transparent);
+
+  /* Interactive Lab & Chart Palette (auto-harmonized per accent preset) */
+  --chart-1: var(--color-accent);
+  --chart-1-fill: color-mix(in srgb, var(--color-accent) 15%, transparent);
+  --chart-2: var(--preset-c2-l);
+  --chart-2-fill: color-mix(in srgb, var(--preset-c2-l) 15%, transparent);
+  --chart-3: #6C584C;
+  --chart-neutral: #9C978B;
+  --chart-grid: #E4E0D6;
+  --color-positive: #1F6B4B;
+  --color-negative: #B83A20;
+}
+
+/* ==========================================================================
+   DARK THEME — Obsidian Charcoal (#111110) & Warm Stone Ink (#ECE9E1)
+   ========================================================================== */
+html[data-theme='dark'] {
+  /* Surfaces */
+  --color-bg: #111110;
+  --color-bg-subtle: #151513;
+  --color-bg-elevated: #191917;
+  --color-surface-code: #161614;
+  --color-header-bg: rgba(17, 17, 16, 0.88);
+
+  /* Ink hierarchy (all WCAG AA+ on #111110 and #191917) */
+  --color-ink: #ECE9E1;
+  --color-ink-secondary: #A39F96;
+  --color-ink-tertiary: #8E8A80;
+  --color-ink-on-accent: #111110;
+
+  /* 1px Swiss Grid Hairlines */
+  --color-rule: #262523;
+  --color-rule-strong: #3C3A36;
+
+  /* Active Accent (derived from the 1-line preset above) */
+  --color-accent: var(--preset-d);
+  --color-accent-hover: var(--preset-d-ink);
+  --color-accent-subtle: color-mix(in srgb, var(--color-accent) 14%, transparent);
+  --color-accent-border: color-mix(in srgb, var(--color-accent) 38%, var(--color-rule));
+  --color-selection-bg: color-mix(in srgb, var(--color-accent) 26%, transparent);
+
+  /* Interactive Lab & Chart Palette */
+  --chart-1: var(--color-accent);
+  --chart-1-fill: color-mix(in srgb, var(--color-accent) 20%, transparent);
+  --chart-2: var(--preset-c2-d);
+  --chart-2-fill: color-mix(in srgb, var(--preset-c2-d) 20%, transparent);
+  --chart-3: #B59F8E;
+  --chart-neutral: #63605A;
+  --chart-grid: #242321;
+  --color-positive: #56B88E;
+  --color-negative: #E56E53;
+}
+
+/* ==========================================================================
+   3-TIER TYPOGRAPHY, FLUID SCALE, LAYOUT & MOTION TOKENS
+   ========================================================================== */
+:root {
+  /* 3-tier font stacks */
+  --font-serif: 'Newsreader', 'Iowan Old Style', 'Palatino Linotype', 'Book Antiqua', Georgia, serif;
+  --font-sans: 'Inter', 'Pretendard Variable', Pretendard, -apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', 'Noto Sans KR', system-ui, sans-serif;
+  --font-mono: 'JetBrains Mono', ui-monospace, 'SFMono-Regular', Menlo, Monaco, Consolas, monospace;
+
+  /* Fluid typographic scale */
+  --text-2xs: 0.6875rem;                         /* 11px — hairline captions */
+  --text-xs: 0.75rem;                            /* 12px — eyebrows, mono metadata */
+  --text-sm: 0.875rem;                           /* 14px — secondary UI, tags */
+  --text-base: 1rem;                             /* 16px — body copy */
+  --text-lg: 1.125rem;                           /* 18px — lead / deck */
+  --text-xl: clamp(1.25rem, 1.15rem + 0.5vw, 1.5rem);
+  --text-2xl: clamp(1.5rem, 1.3rem + 1vw, 2rem);
+  --text-3xl: clamp(1.875rem, 1.5rem + 1.8vw, 2.75rem);
+  --text-display: clamp(2.35rem, 1.75rem + 2.8vw, 3.85rem);
+
+  /* Reading measure & Swiss grid geometry */
+  --measure-prose: 65ch;
+  --grid-max: 75rem;                             /* 1200px */
+  --grid-wide: 82.5rem;                          /* 1320px — essay + Tufte margin rail */
+  --gutter: clamp(1.25rem, 4vw, 2.5rem);
+  --header-height: 3.75rem;                      /* 60px */
+  --section-py: clamp(3rem, 5vw, 5rem);
+
+  /* Architectural radii (sharp Swiss grid; micro-radius only for inline chips) */
+  --radius-none: 0px;
+  --radius-xs: 2px;
+
+  /* Motion */
+  --ease-editorial: cubic-bezier(0.22, 1, 0.36, 1);
+  --duration-fast: 140ms;
+  --duration-base: 240ms;
+
+  /* Z-index layers */
+  --z-base: 1;
+  --z-header: 40;
+  --z-drawer: 50;
+  --z-modal: 80;
+  --z-skip: 100;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --duration-fast: 0ms;
+    --duration-base: 0ms;
+  }
+}

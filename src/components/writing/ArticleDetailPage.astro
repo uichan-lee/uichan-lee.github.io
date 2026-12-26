@@ -1,0 +1,689 @@
+---
+import { render } from 'astro:content';
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import ArticleCover from '@/components/writing/ArticleCover.astro';
+import ArticleToc from '@/components/writing/ArticleToc.astro';
+import CodeBlockEnhancer from '@/components/writing/CodeBlockEnhancer.astro';
+import {
+  estimateReadingTime,
+  formatArticleDate,
+  formatReadingTime,
+  getArticleSlug,
+  getPublishedArticles,
+  type ArticleEntry,
+} from '@/lib/articles';
+import { SITE_META, localePath, useTranslations, type Locale } from '@/i18n';
+
+interface Props {
+  article: ArticleEntry;
+  lang: Locale;
+}
+
+const { article, lang } = Astro.props;
+const t = useTranslations(lang);
+const { Content, headings } = await render(article);
+
+const allArticles = await getPublishedArticles();
+const slug = getArticleSlug(article);
+const currentIndex = allArticles.findIndex((item) => getArticleSlug(item) === slug);
+const prevArticle = currentIndex > 0 ? allArticles[currentIndex - 1] : null;
+const nextArticle =
+  currentIndex >= 0 && currentIndex < allArticles.length - 1
+    ? allArticles[currentIndex + 1]
+    : null;
+
+const readMinutes = estimateReadingTime(
+  article.body,
+  article.data.lang,
+  article.data.readingTimeMinutes,
+);
+
+const pageTitle = `${article.data.title} — ${SITE_META.author}`;
+const canonicalUrl = `${SITE_META.siteUrl}${localePath(lang, `/writing/${slug}/`)}`;
+const resolvedOgImage = article.data.cover ?? SITE_META.ogImagePath;
+const articleJsonLd = {
+  '@type': 'TechArticle',
+  '@id': `${canonicalUrl}#article`,
+  headline: article.data.title,
+  description: article.data.summary,
+  image: new URL(resolvedOgImage, SITE_META.siteUrl).toString(),
+  datePublished: article.data.publishedAt.toISOString(),
+  ...(article.data.updatedAt ? { dateModified: article.data.updatedAt.toISOString() } : {}),
+  inLanguage: article.data.lang,
+  articleSection: article.data.category,
+  keywords: article.data.tags.join(', '),
+  author: { '@id': `${SITE_META.siteUrl}/#person` },
+  publisher: { '@id': `${SITE_META.siteUrl}/#person` },
+  mainEntityOfPage: canonicalUrl,
+};
+---
+
+<BaseLayout
+  title={pageTitle}
+  description={article.data.summary}
+  lang={lang}
+  ogType="article"
+  ogImage={resolvedOgImage}
+  ogImageWidth={article.data.cover ? 1600 : 1200}
+  ogImageHeight={article.data.cover ? 900 : 630}
+  ogImageAlt={article.data.coverAlt ?? article.data.title}
+  publishedTime={article.data.publishedAt.toISOString()}
+  modifiedTime={article.data.updatedAt?.toISOString()}
+  extraJsonLd={articleJsonLd}
+>
+  <!-- Reading Progress Hairline -->
+  <div class="reading-progress" aria-hidden="true">
+    <div class="reading-progress__fill" data-reading-progress></div>
+  </div>
+
+  <article class="swiss-container swiss-container--wide essay-shell">
+    <!-- Wide Editorial Masthead -->
+    <header class="essay-head">
+      <div class="essay-head__bar">
+        <a href={localePath(lang, '/writing/')} class="editorial-link mono-meta">
+          ← {t('backToWriting')}
+        </a>
+        <span class="mono-meta essay-head__crumb">
+          {t('essayEyebrow')} // {article.data.category.toUpperCase()} · {formatArticleDate(article.data.publishedAt, lang, 'short')}
+        </span>
+      </div>
+
+      <div class="essay-head__main">
+        <p class="eyebrow eyebrow--accent">{article.data.category}</p>
+        <h1 class="essay-head__title">{article.data.title}</h1>
+        {article.data.subtitle && <p class="essay-head__subtitle">{article.data.subtitle}</p>}
+        <p class="prose essay-head__summary">{article.data.summary}</p>
+      </div>
+
+      <dl class="hairline-cells hairline-cells--4 essay-specs">
+        <div class="hairline-cell essay-spec">
+          <dt class="eyebrow">{t('publishedLabel')}</dt>
+          <dd class="essay-spec__val mono-meta">
+            <time datetime={article.data.publishedAt.toISOString()}>
+              {formatArticleDate(article.data.publishedAt, lang)}
+            </time>
+          </dd>
+        </div>
+
+        <div class="hairline-cell essay-spec">
+          <dt class="eyebrow">{t('readingTimeLabel')}</dt>
+          <dd class="essay-spec__val mono-meta">{formatReadingTime(readMinutes, lang)}</dd>
+        </div>
+
+        <div class="hairline-cell essay-spec">
+          <dt class="eyebrow">{t('categoryLabel')}</dt>
+          <dd class="essay-spec__val">{article.data.category}</dd>
+        </div>
+
+        <div class="hairline-cell essay-spec">
+          <dt class="eyebrow">TAGS</dt>
+          <dd class="essay-spec__tags">
+            {article.data.tags.map((tag) => (
+              <span class="tag-chip">{tag}</span>
+            ))}
+          </dd>
+        </div>
+      </dl>
+
+      <!-- Art-Directed Cover Slot (Phase 5 ready) -->
+      <div class="essay-cover-wrap">
+        <ArticleCover
+          cover={article.data.cover}
+          coverAlt={article.data.coverAlt}
+          coverCaption={article.data.coverCaption}
+          title={article.data.title}
+          category={article.data.category}
+        />
+      </div>
+    </header>
+
+    <!-- 3-Column Editorial Reading Grid: Sticky Left TOC | 65ch Prose | Desktop Tufte Margin Rail -->
+    <div class="essay-layout" data-essay-body>
+      <aside class="essay-rail-toc">
+        <ArticleToc headings={headings} lang={lang} variant="rail" />
+      </aside>
+
+      <div class="essay-column">
+        <div class="essay-mobile-toc">
+          <ArticleToc headings={headings} lang={lang} variant="mobile" />
+        </div>
+
+        <div class="essay-prose" lang={article.data.lang}>
+          <Content />
+        </div>
+
+        <!-- Colophon Footer -->
+        <footer class="essay-colophon rule-top">
+          <p class="eyebrow eyebrow--accent">{t('essayColophonLabel')}</p>
+          <p class="essay-colophon__text">{t('essayColophonText')}</p>
+          {
+            article.data.updatedAt && (
+              <p class="mono-meta essay-colophon__updated">
+                {t('updatedLabel')}:{' '}
+                <time datetime={article.data.updatedAt.toISOString()}>
+                  {formatArticleDate(article.data.updatedAt, lang)}
+                </time>
+              </p>
+            )
+          }
+        </footer>
+      </div>
+
+      <!-- Reserved Desktop Tufte Margin Gutter -->
+      <div class="essay-rail-margin" aria-hidden="true"></div>
+    </div>
+
+    <!-- Bottom Navigation -->
+    <nav class="essay-pager" aria-label="Essay navigation">
+      <div class="hairline-cells hairline-cells--2">
+        <div class="hairline-cell essay-pager__cell">
+          {
+            prevArticle ? (
+              <a
+                href={localePath(lang, `/writing/${getArticleSlug(prevArticle)}/`)}
+                class="essay-pager__link"
+              >
+                <span class="eyebrow">← {t('prevEssay')}</span>
+                <span class="essay-pager__title">{prevArticle.data.title}</span>
+              </a>
+            ) : (
+              <a href={localePath(lang, '/writing/')} class="essay-pager__link">
+                <span class="eyebrow">← {t('backToWriting')}</span>
+                <span class="essay-pager__title">{t('writingIndexTitle')}</span>
+              </a>
+            )
+          }
+        </div>
+
+        <div class="hairline-cell essay-pager__cell essay-pager__cell--right">
+          {
+            nextArticle ? (
+              <a
+                href={localePath(lang, `/writing/${getArticleSlug(nextArticle)}/`)}
+                class="essay-pager__link"
+              >
+                <span class="eyebrow">{t('nextEssay')} →</span>
+                <span class="essay-pager__title">{nextArticle.data.title}</span>
+              </a>
+            ) : (
+              <a href={localePath(lang, '/')} class="essay-pager__link">
+                <span class="eyebrow">{t('backToHome')} →</span>
+                <span class="essay-pager__title">{SITE_META.author}</span>
+              </a>
+            )
+          }
+        </div>
+      </div>
+    </nav>
+  </article>
+
+  <CodeBlockEnhancer copyLabel={t('copyCodeLabel')} copiedLabel={t('copiedCodeLabel')} />
+</BaseLayout>
+
+<script>
+  function initReadingProgress() {
+    const bar = document.querySelector<HTMLElement>('[data-reading-progress]');
+    const body = document.querySelector<HTMLElement>('[data-essay-body]');
+    if (!bar || !body || bar.dataset.bound === 'true') return;
+    bar.dataset.bound = 'true';
+
+    let rafId = 0;
+
+    const update = () => {
+      rafId = 0;
+      const rect = body.getBoundingClientRect();
+      const total = Math.max(1, body.offsetHeight - window.innerHeight * 0.65);
+      const scrolled = Math.min(total, Math.max(0, -rect.top + 84));
+      const progress = Math.min(1, Math.max(0, scrolled / total));
+      bar.style.transform = `scaleX(${progress.toFixed(4)})`;
+    };
+
+    const onScroll = () => {
+      if (!rafId) {
+        rafId = window.requestAnimationFrame(update);
+      }
+    };
+
+    update();
+    window.addEventListener('scroll', onScroll, { passive: true });
+    window.addEventListener('resize', onScroll, { passive: true });
+
+    document.addEventListener(
+      'astro:before-swap',
+      () => {
+        if (rafId) window.cancelAnimationFrame(rafId);
+        window.removeEventListener('scroll', onScroll);
+        window.removeEventListener('resize', onScroll);
+      },
+      { once: true },
+    );
+  }
+
+  initReadingProgress();
+  document.addEventListener('astro:page-load', initReadingProgress);
+</script>
+
+<style>
+  /* Reading Progress Hairline */
+  .reading-progress {
+    position: fixed;
+    top: var(--header-height);
+    left: 0;
+    right: 0;
+    height: 2px;
+    z-index: calc(var(--z-header) - 1);
+    pointer-events: none;
+    background-color: transparent;
+  }
+
+  .reading-progress__fill {
+    height: 100%;
+    width: 100%;
+    transform-origin: left center;
+    transform: scaleX(0);
+    background-color: var(--color-accent);
+    will-change: transform;
+  }
+
+  /* Masthead */
+  .essay-shell {
+    padding-bottom: clamp(2rem, 4vw, 3.5rem);
+  }
+
+  .essay-head {
+    padding-top: clamp(2rem, 4vw, 3.25rem);
+    padding-bottom: clamp(2rem, 3.5vw, 3rem);
+    border-bottom: 1px solid var(--color-rule);
+    display: flex;
+    flex-direction: column;
+    gap: 1.25rem;
+  }
+
+  .essay-head__bar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem 1rem;
+    padding-bottom: 1rem;
+    border-bottom: 1px solid var(--color-rule);
+  }
+
+  .essay-head__crumb {
+    color: var(--color-ink-tertiary);
+  }
+
+  .essay-head__main {
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+    max-width: 54rem;
+  }
+
+  .essay-head__title {
+    font-size: clamp(2.1rem, 1.6rem + 2.2vw, 3.4rem);
+    line-height: 1.09;
+    letter-spacing: -0.022em;
+  }
+
+  .essay-head__subtitle {
+    font-family: var(--font-serif);
+    font-optical-sizing: auto;
+    font-style: italic;
+    font-size: clamp(1.15rem, 1.05rem + 0.5vw, 1.45rem);
+    line-height: 1.38;
+    color: var(--color-ink-secondary);
+  }
+
+  .essay-head__summary {
+    font-size: var(--text-base);
+    max-width: 68ch;
+  }
+
+  .essay-specs {
+    margin: 0.35rem 0 0;
+  }
+
+  .essay-spec {
+    display: flex;
+    flex-direction: column;
+    gap: 0.3rem;
+    padding: 0.85rem 1rem;
+  }
+
+  .essay-spec__val {
+    margin: 0;
+    font-size: var(--text-sm);
+    color: var(--color-ink);
+  }
+
+  .essay-spec__tags {
+    margin: 0;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.3rem;
+  }
+
+  .essay-cover-wrap {
+    margin-top: 0.5rem;
+  }
+
+  /* 3-Column Editorial Reading Grid */
+  .essay-layout {
+    --toc-w: 12.5rem;
+    --mn-w: 13.5rem;
+    --mn-gap: 2rem;
+
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    padding-top: clamp(2rem, 4vw, 3.25rem);
+    align-items: start;
+  }
+
+  .essay-rail-toc {
+    display: none;
+    min-width: 0;
+    align-self: stretch;
+  }
+
+  .essay-rail-margin {
+    display: none;
+  }
+
+  .essay-column {
+    min-width: 0;
+    width: 100%;
+    max-width: 44rem;
+    margin-inline: auto;
+  }
+
+  .essay-mobile-toc {
+    display: block;
+  }
+
+  @media (min-width: 60rem) {
+    .essay-layout {
+      grid-template-columns: var(--toc-w) minmax(0, 1fr);
+      column-gap: 2.25rem;
+    }
+
+    .essay-rail-toc {
+      display: block;
+    }
+
+    .essay-mobile-toc {
+      display: none;
+    }
+
+    .essay-column {
+      margin-inline: 0;
+      max-width: 44rem;
+    }
+  }
+
+  @media (min-width: 75rem) {
+    .essay-layout {
+      grid-template-columns: var(--toc-w) minmax(0, 1fr) var(--mn-w);
+      column-gap: var(--mn-gap);
+    }
+
+    .essay-rail-margin {
+      display: block;
+    }
+
+    .essay-column {
+      max-width: none;
+    }
+  }
+
+  @media (min-width: 82.5rem) {
+    .essay-layout {
+      --toc-w: 13.5rem;
+      --mn-w: 15.5rem;
+      --mn-gap: 2.5rem;
+    }
+  }
+
+  /* Long-form MDX Prose Styling (zero overflow:hidden so Tufte margin floats render cleanly) */
+  .essay-prose {
+    color: var(--color-ink-secondary);
+    font-size: 1.03125rem;
+    line-height: 1.78;
+    min-width: 0;
+  }
+
+  .essay-prose[lang='ko'] {
+    word-break: keep-all;
+    overflow-wrap: break-word;
+    line-height: 1.84;
+  }
+
+  .essay-prose :global(> *:first-child) {
+    margin-top: 0;
+  }
+
+  .essay-prose :global(p) {
+    margin: 0 0 1.25em;
+  }
+
+  .essay-prose :global(h2) {
+    clear: right;
+    margin-top: 2.75rem;
+    margin-bottom: 0.95rem;
+    padding-top: 1.5rem;
+    border-top: 1px solid var(--color-rule);
+    font-family: var(--font-serif);
+    font-optical-sizing: auto;
+    font-weight: 400;
+    font-size: clamp(1.5rem, 1.3rem + 0.8vw, 1.95rem);
+    line-height: 1.2;
+    color: var(--color-ink);
+  }
+
+  .essay-prose :global(h2:first-child) {
+    margin-top: 0;
+    padding-top: 0;
+    border-top: 0;
+  }
+
+  .essay-prose :global(h3) {
+    clear: right;
+    margin-top: 2rem;
+    margin-bottom: 0.7rem;
+    font-family: var(--font-serif);
+    font-optical-sizing: auto;
+    font-weight: 500;
+    font-size: clamp(1.2rem, 1.1rem + 0.4vw, 1.42rem);
+    line-height: 1.28;
+    color: var(--color-ink);
+  }
+
+  .essay-prose :global(h4) {
+    margin-top: 1.5rem;
+    margin-bottom: 0.5rem;
+    font-family: var(--font-mono);
+    font-size: var(--text-xs);
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--color-ink);
+  }
+
+  .essay-prose :global(strong) {
+    color: var(--color-ink);
+    font-weight: 600;
+  }
+
+  .essay-prose :global(em) {
+    font-style: italic;
+  }
+
+  .essay-prose :global(a) {
+    color: var(--color-accent);
+    text-decoration: underline;
+    text-decoration-color: var(--color-accent-border);
+    text-underline-offset: 0.22em;
+    transition:
+      color var(--duration-fast) var(--ease-editorial),
+      text-decoration-color var(--duration-fast) var(--ease-editorial);
+  }
+
+  .essay-prose :global(a:hover) {
+    color: var(--color-accent-hover);
+    text-decoration-color: currentColor;
+  }
+
+  .essay-prose :global(ul),
+  .essay-prose :global(ol) {
+    margin: 0 0 1.35em;
+    padding-left: 1.35rem;
+    display: flex;
+    flex-direction: column;
+    gap: 0.45rem;
+  }
+
+  .essay-prose :global(li::marker) {
+    color: var(--color-accent);
+    font-family: var(--font-mono);
+    font-size: 0.85em;
+  }
+
+  .essay-prose :global(blockquote) {
+    clear: right;
+    margin: 1.75rem 0;
+    padding: 0.35rem 0 0.35rem 1.3rem;
+    border-left: 2px solid var(--color-accent);
+    font-family: var(--font-serif);
+    font-optical-sizing: auto;
+    font-style: italic;
+    font-size: 1.15rem;
+    line-height: 1.55;
+    color: var(--color-ink);
+  }
+
+  .essay-prose :global(blockquote p:last-child) {
+    margin-bottom: 0;
+  }
+
+  .essay-prose :global(hr) {
+    clear: right;
+    border: 0;
+    border-top: 1px solid var(--color-rule);
+    margin: 2.25rem 0;
+  }
+
+  /* Responsive Markdown Tables */
+  .essay-prose :global(table) {
+    clear: right;
+    width: 100%;
+    border-collapse: collapse;
+    margin: 1.75rem 0;
+    font-size: var(--text-sm);
+    font-variant-numeric: tabular-nums;
+    display: block;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+  }
+
+  .essay-prose :global(thead),
+  .essay-prose :global(tbody) {
+    width: 100%;
+  }
+
+  .essay-prose :global(th),
+  .essay-prose :global(td) {
+    padding: 0.65rem 0.8rem;
+    text-align: left;
+    border-bottom: 1px solid var(--color-rule);
+    white-space: nowrap;
+  }
+
+  .essay-prose :global(th) {
+    font-family: var(--font-mono);
+    font-size: var(--text-2xs);
+    font-weight: 500;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--color-ink-tertiary);
+    border-bottom-color: var(--color-rule-strong);
+    background-color: var(--color-bg-subtle);
+  }
+
+  .essay-prose :global(td) {
+    color: var(--color-ink-secondary);
+  }
+
+  .essay-prose :global(tbody tr:hover td) {
+    background-color: var(--color-bg-subtle);
+  }
+
+  /* KaTeX Equation Frames inside Essay */
+  .essay-prose :global(.katex-display) {
+    clear: right;
+    margin: 1.5rem 0;
+    padding: 1rem 1.15rem;
+    border: 1px solid var(--color-rule);
+    background-color: var(--color-bg-subtle);
+  }
+
+  /* Colophon */
+  .essay-colophon {
+    clear: both;
+    margin-top: 3rem;
+    padding-top: 1.25rem;
+    display: flex;
+    flex-direction: column;
+    gap: 0.45rem;
+  }
+
+  .essay-colophon__text {
+    font-size: var(--text-xs);
+    color: var(--color-ink-tertiary);
+    line-height: 1.6;
+  }
+
+  .essay-colophon__updated {
+    color: var(--color-ink-tertiary);
+  }
+
+  /* Bottom Pager */
+  .essay-pager {
+    margin-top: clamp(2.5rem, 5vw, 4rem);
+    padding-top: clamp(1.75rem, 3vw, 2.5rem);
+    border-top: 1px solid var(--color-rule);
+  }
+
+  .essay-pager__cell {
+    padding: 0;
+  }
+
+  .essay-pager__link {
+    display: flex;
+    flex-direction: column;
+    gap: 0.35rem;
+    padding: 1.15rem 1.25rem;
+    text-decoration: none;
+    height: 100%;
+    transition: background-color var(--duration-fast) var(--ease-editorial);
+  }
+
+  .essay-pager__link:hover {
+    background-color: var(--color-accent-subtle);
+  }
+
+  .essay-pager__link:hover .essay-pager__title {
+    color: var(--color-accent);
+  }
+
+  .essay-pager__cell--right .essay-pager__link {
+    align-items: flex-end;
+    text-align: right;
+  }
+
+  .essay-pager__title {
+    font-family: var(--font-serif);
+    font-optical-sizing: auto;
+    font-size: 1.15rem;
+    color: var(--color-ink);
+    transition: color var(--duration-fast) var(--ease-editorial);
+  }
+</style>

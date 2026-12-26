@@ -1,0 +1,128 @@
+---
+interface Props {
+  n: number | string;
+  label?: string;
+}
+
+const { n, label } = Astro.props;
+const numStr = typeof n === 'number' ? String(n).padStart(2, '0') : n;
+---
+
+<span class="mn-wrap">
+  <sup class="mn-ref" aria-label={`Margin note ${n}`}>{n}</sup>
+  <span class="mn-note" role="note">
+    <span class="mn-note__head">
+      <span class="mn-note__num">{numStr}</span>
+      {label && <span class="mn-note__label">{label}</span>}
+    </span>
+    <span class="mn-note__body"><slot /></span>
+  </span>
+</span>
+
+<style>
+  .mn-wrap {
+    display: inline;
+  }
+
+  .mn-ref {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 1.05rem;
+    height: 1.05rem;
+    padding-inline: 0.2rem;
+    margin-inline: 0.12rem 0.08rem;
+    vertical-align: super;
+    font-family: var(--font-mono);
+    font-size: 0.64rem;
+    font-weight: 500;
+    line-height: 1;
+    color: var(--color-accent);
+    border: 1px solid var(--color-accent-border);
+    background-color: var(--color-accent-subtle);
+    border-radius: var(--radius-xs);
+    font-variant-numeric: tabular-nums;
+    transition:
+      background-color var(--duration-fast) var(--ease-editorial),
+      color var(--duration-fast) var(--ease-editorial);
+  }
+
+  .mn-wrap:hover .mn-ref {
+    background-color: var(--color-accent);
+    color: var(--color-ink-on-accent);
+  }
+
+  /* Below desktop wide breakpoint: clean left-ruled inline marginalia */
+  .mn-note {
+    display: block;
+    margin-block: 0.85rem;
+    padding: 0.65rem 0.9rem;
+    border-left: 2px solid var(--color-accent-border);
+    background-color: var(--color-bg-subtle);
+    font-family: var(--font-sans);
+    font-size: 0.8125rem;
+    line-height: 1.58;
+    color: var(--color-ink-secondary);
+    transition: border-color var(--duration-fast) var(--ease-editorial);
+  }
+
+  .mn-note__head {
+    display: flex;
+    align-items: baseline;
+    gap: 0.45rem;
+    margin-bottom: 0.2rem;
+  }
+
+  .mn-note__num {
+    font-family: var(--font-mono);
+    font-size: var(--text-2xs);
+    font-weight: 500;
+    color: var(--color-accent);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .mn-note__label {
+    font-family: var(--font-mono);
+    font-size: var(--text-2xs);
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--color-ink-tertiary);
+  }
+
+  .mn-note__body {
+    display: block;
+  }
+
+  .mn-note__body :global(code) {
+    font-size: 0.82em;
+  }
+
+  .mn-note__body :global(a) {
+    color: var(--color-accent);
+    text-decoration: underline;
+    text-decoration-color: var(--color-accent-border);
+  }
+
+  /* Desktop Tufte Margin Rail (>= 75rem / 1200px) */
+  @media (min-width: 75rem) {
+    .mn-note {
+      float: right;
+      clear: right;
+      width: var(--mn-w, 13.5rem);
+      margin-top: 0.15rem;
+      margin-bottom: 1.15rem;
+      margin-left: 0;
+      margin-right: calc(-1 * (var(--mn-w, 13.5rem) + var(--mn-gap, 2rem)));
+      padding: 0 0 0 0.85rem;
+      border-left: 1px solid var(--color-rule-strong);
+      background-color: transparent;
+      font-size: 0.79rem;
+      line-height: 1.56;
+    }
+
+    .mn-wrap:hover .mn-note {
+      border-left-color: var(--color-accent);
+      color: var(--color-ink);
+    }
+  }
+</style>

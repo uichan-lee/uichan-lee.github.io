@@ -1,0 +1,19 @@
+---
+import WorkDetailPage from '@/components/WorkDetailPage.astro';
+import { PROJECTS, type Project } from '@/data/projects';
+
+export function getStaticPaths() {
+  return PROJECTS.map((project) => ({
+    params: { slug: project.slug },
+    props: { project },
+  }));
+}
+
+interface Props {
+  project: Project;
+}
+
+const { project } = Astro.props;
+---
+
+<WorkDetailPage project={project} lang="en" />

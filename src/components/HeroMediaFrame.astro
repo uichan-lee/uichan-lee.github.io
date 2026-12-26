@@ -1,0 +1,239 @@
+---
+import { useTranslations, type Locale } from '@/i18n';
+
+interface Props {
+  lang: Locale;
+  /** Optional Phase 5 Google Flow seamless ambient loop sources */
+  videoWebm?: string;
+  videoMp4?: string;
+  posterSrc?: string;
+}
+
+const { lang, videoWebm, videoMp4, posterSrc } = Astro.props;
+const t = useTranslations(lang);
+const hasVideo = Boolean(videoWebm || videoMp4);
+---
+
+<figure class="hero-media" data-hero-media>
+  <div class="hero-media__stage">
+    {
+      hasVideo ? (
+        <>
+          <video
+            class="hero-media__video"
+            data-hero-video
+            width="960"
+            height="576"
+            autoplay
+            muted
+            loop
+            playsinline
+            preload="metadata"
+            poster={posterSrc}
+            aria-label="Ambient architectural fluted glass light study"
+          >
+            {videoWebm && <source src={videoWebm} type="video/webm" />}
+            {videoMp4 && <source src={videoMp4} type="video/mp4" />}
+          </video>
+          <button
+            type="button"
+            class="hero-media__toggle"
+            data-hero-video-toggle
+            data-label-pause={t('heroVideoPause')}
+            data-label-play={t('heroVideoPlay')}
+            aria-label={t('heroVideoPause')}
+            aria-pressed="false"
+          >
+            PAUSE
+          </button>
+        </>
+      ) : (
+        /* Art-directed architectural SVG poster until Phase 5 drops in the Google Flow loop.
+           All strokes inherit CSS tokens (--chart-1, --chart-2, --color-rule) so Light/Dark
+           mode and 1-line accent swaps re-skin this plate automatically. */
+        <svg
+          class="hero-media__poster"
+          viewBox="0 0 480 288"
+          role="img"
+          aria-label="Architectural contour field depicting statistical distributions and signal trajectories"
+        >
+          <defs>
+            <pattern id="hero-swiss-grid" width="24" height="24" patternUnits="userSpaceOnUse">
+              <path
+                d="M 24 0 L 0 0 0 24"
+                fill="none"
+                stroke="var(--chart-grid)"
+                stroke-width="0.8"
+              />
+            </pattern>
+            <linearGradient id="hero-signal-wash" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color="var(--chart-1)" stop-opacity="0.22" />
+              <stop offset="100%" stop-color="var(--chart-1)" stop-opacity="0" />
+            </linearGradient>
+          </defs>
+
+          <rect width="480" height="288" fill="var(--color-bg-subtle)" />
+          <rect width="480" height="288" fill="url(#hero-swiss-grid)" />
+
+          {/* Architectural crosshairs & coordinate ticks */}
+          <line x1="0" y1="144" x2="480" y2="144" stroke="var(--color-rule-strong)" stroke-width="0.9" stroke-dasharray="3 4" />
+          <line x1="240" y1="0" x2="240" y2="288" stroke="var(--color-rule-strong)" stroke-width="0.9" stroke-dasharray="3 4" />
+
+          {/* Nested Gaussian ridge contours (editorial research aesthetic) */}
+          <path
+            d="M 24 226 C 92 224, 134 196, 178 148 C 212 110, 232 90, 260 92 C 292 94, 314 134, 356 172 C 394 206, 424 218, 456 222"
+            fill="none"
+            stroke="var(--chart-2)"
+            stroke-width="1.35"
+            opacity="0.72"
+          />
+          <path
+            d="M 24 238 C 102 234, 152 178, 198 112 C 228 69, 250 56, 276 68 C 310 84, 336 154, 384 198 C 414 224, 434 230, 456 234 L 456 264 L 24 264 Z"
+            fill="url(#hero-signal-wash)"
+          />
+          <path
+            d="M 24 238 C 102 234, 152 178, 198 112 C 228 69, 250 56, 276 68 C 310 84, 336 154, 384 198 C 414 224, 434 230, 456 234"
+            fill="none"
+            stroke="var(--chart-1)"
+            stroke-width="2"
+          />
+          <path
+            d="M 24 248 C 118 244, 170 202, 218 144 C 246 110, 268 104, 294 122 C 330 148, 362 204, 412 232 C 432 243, 444 246, 456 247"
+            fill="none"
+            stroke="var(--color-ink-tertiary)"
+            stroke-width="1"
+            stroke-dasharray="2 3"
+          />
+
+          {/* Calibration reference markers */}
+          <line x1="258" y1="62" x2="258" y2="238" stroke="var(--chart-1)" stroke-width="1" stroke-dasharray="2 2" />
+          <circle cx="258" cy="62" r="4" fill="var(--color-bg)" stroke="var(--chart-1)" stroke-width="2" />
+          <circle cx="258" cy="92" r="3" fill="var(--color-bg)" stroke="var(--chart-2)" stroke-width="1.6" />
+
+          {/* Corner technical indices */}
+          <text x="16" y="24" fill="var(--color-ink-tertiary)" font-size="9.5" font-family="var(--font-mono)">
+            SIGNAL FIELD // σ = 1.00
+          </text>
+          <text x="464" y="24" text-anchor="end" fill="var(--color-accent)" font-size="9.5" font-family="var(--font-mono)">
+            +59.5pp · Z_t · A2A
+          </text>
+          <text x="16" y="274" fill="var(--color-ink-tertiary)" font-size="9" font-family="var(--font-mono)">
+            37.8715°N 122.2730°W
+          </text>
+          <text x="464" y="274" text-anchor="end" fill="var(--color-ink-tertiary)" font-size="9" font-family="var(--font-mono)">
+            REPRODUCIBLE MODELS
+          </text>
+        </svg>
+      )
+    }
+  </div>
+
+  <figcaption class="hero-media__caption">
+    <span class="hero-media__fig">{t('heroFigureCaption')}</span>
+    <span class="hero-media__note">{t('heroFigureNote')}</span>
+  </figcaption>
+</figure>
+
+{
+  hasVideo && (
+    <script>
+      function bindHeroVideo() {
+        const video = document.querySelector<HTMLVideoElement>('[data-hero-video]');
+        const toggle = document.querySelector<HTMLButtonElement>('[data-hero-video-toggle]');
+        if (!video || !toggle || toggle.dataset.bound === 'true') return;
+        toggle.dataset.bound = 'true';
+
+        const prefersReduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+        const syncState = (paused: boolean) => {
+          toggle.textContent = paused ? 'PLAY' : 'PAUSE';
+          toggle.setAttribute('aria-pressed', String(paused));
+          toggle.setAttribute(
+            'aria-label',
+            paused ? (toggle.dataset.labelPlay ?? 'Play') : (toggle.dataset.labelPause ?? 'Pause'),
+          );
+        };
+
+        if (prefersReduced) {
+          video.pause();
+          syncState(true);
+        }
+
+        toggle.addEventListener('click', () => {
+          if (video.paused) {
+            video.play().catch(() => {});
+            syncState(false);
+          } else {
+            video.pause();
+            syncState(true);
+          }
+        });
+      }
+
+      bindHeroVideo();
+      document.addEventListener('astro:page-load', bindHeroVideo);
+    </script>
+  )
+}
+
+<style>
+  .hero-media {
+    margin: 0;
+    border: 1px solid var(--color-rule);
+    background-color: var(--color-bg);
+  }
+
+  .hero-media__stage {
+    position: relative;
+    aspect-ratio: 5 / 3;
+    overflow: hidden;
+    background-color: var(--color-bg-subtle);
+  }
+
+  .hero-media__video,
+  .hero-media__poster {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+    transition: filter var(--duration-base) var(--ease-editorial);
+  }
+
+  :global(html[data-theme='dark']) .hero-media__video {
+    filter: brightness(0.86) contrast(1.05);
+  }
+
+  .hero-media__toggle {
+    position: absolute;
+    right: 0.65rem;
+    bottom: 0.65rem;
+    padding: 0.25rem 0.5rem;
+    border: 1px solid var(--color-rule-strong);
+    background-color: var(--color-header-bg);
+    backdrop-filter: blur(6px);
+    font-family: var(--font-mono);
+    font-size: var(--text-2xs);
+    color: var(--color-ink);
+  }
+
+  .hero-media__caption {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.35rem 0.75rem;
+    padding: 0.55rem 0.75rem;
+    border-top: 1px solid var(--color-rule);
+    background-color: var(--color-bg);
+    font-family: var(--font-mono);
+    font-size: var(--text-2xs);
+  }
+
+  .hero-media__fig {
+    color: var(--color-ink-secondary);
+    letter-spacing: 0.05em;
+  }
+
+  .hero-media__note {
+    color: var(--color-ink-tertiary);
+  }
+</style>

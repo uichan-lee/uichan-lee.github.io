@@ -1,0 +1,90 @@
+---
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import { SITE_META, useTranslations } from '@/i18n';
+
+const t = useTranslations('en');
+const tKo = useTranslations('ko');
+---
+
+<BaseLayout title="404 — Uichan Lee" lang="en" noindex={true}>
+  <section class="swiss-container swiss-rails not-found">
+    <div class="not-found__inner">
+      <p class="eyebrow eyebrow--accent">{t('notFoundCode')}</p>
+      <h1 class="not-found__title">{t('notFoundTitle')}</h1>
+      <p class="prose not-found__body">
+        {t('notFoundBody')}
+        <br />
+        <span lang="ko">{tKo('notFoundBody')}</span>
+      </p>
+
+      <div class="hairline-cells hairline-cells--3 not-found__links">
+        <a href="/" class="hairline-cell not-found__card">
+          <span class="eyebrow">01 / EN</span>
+          <span class="not-found__card-title">{t('notFoundHomeEn')} →</span>
+        </a>
+        <a href="/ko/" class="hairline-cell not-found__card" lang="ko">
+          <span class="eyebrow">02 / KO</span>
+          <span class="not-found__card-title">{tKo('notFoundHomeKo')} →</span>
+        </a>
+        <a
+          href={SITE_META.resumePath}
+          class="hairline-cell not-found__card"
+          target="_blank"
+          rel="noopener noreferrer"
+        >
+          <span class="eyebrow">03 / PDF</span>
+          <span class="not-found__card-title">{t('notFoundResume')} ↗</span>
+        </a>
+      </div>
+    </div>
+  </section>
+</BaseLayout>
+
+<style>
+  .not-found {
+    padding-block: clamp(4rem, 10vw, 7.5rem);
+  }
+
+  .not-found__inner {
+    display: flex;
+    flex-direction: column;
+    gap: 1.25rem;
+    max-width: 52rem;
+  }
+
+  .not-found__title {
+    font-size: var(--text-3xl);
+  }
+
+  .not-found__body {
+    font-size: var(--text-base);
+  }
+
+  .not-found__links {
+    margin-top: 1.25rem;
+  }
+
+  .not-found__card {
+    display: flex;
+    flex-direction: column;
+    gap: 0.45rem;
+    text-decoration: none;
+    transition:
+      background-color var(--duration-fast) var(--ease-editorial),
+      color var(--duration-fast) var(--ease-editorial);
+  }
+
+  .not-found__card:hover {
+    background-color: var(--color-accent-subtle);
+  }
+
+  .not-found__card-title {
+    font-family: var(--font-serif);
+    font-size: var(--text-lg);
+    color: var(--color-ink);
+  }
+
+  .not-found__card:hover .not-found__card-title {
+    color: var(--color-accent);
+  }
+</style>

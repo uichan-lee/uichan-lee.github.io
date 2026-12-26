@@ -1,0 +1,180 @@
+---
+import { SITE_META, localePath, useTranslations, type Locale } from '@/i18n';
+
+interface Props {
+  lang: Locale;
+}
+
+const { lang } = Astro.props;
+const t = useTranslations(lang);
+
+const externalLinks = [
+  { label: 'Email', href: `mailto:${SITE_META.email}`, external: false },
+  { label: 'GitHub', href: SITE_META.githubUrl, external: true },
+  { label: 'LinkedIn', href: SITE_META.linkedinUrl, external: true },
+  { label: `${t('navResume')} (PDF)`, href: SITE_META.resumePath, external: true },
+  { label: `${t('navArchive')} (77)`, href: localePath(lang, '/archive/'), external: false },
+  { label: t('rssFeedLabel'), href: '/feed.xml', external: false },
+];
+---
+
+<footer class="site-footer">
+  <div class="swiss-container">
+    <div class="site-footer__top swiss-grid">
+      <div class="col-12 md-col-7 site-footer__identity">
+        <p class="site-footer__name">{SITE_META.author}</p>
+        <p class="site-footer__role">{t('footerRole')}</p>
+        <p class="site-footer__colophon">{t('footerColophon')}</p>
+      </div>
+
+      <div class="col-12 md-col-5 site-footer__directory">
+        <p class="eyebrow">{t('footerDirectory')}</p>
+        <ul class="site-footer__links">
+          {
+            externalLinks.map((item) => (
+              <li>
+                <a
+                  href={item.href}
+                  class="site-footer__link"
+                  target={item.external ? '_blank' : undefined}
+                  rel={item.external ? 'noopener noreferrer' : undefined}
+                >
+                  <span>{item.label}</span>
+                  <span class="site-footer__arrow" aria-hidden="true">↗</span>
+                </a>
+              </li>
+            ))
+          }
+        </ul>
+      </div>
+    </div>
+
+    <div class="site-footer__bottom">
+      <p class="mono-meta">© 2026 {SITE_META.author}</p>
+      <p class="mono-meta site-footer__coords" aria-label="Berkeley and Seoul coordinates">
+        37.8715°N 122.2730°W · 37.5665°N 126.9780°E
+      </p>
+      <a href="#top" class="site-footer__top-link">
+        <span aria-hidden="true">↑</span>
+        <span>{t('backToTop')}</span>
+      </a>
+    </div>
+  </div>
+</footer>
+
+<style>
+  .site-footer {
+    border-top: 1px solid var(--color-rule);
+    background-color: var(--color-bg-subtle);
+    margin-top: auto;
+  }
+
+  .site-footer__top {
+    padding-block: clamp(2.25rem, 4vw, 3.25rem);
+  }
+
+  .site-footer__identity {
+    display: flex;
+    flex-direction: column;
+    gap: 0.45rem;
+  }
+
+  .site-footer__name {
+    font-family: var(--font-serif);
+    font-optical-sizing: auto;
+    font-size: 1.35rem;
+    font-weight: 500;
+    color: var(--color-ink);
+    letter-spacing: -0.015em;
+  }
+
+  .site-footer__role {
+    font-size: var(--text-sm);
+    color: var(--color-ink-secondary);
+  }
+
+  .site-footer__colophon {
+    font-family: var(--font-mono);
+    font-size: var(--text-2xs);
+    color: var(--color-ink-tertiary);
+    margin-top: 0.25rem;
+  }
+
+  .site-footer__directory {
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+  }
+
+  .site-footer__links {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 1px;
+    background-color: var(--color-rule);
+    border: 1px solid var(--color-rule);
+  }
+
+  .site-footer__links li {
+    background-color: var(--color-bg-subtle);
+  }
+
+  .site-footer__link {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0.65rem 0.85rem;
+    font-family: var(--font-mono);
+    font-size: var(--text-xs);
+    color: var(--color-ink-secondary);
+    text-decoration: none;
+    transition:
+      background-color var(--duration-fast) var(--ease-editorial),
+      color var(--duration-fast) var(--ease-editorial);
+  }
+
+  .site-footer__link:hover {
+    background-color: var(--color-accent-subtle);
+    color: var(--color-accent);
+  }
+
+  .site-footer__arrow {
+    color: var(--color-ink-tertiary);
+  }
+
+  .site-footer__link:hover .site-footer__arrow {
+    color: var(--color-accent);
+  }
+
+  .site-footer__bottom {
+    border-top: 1px solid var(--color-rule);
+    padding-block: 1rem;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem 1.5rem;
+  }
+
+  .site-footer__coords {
+    color: var(--color-ink-tertiary);
+    font-size: var(--text-2xs);
+  }
+
+  .site-footer__top-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+    font-family: var(--font-mono);
+    font-size: var(--text-xs);
+    color: var(--color-ink-secondary);
+    text-decoration: none;
+    transition: color var(--duration-fast) var(--ease-editorial);
+  }
+
+  .site-footer__top-link:hover {
+    color: var(--color-accent);
+  }
+</style>

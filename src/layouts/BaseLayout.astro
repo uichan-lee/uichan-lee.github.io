@@ -1,0 +1,285 @@
+---
+import { ClientRouter } from 'astro:transitions';
+import 'katex/dist/katex.min.css';
+import '@/styles/tokens.css';
+import '@/styles/grid.css';
+import '@/styles/global.css';
+import Header from '@/components/Header.astro';
+import Footer from '@/components/Footer.astro';
+import CommandPalette from '@/components/CommandPalette';
+import {
+  DEFAULT_LOCALE,
+  SITE_META,
+  getAlternateLocaleUrl,
+  isMirroredPath,
+  useTranslations,
+  type Locale,
+} from '@/i18n';
+
+interface Props {
+  title?: string;
+  description?: string;
+  lang?: Locale;
+  ogImage?: string;
+  ogImageWidth?: number;
+  ogImageHeight?: number;
+  ogImageAlt?: string;
+  ogType?: 'website' | 'article';
+  noindex?: boolean;
+  publishedTime?: string;
+  modifiedTime?: string;
+  extraJsonLd?: Record<string, unknown>;
+}
+
+const {
+  title = SITE_META.title,
+  description = SITE_META.description,
+  lang = DEFAULT_LOCALE,
+  ogImage = SITE_META.ogImagePath,
+  ogImageWidth = ogImage === SITE_META.ogImagePath ? 1200 : undefined,
+  ogImageHeight = ogImage === SITE_META.ogImagePath ? 630 : undefined,
+  ogImageAlt = title,
+  ogType = 'website',
+  noindex = false,
+  publishedTime,
+  modifiedTime,
+  extraJsonLd,
+} = Astro.props;
+
+const t = useTranslations(lang);
+const site = Astro.site ?? new URL(SITE_META.siteUrl);
+const canonicalURL = new URL(Astro.url.pathname, site);
+const ogImageURL = new URL(ogImage, site);
+const mirrored = isMirroredPath(Astro.url.pathname);
+const enAlternateURL = mirrored ? new URL(getAlternateLocaleUrl(Astro.url.pathname, 'en'), site) : null;
+const koAlternateURL = mirrored ? new URL(getAlternateLocaleUrl(Astro.url.pathname, 'ko'), site) : null;
+
+const jsonLd = {
+  '@context': 'https://schema.org',
+  '@graph': [
+    {
+      '@type': 'Person',
+      '@id': `${SITE_META.siteUrl}/#person`,
+      name: SITE_META.author,
+      url: `${SITE_META.siteUrl}/`,
+      image: new URL(SITE_META.profileImagePath, site).toString(),
+      email: SITE_META.email,
+      jobTitle: 'Data Science Student',
+      description: SITE_META.description,
+      alumniOf: {
+        '@type': 'CollegeOrUniversity',
+        name: 'University of California, Berkeley',
+      },
+      knowsAbout: [
+        'Data Science',
+        'Statistical Modeling',
+        'Machine Learning',
+        'Causal Inference',
+        'Multi-Agent Systems',
+      ],
+      sameAs: [SITE_META.githubUrl, SITE_META.linkedinUrl],
+    },
+    {
+      '@type': 'WebSite',
+      '@id': `${canonicalURL.origin}${lang === 'ko' ? '/ko/' : '/'}#website`,
+      url: `${canonicalURL.origin}${lang === 'ko' ? '/ko/' : '/'}`,
+      name: SITE_META.title,
+      inLanguage: lang,
+      author: { '@id': `${SITE_META.siteUrl}/#person` },
+      publisher: { '@id': `${SITE_META.siteUrl}/#person` },
+    },
+    ...(extraJsonLd ? [extraJsonLd] : []),
+  ],
+};
+
+const faviconSvg =
+  "data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' fill='%23141413'/><text x='46' y='67' font-family='Georgia, serif' font-size='50' fill='%23F6F4EF' text-anchor='middle'>UL</text><circle cx='82' cy='22' r='7' fill='%23E56E53'/></svg>";
+---
+
+<!doctype html>
+<html lang={lang} data-theme="light">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    <meta name="author" content={SITE_META.author} />
+    {noindex && <meta name="robots" content="noindex, nofollow" />}
+    <link rel="canonical" href={canonicalURL} />
+    {enAlternateURL && <link rel="alternate" hreflang="en" href={enAlternateURL} />}
+    {koAlternateURL && <link rel="alternate" hreflang="ko" href={koAlternateURL} />}
+    {enAlternateURL && <link rel="alternate" hreflang="x-default" href={enAlternateURL} />}
+
+    <meta id="meta-theme-color" name="theme-color" content="#F6F4EF" />
+    <link rel="icon" type="image/svg+xml" href={faviconSvg} />
+    <link rel="sitemap" href="/sitemap-index.xml" />
+    <link
+      rel="alternate"
+      type="application/rss+xml"
+      title={`${SITE_META.author} — RSS Feed`}
+      href="/feed.xml"
+    />
+
+    <!-- Open Graph / Twitter -->
+    <meta property="og:type" content={ogType} />
+    <meta property="og:url" content={canonicalURL} />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:image" content={ogImageURL} />
+    {ogImageWidth && <meta property="og:image:width" content={String(ogImageWidth)} />}
+    {ogImageHeight && <meta property="og:image:height" content={String(ogImageHeight)} />}
+    <meta property="og:image:alt" content={ogImageAlt} />
+    <meta property="og:locale" content={lang === 'ko' ? 'ko_KR' : 'en_US'} />
+    <meta property="og:locale:alternate" content={lang === 'ko' ? 'en_US' : 'ko_KR'} />
+    {publishedTime && <meta property="article:published_time" content={publishedTime} />}
+    {modifiedTime && <meta property="article:modified_time" content={modifiedTime} />}
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content={title} />
+    <meta name="twitter:description" content={description} />
+    <meta name="twitter:image" content={ogImageURL} />
+    <meta name="twitter:image:alt" content={ogImageAlt} />
+
+    <!-- 3-Tier Typography: Newsreader (optical serif) + Inter + JetBrains Mono + Pretendard Variable dynamic subset -->
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@400..600&family=JetBrains+Mono:wght@400..500&family=Newsreader:ital,opsz,wght@0,6..72,400..600;1,6..72,400..500&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin />
+    <link
+      rel="stylesheet"
+      href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css"
+    />
+
+    <script is:inline type="application/ld+json" set:html={JSON.stringify(jsonLd)} />
+    <ClientRouter />
+
+    <!-- Zero-FOUC Theme Engine + View Transition Sync + Legacy /#p/<slug> Redirect -->
+    <script is:inline>
+      (function () {
+        var STORAGE_KEY = 'theme';
+        var THEME_COLORS = { light: '#F6F4EF', dark: '#111110' };
+
+        function redirectLegacyHash() {
+          var match = window.location.hash.match(/^#p\/(.+)$/);
+          if (!match) return false;
+          try {
+            var decoded = decodeURIComponent(match[1]);
+            window.location.replace('/p/' + encodeURIComponent(decoded) + '/');
+            return true;
+          } catch (_) {
+            return false;
+          }
+        }
+
+        if (redirectLegacyHash()) return;
+
+        function readStoredTheme() {
+          try {
+            var value = localStorage.getItem(STORAGE_KEY);
+            return value === 'dark' || value === 'light' ? value : null;
+          } catch (_) {
+            return null;
+          }
+        }
+
+        function resolveTheme() {
+          var stored = readStoredTheme();
+          if (stored) return stored;
+          return window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+        }
+
+        function applyTheme(theme, doc) {
+          var targetDoc = doc || document;
+          targetDoc.documentElement.setAttribute('data-theme', theme);
+          var meta = targetDoc.getElementById('meta-theme-color');
+          if (meta) meta.setAttribute('content', THEME_COLORS[theme] || THEME_COLORS.light);
+          var buttons = targetDoc.querySelectorAll('[data-theme-toggle]');
+          for (var i = 0; i < buttons.length; i++) {
+            buttons[i].setAttribute('aria-pressed', theme === 'dark' ? 'true' : 'false');
+          }
+        }
+
+        function setTheme(next, persist) {
+          applyTheme(next, document);
+          if (persist) {
+            try {
+              localStorage.setItem(STORAGE_KEY, next);
+            } catch (_) {}
+          }
+          window.dispatchEvent(new CustomEvent('themechange', { detail: { theme: next } }));
+        }
+
+        applyTheme(resolveTheme(), document);
+
+        if (!window.__themeEngineBound) {
+          window.__themeEngineBound = true;
+
+          window.__setTheme = function (next) {
+            if (next === 'light' || next === 'dark') setTheme(next, true);
+          };
+
+          window.__toggleTheme = function () {
+            var current = document.documentElement.getAttribute('data-theme') === 'dark' ? 'dark' : 'light';
+            setTheme(current === 'dark' ? 'light' : 'dark', true);
+          };
+
+          document.addEventListener('click', function (ev) {
+            var target = ev.target;
+            if (!(target instanceof Element)) return;
+            var btn = target.closest('[data-theme-toggle]');
+            if (!btn) return;
+            window.__toggleTheme();
+          });
+
+          window.addEventListener('hashchange', redirectLegacyHash);
+
+          var mql = window.matchMedia('(prefers-color-scheme: dark)');
+          var onSystemChange = function (e) {
+            if (!readStoredTheme()) {
+              setTheme(e.matches ? 'dark' : 'light', false);
+            }
+          };
+          if (mql.addEventListener) {
+            mql.addEventListener('change', onSystemChange);
+          }
+
+          document.addEventListener('astro:before-swap', function (ev) {
+            if (ev && ev.newDocument) {
+              applyTheme(resolveTheme(), ev.newDocument);
+            }
+          });
+
+          document.addEventListener('astro:after-swap', function () {
+            applyTheme(resolveTheme(), document);
+          });
+
+          document.addEventListener('astro:page-load', function () {
+            applyTheme(resolveTheme(), document);
+            if (window.__gcInitialSeen && window.goatcounter && typeof window.goatcounter.count === 'function') {
+              window.goatcounter.count({ path: window.location.pathname + window.location.search });
+            }
+            window.__gcInitialSeen = true;
+          });
+        }
+      })();
+    </script>
+  </head>
+  <body>
+    <div id="top" aria-hidden="true"></div>
+    <a class="skip-link" href="#main">{t('skipToContent')}</a>
+    <Header lang={lang} />
+    <main id="main">
+      <slot />
+    </main>
+    <Footer lang={lang} />
+    <CommandPalette client:idle transition:persist="cmdk" />
+    <script
+      is:inline
+      data-goatcounter={SITE_META.goatCounterEndpoint}
+      async
+      src="//gc.zgo.at/count.js"
+    ></script>
+  </body>
+</html>
