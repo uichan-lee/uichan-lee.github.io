@@ -28,8 +28,18 @@ const archive = defineCollection({
     title: z.string(),
     summary: z.string().optional(),
     date: z.coerce.date(),
-    category: z.string(),
+    category: z.enum([
+      'econometrics',
+      'r-programming',
+      'data-structures-algorithms',
+      'ml-ds',
+      'data-engineering',
+      'others',
+    ]),
     legacySlug: z.string(),
+    attachmentDir: z.string().optional(),
+    sourceCourse: z.string().optional(),
+    lang: z.enum(['en', 'ko']).default('en'),
   }),
 });
 

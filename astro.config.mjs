@@ -5,6 +5,8 @@ import sitemap from '@astrojs/sitemap';
 import { unified } from '@astrojs/markdown-remark';
 import remarkMath from 'remark-math';
 import rehypeKatex from 'rehype-katex';
+import remarkObsidian from './src/plugins/remark-obsidian.ts';
+import rehypeObsidianCallouts from './src/plugins/rehype-obsidian-callouts.ts';
 
 export default defineConfig({
   site: 'https://uichan-lee.github.io',
@@ -12,8 +14,11 @@ export default defineConfig({
   integrations: [react(), mdx(), sitemap()],
   markdown: {
     processor: unified({
-      remarkPlugins: [remarkMath],
-      rehypePlugins: [rehypeKatex],
+      remarkPlugins: [remarkMath, remarkObsidian],
+      rehypePlugins: [
+        [rehypeKatex, { strict: false }],
+        rehypeObsidianCallouts,
+      ],
     }),
     shikiConfig: {
       themes: {

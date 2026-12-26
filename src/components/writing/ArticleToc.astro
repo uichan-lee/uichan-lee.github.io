@@ -6,11 +6,14 @@ interface Props {
   headings: MarkdownHeading[];
   lang: Locale;
   variant: 'rail' | 'mobile';
+  minDepth?: 1 | 2;
 }
 
-const { headings, lang, variant } = Astro.props;
+const { headings, lang, variant, minDepth = 2 } = Astro.props;
 const t = useTranslations(lang);
-const items = headings.filter((h) => h.depth === 2 || h.depth === 3);
+const items = headings.filter(
+  (h) => h.slug !== 'footnote-label' && h.depth >= minDepth && h.depth <= 3,
+);
 ---
 
 {
@@ -19,7 +22,7 @@ const items = headings.filter((h) => h.depth === 2 || h.depth === 3);
       <p class="eyebrow toc-rail__title">{t('tocLabel')}</p>
       <ol class="toc-rail__list">
         {items.map((heading) => (
-          <li class:list={['toc-rail__item', { 'toc-rail__item--sub': heading.depth === 3 }]}>
+          <li class:list={['toc-rail__item', { 'toc-rail__item--sub': heading.depth > minDepth }]}>
             <a href={`#${heading.slug}`} class="toc-rail__link" data-toc-link={heading.slug}>
               {heading.text}
             </a>
@@ -42,7 +45,7 @@ const items = headings.filter((h) => h.depth === 2 || h.depth === 3);
       <nav aria-label={t('tocToggleLabel')} class="toc-mobile__nav">
         <ol class="toc-mobile__list">
           {items.map((heading) => (
-            <li class:list={['toc-mobile__item', { 'toc-mobile__item--sub': heading.depth === 3 }]}>
+            <li class:list={['toc-mobile__item', { 'toc-mobile__item--sub': heading.depth > minDepth }]}>
               <a href={`#${heading.slug}`} class="toc-mobile__link" data-toc-mobile-link>
                 {heading.text}
               </a>

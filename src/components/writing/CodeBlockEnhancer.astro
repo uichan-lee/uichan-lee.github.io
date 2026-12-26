@@ -50,7 +50,9 @@ const { copyLabel, copiedLabel } = Astro.props;
     const copyLabel = config.dataset.copyLabel ?? 'Copy';
     const copiedLabel = config.dataset.copiedLabel ?? 'Copied ✓';
 
-    const blocks = document.querySelectorAll<HTMLPreElement>('.essay-prose pre.astro-code');
+    const blocks = document.querySelectorAll<HTMLPreElement>(
+      '.essay-prose pre.astro-code, .archive-prose pre.astro-code',
+    );
     blocks.forEach((pre) => {
       if (pre.dataset.enhanced === 'true') return;
       pre.dataset.enhanced = 'true';

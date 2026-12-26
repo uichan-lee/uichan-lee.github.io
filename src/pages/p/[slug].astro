@@ -1,0 +1,20 @@
+---
+import ArchiveNotePage from '@/components/archive/ArchiveNotePage.astro';
+import { getArchiveNotes } from '@/lib/archive';
+
+export async function getStaticPaths() {
+  const notes = await getArchiveNotes();
+  return notes.map((entry, idx) => ({
+    params: { slug: entry.data.legacySlug },
+    props: {
+      entry,
+      prevEntry: idx > 0 ? notes[idx - 1] : null,
+      nextEntry: idx < notes.length - 1 ? notes[idx + 1] : null,
+    },
+  }));
+}
+
+const { entry, prevEntry, nextEntry } = Astro.props;
+---
+
+<ArchiveNotePage entry={entry} prevEntry={prevEntry} nextEntry={nextEntry} />

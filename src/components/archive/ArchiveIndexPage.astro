@@ -1,0 +1,675 @@
+---
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import {
+  ARCHIVE_CATEGORIES,
+  estimateArchiveReadingTime,
+  getArchiveCategoryLabel,
+  getArchiveNoteUrl,
+  getArchiveNotes,
+  getArchiveSummary,
+} from '@/lib/archive';
+import { formatArticleDate, formatReadingTime } from '@/lib/articles';
+import { SITE_META, localePath, useTranslations, type Locale } from '@/i18n';
+
+interface Props {
+  lang: Locale;
+}
+
+const { lang } = Astro.props;
+const t = useTranslations(lang);
+const notes = await getArchiveNotes();
+
+const categoryCounts = new Map<string, number>();
+for (const note of notes) {
+  categoryCounts.set(note.data.category, (categoryCounts.get(note.data.category) ?? 0) + 1);
+}
+
+const pageTitle = `${t('navArchive')} — ${SITE_META.author}`;
+const pageDescription = t('archiveIndexDesc');
+const totalCount = notes.length;
+---
+
+<BaseLayout title={pageTitle} description={pageDescription} lang={lang}>
+  <div class="swiss-container swiss-rails archive-page">
+    <!-- Editorial Masthead -->
+    <header class="archive-head">
+      <div class="archive-head__bar">
+        <a href={localePath(lang, '/')} class="editorial-link mono-meta">
+          ← {t('backToHome')}
+        </a>
+        <div class="archive-head__links">
+          <a href={localePath(lang, '/writing/')} class="editorial-link mono-meta">
+            {t('archiveEssaysLink')} →
+          </a>
+          <span class="archive-head__sep" aria-hidden="true">·</span>
+          <span class="mono-meta archive-head__count">
+            {totalCount} {t('archiveCountLabel')}
+          </span>
+        </div>
+      </div>
+
+      <p class="eyebrow eyebrow--accent">{t('archiveIndexEyebrow')}</p>
+      <h1 class="archive-head__title">{t('archiveIndexTitle')}</h1>
+      <p class="prose archive-head__lead">{t('archiveIndexDesc')}</p>
+    </header>
+
+    <!-- Search & Category Filter Controls (0KB React) -->
+    <section
+      class="archive-controls"
+      aria-label="Filter archive notes"
+      data-archive-app
+      data-total={String(totalCount)}
+      data-lang={lang}
+      data-showing-label={t('showingLabel')}
+      data-of-label={t('ofLabel')}
+      data-matched-body={t('matchedInBody')}
+    >
+      <div class="archive-search-row">
+        <div class="archive-search-wrap">
+          <svg
+            class="archive-search-icon"
+            width="15"
+            height="15"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="1.75"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            aria-hidden="true"
+          >
+            <circle cx="11" cy="11" r="7" />
+            <line x1="20" y1="20" x2="16.2" y2="16.2" />
+          </svg>
+          <input
+            type="search"
+            class="archive-search-input"
+            placeholder={t('searchPlaceholder')}
+            aria-label={t('searchPlaceholder')}
+            data-archive-search
+            autocomplete="off"
+            spellcheck="false"
+          />
+          <button
+            type="button"
+            class="archive-clear-btn mono-meta"
+            data-archive-clear
+            hidden
+          >
+            {t('clearSearch')}
+          </button>
+        </div>
+
+        <p class="mono-meta archive-match-count" data-archive-count aria-live="polite">
+          {t('showingLabel')} {totalCount} {t('ofLabel')} {totalCount}
+        </p>
+      </div>
+
+      <div class="archive-filters" role="group" aria-label="Categories">
+        <button
+          type="button"
+          class="filter-pill is-active"
+          data-archive-cat="all"
+          aria-pressed="true"
+        >
+          <span>{t('allCategories')}</span>
+          <span class="filter-pill__count">{totalCount}</span>
+        </button>
+
+        {
+          ARCHIVE_CATEGORIES.map((cat) => {
+            const count = categoryCounts.get(cat.id) ?? 0;
+            if (count === 0) return null;
+            return (
+              <button
+                type="button"
+                class="filter-pill"
+                data-archive-cat={cat.id}
+                aria-pressed="false"
+              >
+                <span>{lang === 'ko' ? cat.labelKo : cat.labelEn}</span>
+                <span class="filter-pill__count">{count}</span>
+              </button>
+            );
+          })
+        }
+      </div>
+    </section>
+
+    <!-- Chronological Ledger List -->
+    <section class="archive-ledger" aria-label={t('archiveIndexTitle')}>
+      <ul class="archive-list" data-archive-list>
+        {
+          notes.map((note) => {
+            const href = getArchiveNoteUrl(note.data.legacySlug);
+            const summary = getArchiveSummary(note);
+            const catLabel = getArchiveCategoryLabel(note.data.category, lang);
+            const readMins = estimateArchiveReadingTime(note);
+            const searchHaystack = `${note.data.title} ${summary} ${catLabel} ${note.data.sourceCourse ?? ''} ${note.data.legacySlug}`.toLowerCase();
+
+            return (
+              <li
+                class="archive-row"
+                data-archive-item
+                data-id={`archive:${note.data.legacySlug}`}
+                data-cat={note.data.category}
+                data-haystack={searchHaystack}
+              >
+                <a href={href} class="archive-row__link">
+                  <div class="archive-row__meta">
+                    <time class="mono-meta archive-row__date" datetime={note.data.date.toISOString()}>
+                      {formatArticleDate(note.data.date, lang, 'long')}
+                    </time>
+                    <div class="archive-row__badges">
+                      <span class="eyebrow archive-row__cat">{catLabel}</span>
+                      {note.data.sourceCourse && (
+                        <span class="mono-meta archive-row__course">{note.data.sourceCourse}</span>
+                      )}
+                    </div>
+                  </div>
+
+                  <div class="archive-row__body">
+                    <h2 class="archive-row__title">{note.data.title}</h2>
+                    {summary && <p class="archive-row__summary">{summary}</p>}
+                    <p class="archive-row__snippet" data-archive-snippet hidden></p>
+                  </div>
+
+                  <span class="mono-meta archive-row__cta">
+                    {formatReadingTime(readMins, lang)} →
+                  </span>
+                </a>
+              </li>
+            );
+          })
+        }
+      </ul>
+
+      <div class="archive-empty rule-box" data-archive-empty hidden>
+        <p class="archive-empty__text">{t('noResults')}</p>
+        <button type="button" class="btn-hairline" data-archive-reset>
+          {t('clearSearch')}
+        </button>
+      </div>
+    </section>
+  </div>
+</BaseLayout>
+
+<script>
+  interface SearchEntry {
+    id: string;
+    type: string;
+    body?: string;
+  }
+
+  let bodyIndexPromise: Promise<Map<string, string>> | null = null;
+
+  function loadBodyIndex(): Promise<Map<string, string>> {
+    if (bodyIndexPromise) return bodyIndexPromise;
+    bodyIndexPromise = fetch('/search-index.json')
+      .then((res) => (res.ok ? (res.json() as Promise<SearchEntry[]>) : []))
+      .then((entries) => {
+        const map = new Map<string, string>();
+        for (const item of entries) {
+          if (item.type === 'archive' && item.body) {
+            map.set(item.id, item.body);
+          }
+        }
+        return map;
+      })
+      .catch(() => new Map<string, string>());
+    return bodyIndexPromise;
+  }
+
+  function makeSnippet(body: string, query: string): string {
+    const lower = body.toLowerCase();
+    const idx = lower.indexOf(query);
+    if (idx === -1) return '';
+    const start = Math.max(0, idx - 46);
+    const end = Math.min(body.length, idx + query.length + 94);
+    const prefix = start > 0 ? '…' : '';
+    const suffix = end < body.length ? '…' : '';
+    return `${prefix}${body.slice(start, end).trim()}${suffix}`;
+  }
+
+  function initArchiveFilters() {
+    const root = document.querySelector<HTMLElement>('[data-archive-app]');
+    if (!root || root.dataset.bound === 'true') return;
+    root.dataset.bound = 'true';
+
+    const searchInput = root.querySelector<HTMLInputElement>('[data-archive-search]');
+    const clearBtn = root.querySelector<HTMLButtonElement>('[data-archive-clear]');
+    const countEl = root.querySelector<HTMLElement>('[data-archive-count]');
+    const catButtons = Array.from(root.querySelectorAll<HTMLButtonElement>('[data-archive-cat]'));
+    const items = Array.from(document.querySelectorAll<HTMLLIElement>('[data-archive-item]'));
+    const emptyBox = document.querySelector<HTMLElement>('[data-archive-empty]');
+    const resetBtn = document.querySelector<HTMLButtonElement>('[data-archive-reset]');
+
+    const total = Number(root.dataset.total || items.length);
+    const showingLabel = root.dataset.showingLabel ?? 'Showing';
+    const ofLabel = root.dataset.ofLabel ?? 'of';
+    const matchedBodyLabel = root.dataset.matchedBody ?? 'Matched in body';
+
+    let bodyMap: Map<string, string> | null = null;
+    let activeCat = 'all';
+    let query = '';
+
+    // Restore from URL query params
+    const params = new URLSearchParams(window.location.search);
+    const initialCat = params.get('cat');
+    if (initialCat && catButtons.some((btn) => btn.dataset.archiveCat === initialCat)) {
+      activeCat = initialCat;
+    }
+    const initialQ = params.get('q') ?? '';
+    if (initialQ && searchInput) {
+      query = initialQ;
+      searchInput.value = initialQ;
+    }
+
+    const syncUrl = () => {
+      const next = new URLSearchParams();
+      if (activeCat !== 'all') next.set('cat', activeCat);
+      if (query.trim()) next.set('q', query.trim());
+      const qs = next.toString();
+      const target = `${window.location.pathname}${qs ? `?${qs}` : ''}${window.location.hash}`;
+      window.history.replaceState(null, '', target);
+    };
+
+    const updateFilter = () => {
+      const q = query.trim().toLowerCase();
+      let visible = 0;
+
+      for (const btn of catButtons) {
+        const isActive = btn.dataset.archiveCat === activeCat;
+        btn.classList.toggle('is-active', isActive);
+        btn.setAttribute('aria-pressed', String(isActive));
+      }
+
+      if (clearBtn) {
+        clearBtn.hidden = !query.length;
+      }
+
+      for (const li of items) {
+        const itemCat = li.dataset.cat ?? '';
+        const catOk = activeCat === 'all' || itemCat === activeCat;
+        let queryOk = true;
+        const snippetEl = li.querySelector<HTMLElement>('[data-archive-snippet]');
+
+        if (q) {
+          const metaHit = (li.dataset.haystack ?? '').includes(q);
+          let bodyHit = false;
+          let snippet = '';
+          if (!metaHit && bodyMap) {
+            const rawBody = bodyMap.get(li.dataset.id ?? '');
+            if (rawBody && rawBody.toLowerCase().includes(q)) {
+              bodyHit = true;
+              snippet = makeSnippet(rawBody, q);
+            }
+          }
+          queryOk = metaHit || bodyHit;
+          if (snippetEl) {
+            if (bodyHit && snippet) {
+              snippetEl.textContent = `${matchedBodyLabel}: ${snippet}`;
+              snippetEl.hidden = false;
+            } else {
+              snippetEl.hidden = true;
+              snippetEl.textContent = '';
+            }
+          }
+        } else if (snippetEl) {
+          snippetEl.hidden = true;
+          snippetEl.textContent = '';
+        }
+
+        const show = catOk && queryOk;
+        li.hidden = !show;
+        if (show) visible++;
+      }
+
+      if (countEl) {
+        countEl.textContent = `${showingLabel} ${visible} ${ofLabel} ${total}`;
+      }
+      if (emptyBox) {
+        emptyBox.hidden = visible > 0;
+      }
+    };
+
+    const ensureBodySearch = () => {
+      if (bodyMap) return;
+      loadBodyIndex().then((map) => {
+        bodyMap = map;
+        if (query.trim()) updateFilter();
+      });
+    };
+
+    catButtons.forEach((btn) => {
+      btn.addEventListener('click', () => {
+        activeCat = btn.dataset.archiveCat ?? 'all';
+        updateFilter();
+        syncUrl();
+      });
+    });
+
+    if (searchInput) {
+      searchInput.addEventListener('focus', ensureBodySearch, { once: true });
+      searchInput.addEventListener('input', () => {
+        query = searchInput.value;
+        ensureBodySearch();
+        updateFilter();
+        syncUrl();
+      });
+    }
+
+    const clearAll = () => {
+      activeCat = 'all';
+      query = '';
+      if (searchInput) {
+        searchInput.value = '';
+        searchInput.focus();
+      }
+      updateFilter();
+      syncUrl();
+    };
+
+    clearBtn?.addEventListener('click', () => {
+      query = '';
+      if (searchInput) {
+        searchInput.value = '';
+        searchInput.focus();
+      }
+      updateFilter();
+      syncUrl();
+    });
+
+    resetBtn?.addEventListener('click', clearAll);
+
+    if (query.trim()) {
+      ensureBodySearch();
+    }
+    updateFilter();
+  }
+
+  initArchiveFilters();
+  document.addEventListener('astro:page-load', initArchiveFilters);
+</script>
+
+<style>
+  .archive-page {
+    padding-bottom: clamp(3rem, 6vw, 5rem);
+  }
+
+  .archive-head {
+    padding-block: clamp(2rem, 4vw, 3.25rem) clamp(1.75rem, 3vw, 2.5rem);
+    border-bottom: 1px solid var(--color-rule);
+    display: flex;
+    flex-direction: column;
+    gap: 0.95rem;
+  }
+
+  .archive-head__bar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem 1rem;
+    padding-bottom: 1rem;
+    border-bottom: 1px solid var(--color-rule);
+  }
+
+  .archive-head__links {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.6rem;
+  }
+
+  .archive-head__sep {
+    color: var(--color-rule-strong);
+  }
+
+  .archive-head__count {
+    color: var(--color-ink-tertiary);
+  }
+
+  .archive-head__title {
+    max-width: 18ch;
+  }
+
+  .archive-head__lead {
+    font-size: var(--text-base);
+    max-width: 66ch;
+  }
+
+  /* Controls */
+  .archive-controls {
+    padding-block: 1.25rem;
+    border-bottom: 1px solid var(--color-rule);
+    display: flex;
+    flex-direction: column;
+    gap: 0.9rem;
+  }
+
+  .archive-search-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem 1.25rem;
+  }
+
+  .archive-search-wrap {
+    position: relative;
+    display: flex;
+    align-items: center;
+    flex: 1 1 20rem;
+    max-width: 34rem;
+    border: 1px solid var(--color-rule-strong);
+    background-color: var(--color-bg-subtle);
+    transition: border-color var(--duration-fast) var(--ease-editorial);
+  }
+
+  .archive-search-wrap:focus-within {
+    border-color: var(--color-accent);
+    background-color: var(--color-bg);
+  }
+
+  .archive-search-icon {
+    position: absolute;
+    left: 0.85rem;
+    color: var(--color-ink-tertiary);
+    pointer-events: none;
+  }
+
+  .archive-search-input {
+    width: 100%;
+    padding: 0.6rem 4rem 0.6rem 2.45rem;
+    border: 0;
+    background: transparent;
+    font-size: var(--text-sm);
+    color: var(--color-ink);
+    outline: none;
+  }
+
+  .archive-search-input::placeholder {
+    color: var(--color-ink-tertiary);
+  }
+
+  .archive-search-input::-webkit-search-cancel-button {
+    display: none;
+  }
+
+  .archive-clear-btn {
+    position: absolute;
+    right: 0.55rem;
+    padding: 0.2rem 0.45rem;
+    border: 1px solid var(--color-rule);
+    background-color: var(--color-bg);
+    color: var(--color-ink-secondary);
+    font-size: var(--text-2xs);
+  }
+
+  .archive-clear-btn:hover {
+    border-color: var(--color-accent);
+    color: var(--color-accent);
+  }
+
+  .archive-match-count {
+    color: var(--color-ink-tertiary);
+    white-space: nowrap;
+  }
+
+  .archive-filters {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.4rem;
+  }
+
+  .filter-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.45rem;
+    padding: 0.32rem 0.65rem;
+    border: 1px solid var(--color-rule);
+    background-color: transparent;
+    font-family: var(--font-mono);
+    font-size: var(--text-2xs);
+    color: var(--color-ink-secondary);
+    transition:
+      border-color var(--duration-fast) var(--ease-editorial),
+      background-color var(--duration-fast) var(--ease-editorial),
+      color var(--duration-fast) var(--ease-editorial);
+  }
+
+  .filter-pill:hover {
+    border-color: var(--color-accent-border);
+    color: var(--color-accent);
+  }
+
+  .filter-pill.is-active {
+    border-color: var(--color-accent);
+    background-color: var(--color-accent);
+    color: var(--color-ink-on-accent);
+  }
+
+  .filter-pill__count {
+    opacity: 0.72;
+    font-variant-numeric: tabular-nums;
+  }
+
+  /* Ledger Rows */
+  .archive-list {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+  }
+
+  .archive-row {
+    border-bottom: 1px solid var(--color-rule);
+  }
+
+  .archive-row__link {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0.45rem 1.5rem;
+    padding: 1.05rem 0.35rem;
+    text-decoration: none;
+    transition: background-color var(--duration-fast) var(--ease-editorial);
+  }
+
+  @media (min-width: 54rem) {
+    .archive-row__link {
+      grid-template-columns: 12.5rem minmax(0, 1fr) auto;
+      align-items: baseline;
+    }
+  }
+
+  .archive-row__link:hover {
+    background-color: var(--color-accent-subtle);
+  }
+
+  .archive-row__link:hover .archive-row__title {
+    color: var(--color-accent);
+  }
+
+  .archive-row__meta {
+    display: flex;
+    flex-direction: column;
+    gap: 0.25rem;
+  }
+
+  .archive-row__date {
+    color: var(--color-ink-secondary);
+  }
+
+  .archive-row__badges {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.2rem 0.5rem;
+  }
+
+  .archive-row__cat {
+    font-size: var(--text-2xs);
+  }
+
+  .archive-row__course {
+    font-size: var(--text-2xs);
+    color: var(--color-ink-tertiary);
+  }
+
+  .archive-row__body {
+    display: flex;
+    flex-direction: column;
+    gap: 0.25rem;
+    min-width: 0;
+  }
+
+  .archive-row__title {
+    font-family: var(--font-serif);
+    font-optical-sizing: auto;
+    font-weight: 400;
+    font-size: 1.18rem;
+    line-height: 1.26;
+    color: var(--color-ink);
+    transition: color var(--duration-fast) var(--ease-editorial);
+  }
+
+  .archive-row__summary {
+    font-size: var(--text-sm);
+    color: var(--color-ink-secondary);
+    line-height: 1.56;
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+  }
+
+  .archive-row__snippet {
+    margin-top: 0.2rem;
+    padding: 0.35rem 0.6rem;
+    border-left: 2px solid var(--color-accent);
+    background-color: var(--color-bg-subtle);
+    font-family: var(--font-mono);
+    font-size: var(--text-2xs);
+    color: var(--color-ink-secondary);
+    line-height: 1.5;
+  }
+
+  .archive-row__cta {
+    color: var(--color-accent);
+    white-space: nowrap;
+  }
+
+  .archive-empty {
+    margin-top: 1.5rem;
+    padding: 2.5rem 1.25rem;
+    background-color: var(--color-bg-subtle);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 1rem;
+    text-align: center;
+  }
+
+  .archive-empty__text {
+    color: var(--color-ink-secondary);
+  }
+</style>

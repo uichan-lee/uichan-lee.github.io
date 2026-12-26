@@ -164,15 +164,15 @@ const countStr = String(articles.length).padStart(2, '0');
       )
     }
 
-    <!-- Quiet Archive Companion Note -->
+    <!-- Quiet Archive Companion Link -->
     <section class="section-band writing-archive-note">
-      <div class="archive-banner rule-box" aria-disabled="true">
+      <a href={localePath(lang, '/archive/')} class="archive-banner rule-box">
         <div class="archive-banner__left">
           <p class="eyebrow">{t('archiveRowEyebrow')}</p>
           <p class="archive-banner__title">{t('archiveRowTitle')}</p>
         </div>
-        <span class="tag-chip">{t('archiveRowPending')}</span>
-      </div>
+        <span class="tag-chip tag-chip--accent">{t('archiveRowPending')}</span>
+      </a>
     </section>
   </div>
 </BaseLayout>
@@ -385,6 +385,15 @@ const countStr = String(articles.length).padStart(2, '0');
     gap: 0.75rem 1.5rem;
     padding: 1.1rem 1.25rem;
     background-color: var(--color-bg-subtle);
+    text-decoration: none;
+    transition:
+      border-color var(--duration-fast) var(--ease-editorial),
+      background-color var(--duration-fast) var(--ease-editorial);
+  }
+
+  .archive-banner:hover {
+    border-color: var(--color-accent-border);
+    background-color: var(--color-accent-subtle);
   }
 
   .archive-banner__left {
@@ -396,5 +405,10 @@ const countStr = String(articles.length).padStart(2, '0');
   .archive-banner__title {
     font-size: var(--text-base);
     color: var(--color-ink-secondary);
+    transition: color var(--duration-fast) var(--ease-editorial);
+  }
+
+  .archive-banner:hover .archive-banner__title {
+    color: var(--color-ink);
   }
 </style>

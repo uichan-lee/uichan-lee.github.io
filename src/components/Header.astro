@@ -56,6 +56,30 @@ const navItems = [
       <span class="site-header__divider" aria-hidden="true"></span>
 
       <div class="site-controls">
+        <button
+          type="button"
+          class="control-btn control-btn--cmdk"
+          data-cmdk-trigger
+          aria-label={t('cmdKHint')}
+          title={`${t('cmdKHint')} (⌘K / Ctrl+K)`}
+        >
+          <svg
+            width="13"
+            height="13"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="1.8"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            aria-hidden="true"
+          >
+            <circle cx="11" cy="11" r="7" />
+            <line x1="20" y1="20" x2="16.2" y2="16.2" />
+          </svg>
+          <span class="cmdk-trigger-label">⌘K</span>
+        </button>
+
         <a
           href={altHref}
           hreflang={altLang}
@@ -180,6 +204,14 @@ const navItems = [
 
 <script>
   function bindMobileNav() {
+    const cmdkBtn = document.querySelector<HTMLButtonElement>('[data-cmdk-trigger]');
+    if (cmdkBtn && cmdkBtn.dataset.bound !== 'true') {
+      cmdkBtn.dataset.bound = 'true';
+      cmdkBtn.addEventListener('click', () => {
+        window.dispatchEvent(new CustomEvent('open-cmdk'));
+      });
+    }
+
     const toggle = document.querySelector<HTMLButtonElement>('[data-nav-toggle]');
     const drawer = document.querySelector<HTMLElement>('[data-nav-drawer]');
     if (!toggle || !drawer || toggle.dataset.bound === 'true') return;
@@ -379,6 +411,27 @@ const navItems = [
     font-size: var(--text-2xs);
     font-weight: 500;
     letter-spacing: 0.06em;
+  }
+
+  .control-btn--cmdk {
+    gap: 0.35rem;
+    padding-inline: 0.45rem;
+    font-family: var(--font-mono);
+    font-size: var(--text-2xs);
+    letter-spacing: 0.04em;
+  }
+
+  .cmdk-trigger-label {
+    display: none;
+  }
+
+  @media (min-width: 40rem) {
+    .control-btn--cmdk {
+      padding-inline: 0.55rem;
+    }
+    .cmdk-trigger-label {
+      display: inline;
+    }
   }
 
   /* Pure CSS theme icon swap — zero flash across reloads & ClientRouter swaps */

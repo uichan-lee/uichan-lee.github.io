@@ -6,6 +6,7 @@ import '@/styles/grid.css';
 import '@/styles/global.css';
 import Header from '@/components/Header.astro';
 import Footer from '@/components/Footer.astro';
+import CommandPalette from '@/components/CommandPalette';
 import {
   DEFAULT_LOCALE,
   SITE_META,
@@ -105,6 +106,12 @@ const faviconSvg =
 
     <meta id="meta-theme-color" name="theme-color" content="#F6F4EF" />
     <link rel="icon" type="image/svg+xml" href={faviconSvg} />
+    <link
+      rel="alternate"
+      type="application/rss+xml"
+      title={`${SITE_META.author} — RSS Feed`}
+      href="/feed.xml"
+    />
 
     <!-- Open Graph / Twitter -->
     <meta property="og:type" content={ogType} />
@@ -258,6 +265,7 @@ const faviconSvg =
       <slot />
     </main>
     <Footer lang={lang} />
+    <CommandPalette client:idle transition:persist="cmdk" />
     <script
       is:inline
       data-goatcounter={SITE_META.goatCounterEndpoint}
