@@ -50,7 +50,7 @@ const statusCells = [
         </a>
         <a
           href={SITE_META.githubUrl}
-          class="btn-hairline"
+          class="btn-hairline hero__action--desktop-only"
           target="_blank"
           rel="noopener noreferrer"
         >
@@ -76,9 +76,11 @@ const statusCells = [
       </dl>
     </div>
 
-    <!-- Right Column: Flow Ambient Frame + Editorial Portrait Plate -->
+    <!-- Right Column: Interactive Hero Lab + Editorial Portrait Plate -->
     <aside class="col-12 lg-col-5 hero__aside">
-      <HeroMediaFrame lang={lang} />
+      <div class="hero__media-wrap">
+        <HeroMediaFrame lang={lang} />
+      </div>
 
       <div class="portrait-plate">
         <div class="portrait-plate__photo-wrap">
@@ -239,5 +241,74 @@ const statusCells = [
     align-items: center;
     gap: 0.45rem;
     margin-top: 0.15rem;
+  }
+  /* Mobile layout (< 64rem):
+     Eyebrow -> H1 -> Portrait Plate -> Intro Bio -> Actions -> 2x2 Status -> HeroMediaFrame (right above 01 Selected Work) */
+  @media (max-width: 63.99rem) {
+    .hero {
+      padding-block: 1.75rem 2.25rem;
+    }
+
+    .hero__grid {
+      display: flex;
+      flex-direction: column;
+      gap: 1.15rem;
+    }
+
+    .hero__main,
+    .hero__aside {
+      display: contents;
+    }
+
+    .hero__eyebrow {
+      order: 1;
+      margin-bottom: -0.4rem;
+    }
+
+    .hero__title {
+      order: 2;
+      max-width: 18ch;
+    }
+
+    .portrait-plate {
+      order: 3;
+      border-top: 1px solid var(--color-rule);
+      padding: 0.75rem 0.85rem;
+    }
+
+    .hero__lead {
+      order: 4;
+      font-size: var(--text-base);
+    }
+
+    .hero__actions {
+      order: 5;
+      padding-top: 0;
+    }
+
+    .hero__action--desktop-only {
+      display: none;
+    }
+
+    .hero__status {
+      order: 6;
+      margin-top: 0.15rem;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .hero__status-cell {
+      padding: 0.65rem 0.75rem;
+    }
+
+    .hero__media-wrap {
+      order: 7;
+      margin-top: 0.4rem;
+    }
+  }
+
+  @media (max-width: 24rem) {
+    .hero__status {
+      grid-template-columns: minmax(0, 1fr);
+    }
   }
 </style>

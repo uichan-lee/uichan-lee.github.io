@@ -90,6 +90,18 @@
   gap: 0.5rem;
 }
 
+@media (max-width: 56.24rem) {
+  .section-band {
+    border-top: 2px solid var(--color-ink);
+    padding-top: 2.25rem;
+  }
+
+  .section-band__rail {
+    padding-bottom: 1rem;
+    border-bottom: 1px solid var(--color-rule);
+  }
+}
+
 @media (min-width: 56.25rem) {
   .section-band__rail {
     position: sticky;

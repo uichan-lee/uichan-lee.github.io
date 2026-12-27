@@ -61,8 +61,22 @@ const t = useTranslations(lang);
               </div>
 
               {project.labId && (
-                <div class="work-plate__lab">
-                  <ProjectLabRenderer labId={project.labId} lang={lang} />
+                <div class="work-plate__lab" data-mobile-lab data-expanded="false">
+                  <button
+                    type="button"
+                    class="work-plate__lab-toggle"
+                    data-lab-toggle
+                    aria-expanded="false"
+                  >
+                    <span class="work-plate__lab-toggle-text">
+                      <span class="eyebrow eyebrow--accent">INTERACTIVE LAB</span>
+                      <span class="work-plate__lab-toggle-hint">Tap to explore</span>
+                    </span>
+                    <span class="work-plate__lab-toggle-icon" aria-hidden="true"></span>
+                  </button>
+                  <div class="work-plate__lab-body">
+                    <ProjectLabRenderer labId={project.labId} lang={lang} />
+                  </div>
                 </div>
               )}
 
@@ -171,6 +185,27 @@ const t = useTranslations(lang);
     </div>
   </div>
 </section>
+
+<script>
+  function bindMobileLabs() {
+    document.querySelectorAll<HTMLElement>('[data-mobile-lab]').forEach((wrap) => {
+      const btn = wrap.querySelector<HTMLButtonElement>('[data-lab-toggle]');
+      if (!btn || btn.dataset.bound === 'true') return;
+      btn.dataset.bound = 'true';
+
+      btn.addEventListener('click', () => {
+        const next = wrap.dataset.expanded !== 'true';
+        wrap.dataset.expanded = String(next);
+        btn.setAttribute('aria-expanded', String(next));
+        const hint = btn.querySelector<HTMLElement>('.work-plate__lab-toggle-hint');
+        if (hint) hint.textContent = next ? 'Tap to collapse' : 'Tap to explore';
+      });
+    });
+  }
+
+  bindMobileLabs();
+  document.addEventListener('astro:page-load', bindMobileLabs);
+</script>
 
 <style>
   .rail-heading {
@@ -290,6 +325,76 @@ const t = useTranslations(lang);
   .work-plate__lab {
     margin-top: 0.15rem;
     min-width: 0;
+  }
+
+  .work-plate__lab-toggle {
+    display: none;
+  }
+
+  @media (max-width: 47.99rem) {
+    .work-plate__tags :global(.tag-chip:nth-child(n + 5)) {
+      display: none;
+    }
+
+    .work-plate__lab-toggle {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.75rem;
+      width: 100%;
+      padding: 0.65rem 0.85rem;
+      border: 1px solid var(--color-rule-strong);
+      background-color: var(--color-bg-subtle);
+      color: var(--color-ink);
+      cursor: pointer;
+      text-align: left;
+      transition:
+        border-color var(--duration-fast) var(--ease-editorial),
+        background-color var(--duration-fast) var(--ease-editorial);
+    }
+
+    .work-plate__lab-toggle:hover,
+    .work-plate__lab[data-expanded='true'] .work-plate__lab-toggle {
+      border-color: var(--color-accent);
+      background-color: var(--color-accent-subtle);
+    }
+
+    .work-plate__lab-toggle-text {
+      display: inline-flex;
+      flex-wrap: wrap;
+      align-items: baseline;
+      gap: 0.25rem 0.65rem;
+    }
+
+    .work-plate__lab-toggle-hint {
+      font-family: var(--font-mono);
+      font-size: var(--text-2xs);
+      color: var(--color-ink-secondary);
+    }
+
+    .work-plate__lab-toggle-icon {
+      font-family: var(--font-mono);
+      font-size: var(--text-sm);
+      color: var(--color-accent);
+      line-height: 1;
+    }
+
+    .work-plate__lab-toggle-icon::before {
+      content: '+';
+    }
+
+    .work-plate__lab[data-expanded='true'] .work-plate__lab-toggle-icon::before {
+      content: '−';
+    }
+
+    .work-plate__lab[data-expanded='false'] .work-plate__lab-body {
+      display: none;
+    }
+
+    .work-plate__lab[data-expanded='true'] .work-plate__lab-body {
+      display: block;
+      margin-top: 0.75rem;
+    }
   }
 
   .work-plate__foot {
