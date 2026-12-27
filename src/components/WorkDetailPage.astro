@@ -70,41 +70,74 @@ const workJsonLd = {
         </span>
       </div>
 
-      <p class="eyebrow eyebrow--accent">{project.category}</p>
-      <h1 class="case-head__title">{project.title}</h1>
-      <p class="prose case-head__lead">{project.summary}</p>
+      <div class:list={['case-head__hero', project.poster && 'case-head__hero--with-poster']}>
+        <div class="case-head__intro">
+          <p class="eyebrow eyebrow--accent">{project.category}</p>
+          <h1 class="case-head__title">{project.title}</h1>
+          <p class="prose case-head__lead">{project.summary}</p>
 
-      <div class="case-head__actions">
+          <div class="case-head__actions">
+            {
+              project.links.code ? (
+                <a
+                  href={project.links.code}
+                  class="btn-accent"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                >
+                  <span>{t('viewCode')}</span>
+                  <span aria-hidden="true">↗</span>
+                </a>
+              ) : (
+                project.links.codePrivate && (
+                  <span class="btn-hairline btn-hairline--muted" aria-disabled="true">
+                    <span>{t('codePrivateSoon')}</span>
+                  </span>
+                )
+              )
+            }
+            {
+              project.links.demo && (
+                <a
+                  href={project.links.demo}
+                  class="btn-hairline"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                >
+                  <span>{project.links.demoLabel ?? t('viewDemo')}</span>
+                  <span aria-hidden="true">↗</span>
+                </a>
+              )
+            }
+          </div>
+        </div>
+
         {
-          project.links.code ? (
-            <a
-              href={project.links.code}
-              class="btn-accent"
-              target="_blank"
-              rel="noopener noreferrer"
-            >
-              <span>{t('viewCode')}</span>
-              <span aria-hidden="true">↗</span>
-            </a>
-          ) : (
-            project.links.codePrivate && (
-              <span class="btn-hairline btn-hairline--muted" aria-disabled="true">
-                <span>{t('codePrivateSoon')}</span>
-              </span>
-            )
-          )
-        }
-        {
-          project.links.demo && (
-            <a
-              href={project.links.demo}
-              class="btn-hairline"
-              target="_blank"
-              rel="noopener noreferrer"
-            >
-              <span>{project.links.demoLabel ?? t('viewDemo')}</span>
-              <span aria-hidden="true">↗</span>
-            </a>
+          project.poster && (
+            <figure class="case-poster">
+              <a
+                href={project.poster.pdf}
+                class="case-poster__link"
+                target="_blank"
+                rel="noopener noreferrer"
+                aria-label={`${project.poster.caption ?? project.poster.alt} (opens PDF in new tab)`}
+              >
+                <div class="case-poster__frame">
+                  <img
+                    src={project.poster.image}
+                    alt={project.poster.alt}
+                    width={project.poster.width}
+                    height={project.poster.height}
+                    loading="eager"
+                    decoding="async"
+                  />
+                </div>
+                <span class="case-poster__meta">
+                  <span>{project.poster.caption ?? 'Poster (PDF)'}</span>
+                  <span aria-hidden="true">↗</span>
+                </span>
+              </a>
+            </figure>
           )
         }
       </div>
@@ -305,6 +338,89 @@ const workJsonLd = {
 
   .case-head__crumb {
     color: var(--color-ink-tertiary);
+  }
+
+  .case-head__hero {
+    display: flex;
+    flex-direction: column;
+  }
+
+  .case-head__intro {
+    display: flex;
+    flex-direction: column;
+    gap: 1.1rem;
+    min-width: 0;
+  }
+
+  .case-head__hero--with-poster {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) clamp(12.5rem, 20vw, 15.5rem);
+    gap: 1.75rem clamp(1.75rem, 4vw, 3.5rem);
+    align-items: center;
+  }
+
+  .case-poster {
+    margin: 0;
+    width: 100%;
+    justify-self: end;
+  }
+
+  .case-poster__link {
+    display: block;
+    border: 1px solid var(--color-rule-strong);
+    background-color: var(--color-bg-subtle);
+    text-decoration: none;
+    transition:
+      border-color var(--duration-fast) var(--ease-editorial),
+      background-color var(--duration-fast) var(--ease-editorial);
+  }
+
+  .case-poster__link:hover,
+  .case-poster__link:focus-visible {
+    border-color: var(--color-accent);
+    background-color: var(--color-accent-subtle);
+  }
+
+  .case-poster__frame {
+    background-color: #ffffff;
+    overflow: hidden;
+  }
+
+  .case-poster__frame img {
+    width: 100%;
+    height: auto;
+    aspect-ratio: 2 / 3;
+    object-fit: cover;
+  }
+
+  .case-poster__meta {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem;
+    padding: 0.45rem 0.65rem;
+    border-top: 1px solid var(--color-rule);
+    font-family: var(--font-mono);
+    font-size: var(--text-2xs);
+    color: var(--color-ink-secondary);
+    white-space: nowrap;
+    transition: color var(--duration-fast) var(--ease-editorial);
+  }
+
+  .case-poster__link:hover .case-poster__meta,
+  .case-poster__link:focus-visible .case-poster__meta {
+    color: var(--color-accent);
+  }
+
+  @media (max-width: 52rem) {
+    .case-head__hero--with-poster {
+      grid-template-columns: minmax(0, 1fr);
+    }
+
+    .case-poster {
+      max-width: 15.5rem;
+      justify-self: start;
+    }
   }
 
   .case-head__title {

@@ -22,6 +22,15 @@ export interface ProjectCaseStudy {
   codeSnippet?: ProjectCodeSnippet;
 }
 
+export interface ProjectPoster {
+  image: string;
+  pdf: string;
+  alt: string;
+  width: number;
+  height: number;
+  caption?: string;
+}
+
 export interface Project {
   slug: string;
   index: string;
@@ -34,6 +43,7 @@ export interface Project {
   tags: string[];
   featured: boolean;
   labId?: LabId;
+  poster?: ProjectPoster;
   metric: ProjectMetric;
   secondaryMetrics: ProjectMetric[];
   links: {
@@ -137,6 +147,14 @@ export const PROJECTS: Project[] = [
       code: 'https://github.com/uichan-lee/dd-staffing',
       demo: '/assets/dd-staffing-poster.pdf',
       demoLabel: 'Research Poster (PDF)',
+    },
+    poster: {
+      image: '/assets/dd-staffing-poster.webp',
+      pdf: '/assets/dd-staffing-poster.pdf',
+      alt: 'Research poster: Does Human Capital Matter? Analysis of the Impact of Dedicated Staff on Environmental and Climate Action in Schools',
+      width: 960,
+      height: 1440,
+      caption: 'Poster · 24×36 PDF',
     },
     caseStudy: {
       problem: [
