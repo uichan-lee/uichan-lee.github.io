@@ -41,8 +41,6 @@ const navItems = [
   <div class="swiss-container site-header__inner">
     <a href={homeHref} class="site-brand" aria-label={SITE_META.author}>
       <span class="site-brand__name">{SITE_META.author}</span>
-      <span class="site-brand__sep" aria-hidden="true">/</span>
-      <span class="site-brand__meta">{t('brandMeta')}</span>
     </a>
 
     <div class="site-header__right">
@@ -298,28 +296,6 @@ const navItems = [
     font-weight: 500;
     letter-spacing: -0.015em;
     color: var(--color-ink);
-  }
-
-  .site-brand__sep {
-    color: var(--color-rule-strong);
-    font-family: var(--font-mono);
-    font-size: var(--text-xs);
-    display: none;
-  }
-
-  .site-brand__meta {
-    font-family: var(--font-mono);
-    font-size: var(--text-2xs);
-    letter-spacing: 0.08em;
-    color: var(--color-ink-tertiary);
-    display: none;
-  }
-
-  @media (min-width: 40rem) {
-    .site-brand__sep,
-    .site-brand__meta {
-      display: inline;
-    }
   }
 
   .site-header__right {

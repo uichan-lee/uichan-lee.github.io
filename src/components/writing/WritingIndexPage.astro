@@ -8,6 +8,13 @@ import {
   getArticleSlug,
   getPublishedArticles,
 } from '@/lib/articles';
+import {
+  estimateArchiveReadingTime,
+  formatSourceCourses,
+  getArchiveNoteUrl,
+  getArchiveSummary,
+  getFeaturedArchiveNotes,
+} from '@/lib/archive';
 import { SITE_META, localePath, useTranslations, type Locale } from '@/i18n';
 
 interface Props {
@@ -18,10 +25,13 @@ const { lang } = Astro.props;
 const t = useTranslations(lang);
 const articles = await getPublishedArticles();
 const [leadArticle, ...restArticles] = articles;
+const featuredNotes = articles.length === 0 ? await getFeaturedArchiveNotes() : [];
 
 const pageTitle = `${t('navWriting')} — ${SITE_META.author}`;
 const pageDescription = t('writingIndexDesc');
-const countStr = String(articles.length).padStart(2, '0');
+const itemCount = articles.length > 0 ? articles.length : featuredNotes.length;
+const countStr = String(itemCount).padStart(2, '0');
+const countLabel = articles.length > 0 ? t('writingCountLabel') : 'SELECTED NOTES';
 ---
 
 <BaseLayout title={pageTitle} description={pageDescription} lang={lang}>
@@ -33,7 +43,7 @@ const countStr = String(articles.length).padStart(2, '0');
           ← {t('backToHome')}
         </a>
         <span class="mono-meta writing-head__count">
-          {countStr} {t('writingCountLabel')}
+          {countStr} {countLabel}
         </span>
       </div>
 
@@ -150,6 +160,48 @@ const countStr = String(articles.length).padStart(2, '0');
                       <div class="index-item__body">
                         <h3 class="index-item__title">{article.data.title}</h3>
                         <p class="index-item__summary">{article.data.summary}</p>
+                      </div>
+                      <span class="mono-meta index-item__cta">
+                        {formatReadingTime(readMins, lang)} →
+                      </span>
+                    </a>
+                  </li>
+                );
+              })}
+            </ul>
+          </div>
+        </section>
+      )
+    }
+
+    <!-- Selected Technical Notes (when no standalone long-form essays are published yet) -->
+    {
+      featuredNotes.length > 0 && (
+        <section class="section-band">
+          <div class="section-band__grid">
+            <div class="section-band__rail">
+              <p class="eyebrow eyebrow--accent">SELECTED NOTES</p>
+              <h2 class="rail-heading">Deep Learning &amp; LLMs</h2>
+            </div>
+
+            <ul class="index-list">
+              {featuredNotes.map((note, idx) => {
+                const href = getArchiveNoteUrl(note.data.legacySlug);
+                const readMins = estimateArchiveReadingTime(note);
+                const courseLabel = formatSourceCourses(note) || 'ML / Deep Learning';
+                return (
+                  <li class="index-item">
+                    <a href={href} class="index-item__link">
+                      <div class="index-item__left">
+                        <span class="mono-meta">{String(idx + 1).padStart(2, '0')}</span>
+                        <time class="mono-meta" datetime={note.data.date.toISOString()}>
+                          {formatArticleDate(note.data.date, lang)}
+                        </time>
+                        <span class="eyebrow">{courseLabel}</span>
+                      </div>
+                      <div class="index-item__body">
+                        <h3 class="index-item__title">{note.data.title}</h3>
+                        <p class="index-item__summary">{getArchiveSummary(note, 190)}</p>
                       </div>
                       <span class="mono-meta index-item__cta">
                         {formatReadingTime(readMins, lang)} →

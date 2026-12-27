@@ -249,22 +249,22 @@ const html = `<!doctype html>
           <span class="dot"></span>
           <span>UICHAN LEE // PORTFOLIO &amp; RESEARCH JOURNAL</span>
         </div>
-        <div class="topbar__right">UC BERKELEY · CDSS</div>
+        <div class="topbar__right">SEOUL · OPEN TO GLOBAL</div>
       </div>
 
       <div class="body">
         <div class="left">
           <div>
-            <div class="eyebrow">DATA SCIENCE · DEC 2026</div>
+            <div class="eyebrow">MACHINE LEARNING · AI SYSTEMS</div>
             <h1 class="name">Uichan Lee</h1>
             <p class="tagline">
-              Statistical modeling, <em>causal inference</em>, and agentic systems.
+              LLMs, <em>machine learning</em>, and agentic systems.
             </p>
           </div>
           <div class="pillars">
-            <span class="chip">Quantitative Signals</span>
-            <span class="chip">Causal Inference</span>
-            <span class="chip">Multi-Agent A2A</span>
+            <span class="chip">Machine Learning</span>
+            <span class="chip">LLMs &amp; Fine-Tuning</span>
+            <span class="chip">Agentic Systems</span>
           </div>
         </div>
 

@@ -16,7 +16,7 @@ export const EXPERIENCES: Experience[] = [
   {
     id: 'samsung-ds-2027',
     type: 'work',
-    title: 'Engineer (Role TBD)',
+    title: 'Semiconductor Engineer',
     org: 'Samsung Electronics DS · Memory Business',
     period: 'Spring 2027 –',
     location: 'Hwaseong, South Korea',

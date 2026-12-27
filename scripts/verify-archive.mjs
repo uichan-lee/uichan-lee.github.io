@@ -242,7 +242,6 @@ function checkSearchIndex(expectedArchiveCount) {
     if (item.type in byType) byType[item.type]++;
   }
   if (byType.project !== 6) fail(`search-index.json expected 6 projects, found ${byType.project}`);
-  if (byType.article < 1) fail(`search-index.json expected >= 1 article, found ${byType.article}`);
   if (byType.archive !== expectedArchiveCount) {
     fail(`search-index.json expected ${expectedArchiveCount} archive notes, found ${byType.archive}`);
   }

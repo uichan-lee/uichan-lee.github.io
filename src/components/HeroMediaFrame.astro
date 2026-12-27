@@ -1,239 +1,742 @@
 ---
+import katex from 'katex';
+import 'katex/dist/katex.min.css';
 import type { Locale } from '@/i18n';
 
 interface Props {
   lang?: Locale;
 }
+
+const renderTex = (tex: string) =>
+  katex.renderToString(tex, {
+    displayMode: false,
+    throwOnError: false,
+    strict: false,
+  });
+
+const softmaxFormula = renderTex(
+  String.raw`P(w_i) = \frac{\exp(z_i / T)}{\sum_j \exp(z_j / T)}`,
+);
+const attentionFormula = renderTex(
+  String.raw`\operatorname{Attn}(Q, K, V) = \operatorname{softmax}\!\left(\frac{QK^{\top}}{\sqrt{d_k}} + M\right)V`,
+);
+const waferFormula = renderTex(
+  String.raw`P(y = k \mid W) = \operatorname{softmax}\!\big(f_{\theta}(W)\big)_k`,
+);
 ---
 
-<figure class="hero-media" data-hero-bayes>
-  <div class="hero-media__stage">
+<figure class="hero-media" data-hero-lab>
+  <!-- 3-Mode Interactive Study Switcher -->
+  <div class="hero-lab-tabs" role="tablist" aria-label="Hero interactive study">
+    <button type="button" role="tab" class="hero-lab-tab" data-lab-tab="softmax" aria-selected="true">
+      <span class="hero-lab-tab__idx">01</span> Softmax
+    </button>
+    <button type="button" role="tab" class="hero-lab-tab" data-lab-tab="attention" aria-selected="false">
+      <span class="hero-lab-tab__idx">02</span> Attention
+    </button>
+    <button type="button" role="tab" class="hero-lab-tab" data-lab-tab="wafer" aria-selected="false">
+      <span class="hero-lab-tab__idx">03</span> Wafer ML
+    </button>
+  </div>
+
+  <!-- ================================================================
+       PANEL 01: LLM Softmax Temperature & Next-Token Sampling
+       ================================================================ -->
+  <div class="hero-media__stage" data-lab-panel="softmax">
+    <div class="lab-header">
+      <span class="lab-header__kicker">NEXT-TOKEN DECODING</span>
+      <div class="lab-header__math" set:html={softmaxFormula} />
+    </div>
+
     <svg
-      class="bayes-svg"
-      viewBox="0 0 360 400"
+      class="lab-svg"
+      viewBox="0 0 360 326"
       role="img"
-      aria-label="Interactive Bayesian posterior update showing prior N(0, 1) converging to posterior N(mu_n, sigma_n^2) as sample size n increases"
+      aria-label="Interactive LLM next-token softmax distribution controlled by temperature T"
     >
       <defs>
-        <pattern id="hero-bayes-grid" width="24" height="24" patternUnits="userSpaceOnUse">
-          <path
-            d="M 24 0 L 0 0 0 24"
-            fill="none"
-            stroke="var(--color-rule)"
-            stroke-width="0.6"
-            opacity="0.55"
-          />
+        <pattern id="hero-grid-softmax" width="24" height="24" patternUnits="userSpaceOnUse">
+          <path d="M 24 0 L 0 0 0 24" fill="none" stroke="var(--color-rule)" stroke-width="0.6" opacity="0.55" />
         </pattern>
-        <linearGradient id="hero-bayes-fill" x1="0" y1="0" x2="0" y2="1">
-          <stop offset="0%" stop-color="var(--color-accent)" stop-opacity="0.28" />
-          <stop offset="100%" stop-color="var(--color-accent)" stop-opacity="0.02" />
-        </linearGradient>
       </defs>
 
-      <!-- Subtle Swiss grid background -->
-      <rect x="0" y="0" width="360" height="400" fill="url(#hero-bayes-grid)" />
+      <rect x="0" y="0" width="360" height="326" fill="url(#hero-grid-softmax)" />
 
-      <!-- Top mathematical header -->
-      <text x="20" y="28" class="bayes-kicker">BAYESIAN CONJUGATE UPDATE</text>
-      <text x="20" y="45" class="bayes-formula">p(θ | x₁:ₙ) ∝ p(x₁:ₙ | θ) · p(θ)</text>
+      <!-- Prompt Context Pill -->
+      <rect x="20" y="14" width="320" height="24" fill="var(--color-bg)" stroke="var(--color-rule)" stroke-width="1" />
+      <text x="28" y="29" class="lab-prompt-prefix">PROMPT</text>
+      <text x="74" y="29" class="lab-prompt-text">"Attention lets models</text>
+      <text x="218" y="29" class="lab-prompt-cursor">_____"</text>
+
+      <!-- Vertical scale guides (x: 102 to 296 -> width 194 = 100%) -->
+      <g class="lab-guides">
+        <line x1="102" y1="50" x2="102" y2="222" stroke="var(--color-rule-strong)" stroke-width="1" />
+        <line x1="150.5" y1="50" x2="150.5" y2="222" stroke="var(--color-rule)" stroke-width="0.8" stroke-dasharray="2 3" />
+        <line x1="199" y1="50" x2="199" y2="222" stroke="var(--color-rule)" stroke-width="0.8" stroke-dasharray="2 3" />
+        <line x1="247.5" y1="50" x2="247.5" y2="222" stroke="var(--color-rule)" stroke-width="0.8" stroke-dasharray="2 3" />
+        <line x1="296" y1="50" x2="296" y2="222" stroke="var(--color-rule)" stroke-width="0.8" stroke-dasharray="2 3" />
+      </g>
+
+      <!-- Token bars container populated by script -->
+      <g data-softmax-bars></g>
+
+      <!-- Axis labels -->
+      <line x1="102" y1="222" x2="296" y2="222" stroke="var(--color-rule-strong)" stroke-width="1" />
+      <text x="102" y="236" class="lab-tick" text-anchor="middle">0%</text>
+      <text x="150.5" y="236" class="lab-tick" text-anchor="middle">25%</text>
+      <text x="199" y="236" class="lab-tick" text-anchor="middle">50%</text>
+      <text x="247.5" y="236" class="lab-tick" text-anchor="middle">75%</text>
+      <text x="296" y="236" class="lab-tick" text-anchor="middle">100%</text>
 
       <!-- Legend -->
-      <g transform="translate(20, 62)">
-        <line x1="0" y1="5" x2="14" y2="5" stroke="var(--color-ink-tertiary)" stroke-width="1.4" stroke-dasharray="3 3" />
-        <text x="19" y="8" class="bayes-legend">Prior N(0, 1²)</text>
-        <line x1="112" y1="5" x2="126" y2="5" stroke="var(--color-accent)" stroke-width="2" />
-        <text x="131" y="8" class="bayes-legend bayes-legend--accent">Posterior</text>
+      <g transform="translate(20, 258)">
+        <rect x="0" y="-6" width="8" height="8" fill="var(--color-accent)" />
+        <text x="13" y="1" class="lab-legend">Argmax</text>
+        <rect x="68" y="-6" width="8" height="8" fill="var(--chart-2)" opacity="0.8" />
+        <text x="81" y="1" class="lab-legend">Top-p (0.90)</text>
+        <rect x="160" y="-6" width="8" height="8" fill="var(--color-ink-tertiary)" opacity="0.45" />
+        <text x="173" y="1" class="lab-legend">Pruned tail</text>
       </g>
 
-      <!-- Plot area: x in [24, 336], baseline y = 278, top y = 94 -->
-      <!-- Zero prior mean guide -->
-      <line
-        x1="138"
-        y1="94"
-        x2="138"
-        y2="278"
-        stroke="var(--color-rule-strong)"
-        stroke-width="1"
-        stroke-dasharray="2 3"
-      />
-      <!-- True latent parameter theta* = 0.85 -->
-      <line
-        x1="212"
-        y1="94"
-        x2="212"
-        y2="278"
-        stroke="var(--chart-2)"
-        stroke-width="1"
-        stroke-dasharray="3 3"
-        opacity="0.85"
-      />
-      <text x="216" y="106" class="bayes-annot">θ* = 0.85</text>
-
-      <!-- 95% Credible Interval band (updated dynamically) -->
-      <rect
-        data-bayes-ci
-        x="164"
-        y="96"
-        width="88"
-        height="182"
-        fill="var(--color-accent)"
-        opacity="0.08"
-      />
-
-      <!-- Prior curve N(0, 1) -->
-      <path data-bayes-prior fill="none" stroke="var(--color-ink-tertiary)" stroke-width="1.35" stroke-dasharray="4 3" />
-
-      <!-- Posterior shaded area & stroke -->
-      <path data-bayes-area fill="url(#hero-bayes-fill)" />
-      <path data-bayes-post fill="none" stroke="var(--color-accent)" stroke-width="2.15" />
-
-      <!-- Posterior mean marker -->
-      <line
-        data-bayes-mean-line
-        x1="208"
-        y1="108"
-        x2="208"
-        y2="278"
-        stroke="var(--color-accent)"
-        stroke-width="1.15"
-      />
-      <circle data-bayes-mean-dot cx="208" cy="278" r="3.2" fill="var(--color-accent)" />
-
-      <!-- Baseline & ticks -->
-      <line x1="20" y1="278" x2="340" y2="278" stroke="var(--color-rule-strong)" stroke-width="1" />
-      <text x="51" y="294" class="bayes-tick" text-anchor="middle">-1.0</text>
-      <text x="138" y="294" class="bayes-tick" text-anchor="middle">0.0</text>
-      <text x="225" y="294" class="bayes-tick" text-anchor="middle">1.0</text>
-      <text x="312" y="294" class="bayes-tick" text-anchor="middle">2.0</text>
-
-      <!-- Live Telemetry Readout -->
-      <line x1="20" y1="312" x2="340" y2="312" stroke="var(--color-rule)" stroke-width="1" />
-      <g transform="translate(20, 332)">
-        <text x="0" y="0" class="bayes-metric-label">POSTERIOR MEAN</text>
-        <text x="0" y="18" class="bayes-metric-val" data-bayes-mu>μₙ = 0.78</text>
+      <!-- Telemetry Readout -->
+      <line x1="20" y1="276" x2="340" y2="276" stroke="var(--color-rule)" stroke-width="1" />
+      <g transform="translate(20, 294)">
+        <text x="0" y="0" class="lab-metric-label">ENTROPY H(P)</text>
+        <text x="0" y="17" class="lab-metric-val" data-sm-entropy>1.55 bits</text>
       </g>
-      <g transform="translate(132, 332)">
-        <text x="0" y="0" class="bayes-metric-label">POSTERIOR SD</text>
-        <text x="0" y="18" class="bayes-metric-val" data-bayes-sd>σₙ = 0.20</text>
+      <g transform="translate(136, 294)">
+        <text x="0" y="0" class="lab-metric-label">PERPLEXITY</text>
+        <text x="0" y="17" class="lab-metric-val" data-sm-ppl>2.93</text>
       </g>
-      <g transform="translate(236, 332)">
-        <text x="0" y="0" class="bayes-metric-label">95% CREDIBLE</text>
-        <text x="0" y="18" class="bayes-metric-val" data-bayes-ci-text>[0.39, 1.17]</text>
+      <g transform="translate(236, 294)">
+        <text x="0" y="0" class="lab-metric-label">NUCLEUS (P=.9)</text>
+        <text x="0" y="17" class="lab-metric-val" data-sm-topp>3 tokens</text>
       </g>
     </svg>
 
-    <div class="bayes-controls" role="group" aria-label="Sample size n">
-      <span class="bayes-controls__label">SAMPLES</span>
-      <div class="bayes-controls__chips">
-        <button type="button" class="bayes-chip" data-bayes-n="0" aria-pressed="false">n=0</button>
-        <button type="button" class="bayes-chip" data-bayes-n="6" aria-pressed="false">n=6</button>
-        <button type="button" class="bayes-chip" data-bayes-n="24" aria-pressed="true">n=24</button>
-        <button type="button" class="bayes-chip" data-bayes-n="96" aria-pressed="false">n=96</button>
+    <div class="lab-controls" role="group" aria-label="Sampling temperature">
+      <span class="lab-controls__label">TEMP</span>
+      <div class="lab-controls__chips">
+        <button type="button" class="lab-chip" data-sm-temp="0.2" aria-pressed="false">T=0.2</button>
+        <button type="button" class="lab-chip" data-sm-temp="0.7" aria-pressed="true">T=0.7</button>
+        <button type="button" class="lab-chip" data-sm-temp="1.2" aria-pressed="false">T=1.2</button>
+        <button type="button" class="lab-chip" data-sm-temp="2.0" aria-pressed="false">T=2.0</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ================================================================
+       PANEL 02: Causal Self-Attention Matrix
+       ================================================================ -->
+  <div class="hero-media__stage" data-lab-panel="attention" hidden>
+    <div class="lab-header">
+      <span class="lab-header__kicker">CAUSAL SELF-ATTENTION</span>
+      <div class="lab-header__math" set:html={attentionFormula} />
+    </div>
+
+    <svg
+      class="lab-svg"
+      viewBox="0 0 360 326"
+      role="img"
+      aria-label="Interactive causal self-attention weight matrix across transformer attention heads"
+    >
+      <defs>
+        <pattern id="hero-grid-attn" width="24" height="24" patternUnits="userSpaceOnUse">
+          <path d="M 24 0 L 0 0 0 24" fill="none" stroke="var(--color-rule)" stroke-width="0.6" opacity="0.55" />
+        </pattern>
+        <pattern id="causal-hatch" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+          <line x1="0" y1="0" x2="0" y2="6" stroke="var(--color-rule-strong)" stroke-width="0.8" opacity="0.5" />
+        </pattern>
+      </defs>
+
+      <rect x="0" y="0" width="360" height="326" fill="url(#hero-grid-attn)" />
+
+      <!-- Axis indicators -->
+      <text x="20" y="21" class="lab-axis-tag">QUERY (i)</text>
+      <text x="86" y="21" class="lab-axis-tag">KEY TOKENS (j) →</text>
+
+      <!-- Matrix container populated by script -->
+      <g data-attn-matrix></g>
+
+      <!-- Colorbar legend (generous spacing below row 6) -->
+      <g transform="translate(86, 256)">
+        <text x="0" y="6" class="lab-legend">0.0</text>
+        <rect x="22" y="-2" width="15" height="9" fill="var(--color-accent)" opacity="0.12" />
+        <rect x="37" y="-2" width="15" height="9" fill="var(--color-accent)" opacity="0.30" />
+        <rect x="52" y="-2" width="15" height="9" fill="var(--color-accent)" opacity="0.52" />
+        <rect x="67" y="-2" width="15" height="9" fill="var(--color-accent)" opacity="0.74" />
+        <rect x="82" y="-2" width="15" height="9" fill="var(--color-accent)" opacity="0.95" />
+        <text x="103" y="6" class="lab-legend">1.0</text>
+        <rect x="136" y="-2" width="12" height="9" fill="url(#causal-hatch)" stroke="var(--color-rule)" stroke-width="0.7" />
+        <text x="153" y="6" class="lab-legend">Masked (-∞)</text>
+      </g>
+
+      <!-- Telemetry Readout -->
+      <line x1="20" y1="276" x2="340" y2="276" stroke="var(--color-rule)" stroke-width="1" />
+      <g transform="translate(20, 294)">
+        <text x="0" y="0" class="lab-metric-label">QUERY TOKEN</text>
+        <text x="0" y="17" class="lab-metric-val" data-attn-query>"well"</text>
+      </g>
+      <g transform="translate(126, 294)">
+        <text x="0" y="0" class="lab-metric-label">TOP ATTENDED KEY</text>
+        <text x="0" y="17" class="lab-metric-val" data-attn-top>"scale" (0.46)</text>
+      </g>
+      <g transform="translate(250, 294)">
+        <text x="0" y="0" class="lab-metric-label">ROW ENTROPY</text>
+        <text x="0" y="17" class="lab-metric-val" data-attn-ent>1.89 bits</text>
+      </g>
+    </svg>
+
+    <div class="lab-controls" role="group" aria-label="Attention head">
+      <span class="lab-controls__label">HEAD</span>
+      <div class="lab-controls__chips">
+        <button type="button" class="lab-chip" data-attn-head="syntax" aria-pressed="true">H1 Syntax</button>
+        <button type="button" class="lab-chip" data-attn-head="local" aria-pressed="false">H2 Local</button>
+        <button type="button" class="lab-chip" data-attn-head="anchor" aria-pressed="false">H3 Sink</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ================================================================
+       PANEL 03: Wafer Map Defect Pattern & Yield Classifier
+       ================================================================ -->
+  <div class="hero-media__stage" data-lab-panel="wafer" hidden>
+    <div class="lab-header">
+      <span class="lab-header__kicker">WAFER DEFECT CLASSIFICATION</span>
+      <div class="lab-header__math" set:html={waferFormula} />
+    </div>
+
+    <svg
+      class="lab-svg"
+      viewBox="0 0 360 326"
+      role="img"
+      aria-label="Interactive semiconductor wafer map defect pattern and ML yield classifier"
+    >
+      <defs>
+        <pattern id="hero-grid-wafer" width="24" height="24" patternUnits="userSpaceOnUse">
+          <path d="M 24 0 L 0 0 0 24" fill="none" stroke="var(--color-rule)" stroke-width="0.6" opacity="0.55" />
+        </pattern>
+      </defs>
+
+      <rect x="0" y="0" width="360" height="326" fill="url(#hero-grid-wafer)" />
+
+      <!-- Circular Wafer Frame (centered at 180, 128, r = 104) -->
+      <circle cx="180" cy="128" r="107" fill="var(--color-bg)" stroke="var(--color-rule-strong)" stroke-width="1.2" />
+      <!-- Wafer alignment notch at bottom -->
+      <path d="M 173 234.8 L 180 228.5 L 187 234.8" fill="var(--color-bg-subtle)" stroke="var(--color-rule-strong)" stroke-width="1.1" />
+
+      <!-- Die grid populated by script -->
+      <g data-wafer-dies></g>
+
+      <!-- Subtle radial crosshair guides -->
+      <line x1="64" y1="128" x2="72" y2="128" stroke="var(--color-rule-strong)" stroke-width="1" />
+      <line x1="288" y1="128" x2="296" y2="128" stroke="var(--color-rule-strong)" stroke-width="1" />
+      <line x1="180" y1="12" x2="180" y2="20" stroke="var(--color-rule-strong)" stroke-width="1" />
+
+      <!-- Legend -->
+      <g transform="translate(68, 258)">
+        <rect x="0" y="-6" width="8" height="8" fill="var(--color-bg)" stroke="var(--color-rule-strong)" stroke-width="0.9" />
+        <text x="13" y="1" class="lab-legend">Pass die</text>
+        <rect x="74" y="-6" width="8" height="8" fill="var(--color-accent)" />
+        <text x="87" y="1" class="lab-legend">Spatial defect</text>
+        <rect x="172" y="-6" width="8" height="8" fill="var(--chart-2)" opacity="0.85" />
+        <text x="185" y="1" class="lab-legend">Random</text>
+      </g>
+
+      <!-- Telemetry Readout -->
+      <line x1="20" y1="276" x2="340" y2="276" stroke="var(--color-rule)" stroke-width="1" />
+      <g transform="translate(20, 294)">
+        <text x="0" y="0" class="lab-metric-label">DIE YIELD</text>
+        <text x="0" y="17" class="lab-metric-val" data-wf-yield>76.4%</text>
+      </g>
+      <g transform="translate(124, 294)">
+        <text x="0" y="0" class="lab-metric-label">CLASSIFIER PRED</text>
+        <text x="0" y="17" class="lab-metric-val" data-wf-pred>Edge-Ring</text>
+      </g>
+      <g transform="translate(248, 294)">
+        <text x="0" y="0" class="lab-metric-label">CONFIDENCE</text>
+        <text x="0" y="17" class="lab-metric-val" data-wf-conf>96.4%</text>
+      </g>
+    </svg>
+
+    <div class="lab-controls" role="group" aria-label="Wafer defect pattern">
+      <span class="lab-controls__label">PATTERN</span>
+      <div class="lab-controls__chips">
+        <button type="button" class="lab-chip" data-wf-pat="edge" aria-pressed="true">Edge</button>
+        <button type="button" class="lab-chip" data-wf-pat="center" aria-pressed="false">Center</button>
+        <button type="button" class="lab-chip" data-wf-pat="scratch" aria-pressed="false">Scratch</button>
+        <button type="button" class="lab-chip" data-wf-pat="clean" aria-pressed="false">Clean</button>
       </div>
     </div>
   </div>
 
   <figcaption class="hero-media__caption">
-    <span class="eyebrow">FIG. 00 // POSTERIOR SHRINKAGE</span>
+    <span class="eyebrow" data-lab-caption>FIG. 00 // SOFTMAX TEMPERATURE</span>
     <span class="mono-meta">INTERACTIVE · 0KB REACT</span>
   </figcaption>
 </figure>
 
 <script>
-  function initHeroBayes() {
-    const root = document.querySelector<HTMLElement>('[data-hero-bayes]');
+  const SVG_NS = 'http://www.w3.org/2000/svg';
+
+  function svgEl<K extends keyof SVGElementTagNameMap>(
+    tag: K,
+    attrs: Record<string, string | number>,
+    text?: string,
+  ): SVGElementTagNameMap[K] {
+    const el = document.createElementNS(SVG_NS, tag);
+    for (const [k, v] of Object.entries(attrs)) {
+      el.setAttribute(k, String(v));
+    }
+    if (text !== undefined) el.textContent = text;
+    return el;
+  }
+
+  function initHeroLab() {
+    const root = document.querySelector<HTMLElement>('[data-hero-lab]');
     if (!root || root.dataset.bound === 'true') return;
     root.dataset.bound = 'true';
 
-    const priorPath = root.querySelector<SVGPathElement>('[data-bayes-prior]');
-    const postPath = root.querySelector<SVGPathElement>('[data-bayes-post]');
-    const areaPath = root.querySelector<SVGPathElement>('[data-bayes-area]');
-    const ciRect = root.querySelector<SVGRectElement>('[data-bayes-ci]');
-    const meanLine = root.querySelector<SVGLineElement>('[data-bayes-mean-line]');
-    const meanDot = root.querySelector<SVGCircleElement>('[data-bayes-mean-dot]');
-    const muText = root.querySelector<SVGTextElement>('[data-bayes-mu]');
-    const sdText = root.querySelector<SVGTextElement>('[data-bayes-sd]');
-    const ciText = root.querySelector<SVGTextElement>('[data-bayes-ci-text]');
-    const chips = Array.from(root.querySelectorAll<HTMLButtonElement>('[data-bayes-n]'));
-
-    if (!priorPath || !postPath || !areaPath || !ciRect || !meanLine || !meanDot) return;
-
-    const xMin = -1.35;
-    const xMax = 2.35;
-    const pxLeft = 20;
-    const pxRight = 340;
-    const baseY = 278;
-    const maxHeight = 172;
-    const thetaTrue = 0.85;
-    const obsSigma = 1.0;
-    const priorSigma = 1.0;
-
-    const xToPx = (x: number) => pxLeft + ((x - xMin) / (xMax - xMin)) * (pxRight - pxLeft);
-    const normalPdf = (x: number, mu: number, sd: number) =>
-      Math.exp(-0.5 * ((x - mu) / sd) ** 2) / (sd * Math.sqrt(2 * Math.PI));
-
-    // Precompute prior curve scaled cleanly
-    const priorScale = 1.0 / normalPdf(0, 0, priorSigma);
-    const buildCurve = (mu: number, sd: number, peakCap: number) => {
-      const steps = 80;
-      const pts: string[] = [];
-      for (let i = 0; i <= steps; i++) {
-        const x = xMin + (i / steps) * (xMax - xMin);
-        const density = normalPdf(x, mu, sd);
-        const y = baseY - Math.min(maxHeight, (density / peakCap) * maxHeight);
-        pts.push(`${i === 0 ? 'M' : 'L'}${xToPx(x).toFixed(1)},${y.toFixed(1)}`);
-      }
-      return pts.join(' ');
+    // ------------------------------------------------------------------
+    // 0. Tab Switcher
+    // ------------------------------------------------------------------
+    const tabs = Array.from(root.querySelectorAll<HTMLButtonElement>('[data-lab-tab]'));
+    const panels = Array.from(root.querySelectorAll<HTMLElement>('[data-lab-panel]'));
+    const captionEl = root.querySelector<HTMLElement>('[data-lab-caption]');
+    const CAPTIONS: Record<string, string> = {
+      softmax: 'FIG. 00 // SOFTMAX TEMPERATURE',
+      attention: 'FIG. 00 // CAUSAL ATTENTION',
+      wafer: 'FIG. 00 // WAFER YIELD ML',
     };
 
-    priorPath.setAttribute('d', buildCurve(0, priorSigma, 1 / priorScale * 3.8));
-
-    const update = (n: number) => {
-      // Conjugate Normal-Normal update: prior N(0, 1), likelihood N(theta, 1)
-      const postVar = 1 / (1 / (priorSigma * priorSigma) + n / (obsSigma * obsSigma));
-      const postSd = Math.sqrt(postVar);
-      const postMu = postVar * ((n * thetaTrue) / (obsSigma * obsSigma));
-
-      // Shared vertical scale so n=0..96 visually sharpens & rises naturally
-      const peakCap = normalPdf(0, 0, 0.14);
-      const d = buildCurve(postMu, postSd, peakCap);
-      postPath.setAttribute('d', d);
-      areaPath.setAttribute('d', `${d} L${pxRight},${baseY} L${pxLeft},${baseY} Z`);
-
-      const ciLow = postMu - 1.96 * postSd;
-      const ciHigh = postMu + 1.96 * postSd;
-      const x1 = Math.max(pxLeft, xToPx(ciLow));
-      const x2 = Math.min(pxRight, xToPx(ciHigh));
-      ciRect.setAttribute('x', x1.toFixed(1));
-      ciRect.setAttribute('width', Math.max(2, x2 - x1).toFixed(1));
-
-      const mx = xToPx(postMu);
-      const peakY = baseY - Math.min(maxHeight, (normalPdf(postMu, postMu, postSd) / peakCap) * maxHeight);
-      meanLine.setAttribute('x1', mx.toFixed(1));
-      meanLine.setAttribute('x2', mx.toFixed(1));
-      meanLine.setAttribute('y1', peakY.toFixed(1));
-      meanDot.setAttribute('cx', mx.toFixed(1));
-
-      if (muText) muText.textContent = `μₙ = ${postMu.toFixed(2)}`;
-      if (sdText) sdText.textContent = `σₙ = ${postSd.toFixed(2)}`;
-      if (ciText) ciText.textContent = `[${ciLow.toFixed(2)}, ${ciHigh.toFixed(2)}]`;
-
-      chips.forEach((btn) => {
-        btn.setAttribute('aria-pressed', String(Number(btn.dataset.bayesN) === n));
+    const setTab = (id: string) => {
+      tabs.forEach((t) => t.setAttribute('aria-selected', String(t.dataset.labTab === id)));
+      panels.forEach((p) => {
+        p.hidden = p.dataset.labPanel !== id;
       });
+      if (captionEl && CAPTIONS[id]) captionEl.textContent = CAPTIONS[id];
     };
 
-    chips.forEach((btn) => {
-      btn.addEventListener('click', () => {
-        update(Number(btn.dataset.bayesN ?? 24));
+    tabs.forEach((tab) => {
+      tab.addEventListener('click', () => {
+        if (tab.dataset.labTab) setTab(tab.dataset.labTab);
       });
     });
 
-    update(24);
+    // ------------------------------------------------------------------
+    // 1. Softmax Temperature & Next-Token Sampling
+    // ------------------------------------------------------------------
+    const smGroup = root.querySelector<SVGGElement>('[data-softmax-bars]');
+    const smEntropy = root.querySelector<SVGTextElement>('[data-sm-entropy]');
+    const smPpl = root.querySelector<SVGTextElement>('[data-sm-ppl]');
+    const smTopP = root.querySelector<SVGTextElement>('[data-sm-topp]');
+    const smChips = Array.from(root.querySelectorAll<HTMLButtonElement>('[data-sm-temp]'));
+
+    const TOKENS = [
+      { word: 'attend', logit: 3.4 },
+      { word: 'reason', logit: 2.65 },
+      { word: 'scale', logit: 2.05 },
+      { word: 'adapt', logit: 1.45 },
+      { word: 'plan', logit: 0.9 },
+      { word: 'retrieve', logit: 0.35 },
+    ];
+
+    const renderSoftmax = (temp: number) => {
+      if (!smGroup) return;
+      const scaled = TOKENS.map((t) => Math.exp(t.logit / temp));
+      const sum = scaled.reduce((a, b) => a + b, 0);
+      const probs = scaled.map((v) => v / sum);
+
+      let cum = 0;
+      let nucleusCount = 0;
+      const inNucleus = probs.map((p) => {
+        const included = cum < 0.9;
+        cum += p;
+        if (included) nucleusCount++;
+        return included;
+      });
+
+      const entropy = -probs.reduce((acc, p) => acc + (p > 1e-12 ? p * Math.log2(p) : 0), 0);
+      const ppl = Math.pow(2, entropy);
+
+      smGroup.innerHTML = '';
+      const barX = 102;
+      const barMaxW = 194;
+      const rowStart = 58;
+      const rowStep = 27;
+
+      TOKENS.forEach((tok, idx) => {
+        const p = probs[idx];
+        const y = rowStart + idx * rowStep;
+        const w = Math.max(2, p * barMaxW);
+        const fill =
+          idx === 0
+            ? 'var(--color-accent)'
+            : inNucleus[idx]
+              ? 'var(--chart-2)'
+              : 'var(--color-ink-tertiary)';
+        const fillOpacity = idx === 0 ? 0.92 : inNucleus[idx] ? 0.78 : 0.38;
+
+        smGroup.appendChild(
+          svgEl(
+            'text',
+            {
+              x: 94,
+              y: y + 11,
+              'text-anchor': 'end',
+              class: idx === 0 ? 'lab-tok lab-tok--top' : 'lab-tok',
+            },
+            tok.word,
+          ),
+        );
+
+        smGroup.appendChild(
+          svgEl('rect', {
+            x: barX,
+            y,
+            width: barMaxW,
+            height: 15,
+            fill: 'var(--color-bg)',
+            stroke: 'var(--color-rule)',
+            'stroke-width': 0.7,
+          }),
+        );
+
+        smGroup.appendChild(
+          svgEl('rect', {
+            x: barX,
+            y,
+            width: w.toFixed(1),
+            height: 15,
+            fill,
+            'fill-opacity': fillOpacity,
+          }),
+        );
+
+        smGroup.appendChild(
+          svgEl(
+            'text',
+            {
+              x: 340,
+              y: y + 11,
+              'text-anchor': 'end',
+              class: idx === 0 ? 'lab-pct lab-pct--top' : 'lab-pct',
+            },
+            `${(p * 100).toFixed(1)}%`,
+          ),
+        );
+      });
+
+      if (smEntropy) smEntropy.textContent = `${entropy.toFixed(2)} bits`;
+      if (smPpl) smPpl.textContent = ppl.toFixed(2);
+      if (smTopP) smTopP.textContent = `${nucleusCount} token${nucleusCount === 1 ? '' : 's'}`;
+
+      smChips.forEach((btn) => {
+        btn.setAttribute('aria-pressed', String(Number(btn.dataset.smTemp) === temp));
+      });
+    };
+
+    smChips.forEach((btn) => {
+      btn.addEventListener('click', () => renderSoftmax(Number(btn.dataset.smTemp ?? 0.7)));
+    });
+    renderSoftmax(0.7);
+
+    // ------------------------------------------------------------------
+    // 2. Causal Self-Attention Matrix
+    // ------------------------------------------------------------------
+    const attnGroup = root.querySelector<SVGGElement>('[data-attn-matrix]');
+    const attnQueryEl = root.querySelector<SVGTextElement>('[data-attn-query]');
+    const attnTopEl = root.querySelector<SVGTextElement>('[data-attn-top]');
+    const attnEntEl = root.querySelector<SVGTextElement>('[data-attn-ent]');
+    const attnChips = Array.from(root.querySelectorAll<HTMLButtonElement>('[data-attn-head]'));
+
+    const ATTN_TOKENS = ['The', 'model', 'learns', 'to', 'scale', 'well'];
+    const HEADS: Record<string, number[][]> = {
+      syntax: [
+        [1.0, 0, 0, 0, 0, 0],
+        [0.42, 0.58, 0, 0, 0, 0],
+        [0.10, 0.64, 0.26, 0, 0, 0],
+        [0.06, 0.16, 0.56, 0.22, 0, 0],
+        [0.05, 0.22, 0.28, 0.18, 0.27, 0],
+        [0.04, 0.12, 0.20, 0.06, 0.46, 0.12],
+      ],
+      local: [
+        [1.0, 0, 0, 0, 0, 0],
+        [0.62, 0.38, 0, 0, 0, 0],
+        [0.08, 0.66, 0.26, 0, 0, 0],
+        [0.04, 0.10, 0.64, 0.22, 0, 0],
+        [0.03, 0.05, 0.12, 0.60, 0.20, 0],
+        [0.02, 0.04, 0.06, 0.14, 0.56, 0.18],
+      ],
+      anchor: [
+        [1.0, 0, 0, 0, 0, 0],
+        [0.78, 0.22, 0, 0, 0, 0],
+        [0.68, 0.14, 0.18, 0, 0, 0],
+        [0.62, 0.10, 0.14, 0.14, 0, 0],
+        [0.58, 0.12, 0.10, 0.06, 0.14, 0],
+        [0.54, 0.08, 0.08, 0.05, 0.15, 0.10],
+      ],
+    };
+
+    let activeHead = 'syntax';
+    let activeRow = 5;
+
+    const renderAttention = () => {
+      if (!attnGroup) return;
+      const mat = HEADS[activeHead] ?? HEADS.syntax;
+      attnGroup.innerHTML = '';
+
+      const startX = 86;
+      const startY = 46;
+      const cell = 29;
+      const gap = 3;
+      const step = cell + gap;
+
+      // Column headers
+      ATTN_TOKENS.forEach((tok, j) => {
+        attnGroup.appendChild(
+          svgEl(
+            'text',
+            {
+              x: startX + j * step + cell / 2,
+              y: startY - 8,
+              'text-anchor': 'middle',
+              class: 'lab-attn-tok',
+            },
+            tok,
+          ),
+        );
+      });
+
+      // Rows
+      ATTN_TOKENS.forEach((tok, i) => {
+        const y = startY + i * step;
+        const isSelected = i === activeRow;
+
+        const rowLabel = svgEl(
+          'text',
+          {
+            x: startX - 10,
+            y: y + cell / 2 + 3.5,
+            'text-anchor': 'end',
+            class: isSelected ? 'lab-tok lab-tok--top' : 'lab-tok',
+            style: 'cursor: pointer;',
+          },
+          tok,
+        );
+        rowLabel.addEventListener('click', () => {
+          activeRow = i;
+          renderAttention();
+        });
+        attnGroup.appendChild(rowLabel);
+
+        if (isSelected) {
+          attnGroup.appendChild(
+            svgEl('rect', {
+              x: startX - 3,
+              y: y - 2,
+              width: ATTN_TOKENS.length * step - gap + 6,
+              height: cell + 4,
+              fill: 'none',
+              stroke: 'var(--color-accent)',
+              'stroke-width': 1.1,
+              'stroke-dasharray': '3 2',
+            }),
+          );
+        }
+
+        ATTN_TOKENS.forEach((_, j) => {
+          const x = startX + j * step;
+          if (j > i) {
+            attnGroup.appendChild(
+              svgEl('rect', {
+                x,
+                y,
+                width: cell,
+                height: cell,
+                fill: 'url(#causal-hatch)',
+                stroke: 'var(--color-rule)',
+                'stroke-width': 0.7,
+              }),
+            );
+            return;
+          }
+
+          const w = mat[i][j];
+          const rect = svgEl('rect', {
+            x,
+            y,
+            width: cell,
+            height: cell,
+            fill: 'var(--color-accent)',
+            'fill-opacity': Math.max(0.06, Math.min(0.95, w * 1.15)).toFixed(2),
+            stroke: isSelected ? 'var(--color-accent)' : 'var(--color-rule)',
+            'stroke-width': isSelected ? 0.9 : 0.7,
+            style: 'cursor: pointer;',
+          });
+          rect.addEventListener('click', () => {
+            activeRow = i;
+            renderAttention();
+          });
+          attnGroup.appendChild(rect);
+
+          if (w >= 0.12) {
+            attnGroup.appendChild(
+              svgEl(
+                'text',
+                {
+                  x: x + cell / 2,
+                  y: y + cell / 2 + 3.2,
+                  'text-anchor': 'middle',
+                  class: w >= 0.45 ? 'lab-cell-val lab-cell-val--light' : 'lab-cell-val',
+                  style: 'pointer-events: none;',
+                },
+                w.toFixed(2).replace(/^0/, ''),
+              ),
+            );
+          }
+        });
+      });
+
+      const row = mat[activeRow].slice(0, activeRow + 1);
+      let topIdx = 0;
+      row.forEach((v, idx) => {
+        if (v > row[topIdx]) topIdx = idx;
+      });
+      const ent = -row.reduce((acc, p) => acc + (p > 1e-9 ? p * Math.log2(p) : 0), 0);
+
+      if (attnQueryEl) attnQueryEl.textContent = `"${ATTN_TOKENS[activeRow]}"`;
+      if (attnTopEl) attnTopEl.textContent = `"${ATTN_TOKENS[topIdx]}" (${row[topIdx].toFixed(2)})`;
+      if (attnEntEl) attnEntEl.textContent = `${ent.toFixed(2)} bits`;
+
+      attnChips.forEach((btn) => {
+        btn.setAttribute('aria-pressed', String(btn.dataset.attnHead === activeHead));
+      });
+    };
+
+    attnChips.forEach((btn) => {
+      btn.addEventListener('click', () => {
+        activeHead = btn.dataset.attnHead ?? 'syntax';
+        renderAttention();
+      });
+    });
+    renderAttention();
+
+    // ------------------------------------------------------------------
+    // 3. Wafer Map Defect Pattern & Yield Classifier
+    // ------------------------------------------------------------------
+    const waferGroup = root.querySelector<SVGGElement>('[data-wafer-dies]');
+    const wfYieldEl = root.querySelector<SVGTextElement>('[data-wf-yield]');
+    const wfPredEl = root.querySelector<SVGTextElement>('[data-wf-pred]');
+    const wfConfEl = root.querySelector<SVGTextElement>('[data-wf-conf]');
+    const wfChips = Array.from(root.querySelectorAll<HTMLButtonElement>('[data-wf-pat]'));
+
+    const hash2d = (r: number, c: number) => {
+      const s = Math.sin(r * 127.1 + c * 311.7) * 43758.5453;
+      return s - Math.floor(s);
+    };
+
+    const WAFER_META: Record<string, { label: string; conf: string }> = {
+      edge: { label: 'Edge-Ring', conf: '96.4%' },
+      center: { label: 'Center Cluster', conf: '94.8%' },
+      scratch: { label: 'Arc Scratch', conf: '97.2%' },
+      clean: { label: 'Normal / Clean', conf: '98.6%' },
+    };
+
+    const renderWafer = (pattern: string) => {
+      if (!waferGroup) return;
+      waferGroup.innerHTML = '';
+
+      const cx = 180;
+      const cy = 128;
+      const waferR = 99;
+      const gridN = 15;
+      const half = (gridN - 1) / 2;
+      const pitch = 12.6;
+      const dieSize = 10.2;
+
+      let totalDies = 0;
+      let passDies = 0;
+
+      for (let r = 0; r < gridN; r++) {
+        for (let c = 0; c < gridN; c++) {
+          const dx = (c - half) * pitch;
+          const dy = (r - half) * pitch;
+          const dist = Math.hypot(dx, dy);
+          if (dist + dieSize * 0.48 > waferR) continue;
+
+          totalDies++;
+          const normR = dist / waferR;
+          const rnd = hash2d(r + 3, c + 7);
+          const rnd2 = hash2d(r * 2 + 11, c * 3 + 5);
+
+          let state: 'pass' | 'spatial' | 'random' = 'pass';
+
+          if (pattern === 'edge') {
+            if (normR > 0.78 && rnd > 0.16) state = 'spatial';
+            else if (rnd2 > 0.965) state = 'random';
+          } else if (pattern === 'center') {
+            if (normR < 0.38 && rnd > 0.14) state = 'spatial';
+            else if (normR < 0.48 && rnd > 0.65) state = 'spatial';
+            else if (rnd2 > 0.965) state = 'random';
+          } else if (pattern === 'scratch') {
+            const u = (c - half) / half;
+            const v = (r - half) / half;
+            const curve = 0.55 * u - 0.18 * u * u + 0.08;
+            if (Math.abs(v - curve) < 0.115 && u > -0.75 && u < 0.78 && rnd > 0.1) {
+              state = 'spatial';
+            } else if (rnd2 > 0.965) {
+              state = 'random';
+            }
+          } else {
+            if (rnd2 > 0.96) state = 'random';
+          }
+
+          if (state === 'pass') passDies++;
+
+          const fill =
+            state === 'spatial'
+              ? 'var(--color-accent)'
+              : state === 'random'
+                ? 'var(--chart-2)'
+                : 'var(--color-bg-subtle)';
+          const fillOpacity = state === 'pass' ? 0.65 : state === 'spatial' ? 0.9 : 0.85;
+          const stroke = state === 'pass' ? 'var(--color-rule)' : fill;
+
+          waferGroup.appendChild(
+            svgEl('rect', {
+              x: (cx + dx - dieSize / 2).toFixed(1),
+              y: (cy + dy - dieSize / 2).toFixed(1),
+              width: dieSize,
+              height: dieSize,
+              fill,
+              'fill-opacity': fillOpacity,
+              stroke,
+              'stroke-width': 0.75,
+            }),
+          );
+        }
+      }
+
+      const yieldPct = totalDies > 0 ? (passDies / totalDies) * 100 : 0;
+      const meta = WAFER_META[pattern] ?? WAFER_META.edge;
+      if (wfYieldEl) wfYieldEl.textContent = `${yieldPct.toFixed(1)}%`;
+      if (wfPredEl) wfPredEl.textContent = meta.label;
+      if (wfConfEl) wfConfEl.textContent = meta.conf;
+
+      wfChips.forEach((btn) => {
+        btn.setAttribute('aria-pressed', String(btn.dataset.wfPat === pattern));
+      });
+    };
+
+    wfChips.forEach((btn) => {
+      btn.addEventListener('click', () => renderWafer(btn.dataset.wfPat ?? 'edge'));
+    });
+    renderWafer('edge');
   }
 
-  initHeroBayes();
-  document.addEventListener('astro:page-load', initHeroBayes);
+  initHeroLab();
+  document.addEventListener('astro:page-load', initHeroLab);
 </script>
 
 <style>
@@ -245,69 +748,194 @@ interface Props {
     background-color: var(--color-bg-subtle);
   }
 
+  .hero-lab-tabs {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    border-bottom: 1px solid var(--color-rule);
+    background-color: var(--color-bg);
+  }
+
+  .hero-lab-tab {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.35rem;
+    padding: 0.52rem 0.5rem;
+    border: 0;
+    border-right: 1px solid var(--color-rule);
+    background-color: transparent;
+    font-family: var(--font-mono);
+    font-size: var(--text-2xs);
+    letter-spacing: 0.05em;
+    color: var(--color-ink-tertiary);
+    cursor: pointer;
+    transition:
+      background-color var(--duration-fast) var(--ease-editorial),
+      color var(--duration-fast) var(--ease-editorial);
+  }
+
+  .hero-lab-tab:last-child {
+    border-right: 0;
+  }
+
+  .hero-lab-tab:hover {
+    color: var(--color-ink);
+    background-color: var(--color-bg-subtle);
+  }
+
+  .hero-lab-tab[aria-selected='true'] {
+    color: var(--color-accent);
+    background-color: var(--color-accent-subtle);
+    font-weight: 500;
+  }
+
+  .hero-lab-tab__idx {
+    opacity: 0.65;
+  }
+
   .hero-media__stage {
     display: flex;
     flex-direction: column;
     background-color: var(--color-bg-subtle);
   }
 
-  .bayes-svg {
+  .hero-media__stage[hidden] {
+    display: none;
+  }
+
+  .lab-header {
+    display: flex;
+    flex-direction: column;
+    gap: 0.45rem;
+    padding: 0.8rem 1.05rem 0.72rem;
+    min-height: 4.9rem;
+    justify-content: center;
+    border-bottom: 1px solid var(--color-rule);
+    background-color: var(--color-bg);
+  }
+
+  .lab-header__kicker {
+    font-family: var(--font-mono);
+    font-size: var(--text-2xs);
+    letter-spacing: 0.1em;
+    color: var(--color-accent);
+  }
+
+  .lab-header__math {
+    color: var(--color-ink);
+    font-size: 0.875rem;
+    line-height: 1.3;
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+
+  .lab-header__math::-webkit-scrollbar {
+    display: none;
+  }
+
+  .lab-header__math :global(.katex) {
+    font-size: 0.98em;
+  }
+
+  .lab-svg {
     display: block;
     width: 100%;
     height: auto;
   }
 
-  .bayes-kicker {
-    font-family: var(--font-mono);
-    font-size: 9px;
-    letter-spacing: 0.1em;
-    fill: var(--color-accent);
-  }
-
-  .bayes-formula {
-    font-family: var(--font-serif);
-    font-style: italic;
-    font-size: 13px;
-    fill: var(--color-ink);
-  }
-
-  .bayes-legend {
-    font-family: var(--font-mono);
-    font-size: 9px;
-    fill: var(--color-ink-tertiary);
-  }
-
-  .bayes-legend--accent {
-    fill: var(--color-accent);
-  }
-
-  .bayes-annot {
-    font-family: var(--font-mono);
-    font-size: 9px;
-    fill: var(--chart-2);
-  }
-
-  .bayes-tick {
-    font-family: var(--font-mono);
-    font-size: 9px;
-    fill: var(--color-ink-tertiary);
-  }
-
-  .bayes-metric-label {
+  .lab-prompt-prefix {
     font-family: var(--font-mono);
     font-size: 8px;
     letter-spacing: 0.08em;
     fill: var(--color-ink-tertiary);
   }
 
-  .bayes-metric-val {
+  .lab-prompt-text {
+    font-family: var(--font-mono);
+    font-size: 10px;
+    fill: var(--color-ink);
+  }
+
+  .lab-prompt-cursor {
+    font-family: var(--font-mono);
+    font-size: 10px;
+    font-weight: 600;
+    fill: var(--color-accent);
+  }
+
+  .lab-axis-tag {
+    font-family: var(--font-mono);
+    font-size: 8px;
+    letter-spacing: 0.08em;
+    fill: var(--color-ink-tertiary);
+  }
+
+  .lab-svg :global(.lab-tok) {
+    font-family: var(--font-mono);
+    font-size: 10px;
+    fill: var(--color-ink-secondary);
+  }
+
+  .lab-svg :global(.lab-tok--top) {
+    fill: var(--color-accent);
+    font-weight: 600;
+  }
+
+  .lab-svg :global(.lab-attn-tok) {
+    font-family: var(--font-mono);
+    font-size: 9px;
+    fill: var(--color-ink-secondary);
+  }
+
+  .lab-svg :global(.lab-pct) {
+    font-family: var(--font-mono);
+    font-size: 9.5px;
+    fill: var(--color-ink-tertiary);
+  }
+
+  .lab-svg :global(.lab-pct--top) {
+    fill: var(--color-ink);
+    font-weight: 600;
+  }
+
+  .lab-svg :global(.lab-cell-val) {
+    font-family: var(--font-mono);
+    font-size: 8.5px;
+    fill: var(--color-ink);
+  }
+
+  .lab-svg :global(.lab-cell-val--light) {
+    fill: #ffffff;
+    font-weight: 500;
+  }
+
+  .lab-tick {
+    font-family: var(--font-mono);
+    font-size: 8.5px;
+    fill: var(--color-ink-tertiary);
+  }
+
+  .lab-legend {
+    font-family: var(--font-mono);
+    font-size: 8.5px;
+    fill: var(--color-ink-tertiary);
+  }
+
+  .lab-metric-label {
+    font-family: var(--font-mono);
+    font-size: 8px;
+    letter-spacing: 0.08em;
+    fill: var(--color-ink-tertiary);
+  }
+
+  .lab-metric-val {
     font-family: var(--font-mono);
     font-size: 11px;
     font-weight: 500;
     fill: var(--color-ink);
   }
 
-  .bayes-controls {
+  .lab-controls {
     display: flex;
     align-items: center;
     justify-content: space-between;
@@ -317,22 +945,23 @@ interface Props {
     background-color: var(--color-bg);
   }
 
-  .bayes-controls__label {
+  .lab-controls__label {
     font-family: var(--font-mono);
     font-size: var(--text-2xs);
     letter-spacing: 0.08em;
     color: var(--color-ink-tertiary);
   }
 
-  .bayes-controls__chips {
+  .lab-controls__chips {
     display: inline-flex;
+    flex-wrap: wrap;
     gap: 0.3rem;
   }
 
-  .bayes-chip {
+  .lab-chip {
     font-family: var(--font-mono);
     font-size: var(--text-2xs);
-    padding: 0.2rem 0.48rem;
+    padding: 0.2rem 0.46rem;
     border: 1px solid var(--color-rule);
     background-color: transparent;
     color: var(--color-ink-secondary);
@@ -343,12 +972,12 @@ interface Props {
       background-color var(--duration-fast) var(--ease-editorial);
   }
 
-  .bayes-chip:hover {
+  .lab-chip:hover {
     border-color: var(--color-accent);
     color: var(--color-accent);
   }
 
-  .bayes-chip[aria-pressed='true'] {
+  .lab-chip[aria-pressed='true'] {
     border-color: var(--color-accent);
     background-color: var(--color-accent-subtle);
     color: var(--color-accent);

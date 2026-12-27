@@ -7,6 +7,13 @@ import {
   getArticleSlug,
   getPublishedArticles,
 } from '@/lib/articles';
+import {
+  estimateArchiveReadingTime,
+  formatSourceCourses,
+  getArchiveNoteUrl,
+  getArchiveSummary,
+  getFeaturedArchiveNotes,
+} from '@/lib/archive';
 import { localePath, useTranslations, type Locale } from '@/i18n';
 
 interface Props {
@@ -18,6 +25,7 @@ const t = useTranslations(lang);
 
 const articles = await getPublishedArticles();
 const [leadArticle, ...moreArticles] = articles;
+const featuredNotes = articles.length === 0 ? await getFeaturedArchiveNotes() : [];
 const writingIndexHref = localePath(lang, '/writing/');
 ---
 
@@ -130,6 +138,37 @@ const writingIndexHref = localePath(lang, '/writing/');
                     <div class="essay-row__main">
                       <h4 class="essay-row__title">{article.data.title}</h4>
                       <p class="essay-row__summary">{article.data.summary}</p>
+                    </div>
+                    <span class="mono-meta essay-row__read">
+                      {formatReadingTime(readMins, lang)} →
+                    </span>
+                  </a>
+                </li>
+              );
+            })}
+          </ul>
+        )
+      }
+
+      {
+        featuredNotes.length > 0 && (
+          <ul class="essay-rows">
+            {featuredNotes.map((note) => {
+              const href = getArchiveNoteUrl(note.data.legacySlug);
+              const readMins = estimateArchiveReadingTime(note);
+              const courseLabel = formatSourceCourses(note) || 'ML / Deep Learning';
+              return (
+                <li class="essay-row">
+                  <a href={href} class="essay-row__link">
+                    <div class="essay-row__meta">
+                      <time class="mono-meta" datetime={note.data.date.toISOString()}>
+                        {formatArticleDate(note.data.date, lang, 'short')}
+                      </time>
+                      <span class="eyebrow">{courseLabel}</span>
+                    </div>
+                    <div class="essay-row__main">
+                      <h3 class="essay-row__title">{note.data.title}</h3>
+                      <p class="essay-row__summary">{getArchiveSummary(note, 175)}</p>
                     </div>
                     <span class="mono-meta essay-row__read">
                       {formatReadingTime(readMins, lang)} →

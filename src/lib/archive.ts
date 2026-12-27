@@ -60,6 +60,12 @@ export function getSourceSearchText(entry: ArchiveEntry): string {
   return parts.join(' ');
 }
 
+export const FEATURED_ARCHIVE_SLUGS = [
+  'cs-189-rl-for-llms',
+  'cs-189-transformers-attention',
+  'cs-189-cnn',
+] as const;
+
 export async function getArchiveNotes(): Promise<ArchiveEntry[]> {
   const entries = await getCollection('archive');
   return entries.sort((a, b) => {
@@ -67,6 +73,14 @@ export async function getArchiveNotes(): Promise<ArchiveEntry[]> {
     if (diff !== 0) return diff;
     return a.data.legacySlug.localeCompare(b.data.legacySlug);
   });
+}
+
+export async function getFeaturedArchiveNotes(): Promise<ArchiveEntry[]> {
+  const notes = await getArchiveNotes();
+  const bySlug = new Map(notes.map((n) => [n.data.legacySlug, n]));
+  return FEATURED_ARCHIVE_SLUGS.map((slug) => bySlug.get(slug)).filter(
+    (entry): entry is ArchiveEntry => Boolean(entry),
+  );
 }
 
 export function stripMarkdownForSearch(content: string | undefined, maxLen = 2500): string {
