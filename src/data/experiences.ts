@@ -40,14 +40,6 @@ export const EXPERIENCES: Experience[] = [
     relatedWorkSlug: 'dd-staffing',
   },
   {
-    id: 'atom-tech-2024',
-    type: 'work',
-    title: 'Software Engineer Intern',
-    org: 'Atom Tech Solutions',
-    period: 'Mar – Aug 2024',
-    location: 'Remote / US',
-  },
-  {
     id: 'roka-fdo',
     type: 'work',
     title: 'Fire Direction Officer',
@@ -63,15 +55,6 @@ export const EXPERIENCES: Experience[] = [
     period: 'Dec 2026',
     location: 'Berkeley, CA',
     note: "College of CDSS · Dean's List",
-  },
-  {
-    id: 'pcc-aa-stats',
-    type: 'education',
-    title: 'A.A. in Statistics',
-    org: 'Pasadena City College',
-    period: 'Feb 2024 – Jun 2025',
-    location: 'Pasadena, CA',
-    note: 'GPA 4.00 / 4.00',
   },
 ];
 

@@ -74,7 +74,7 @@ export const UI_STRINGS = {
     sectionExpEyebrow: '03 / EXPERIENCE',
     sectionExpTitle: 'Research, Engineering & Education',
     sectionExpDesc:
-      'Academic research, quantitative modeling, product engineering, and leadership across Berkeley, Pasadena, and South Korea.',
+      'Academic research, quantitative modeling, product engineering, and leadership across Berkeley and South Korea.',
     filterAll: 'All',
     filterWork: 'Work',
     filterEducation: 'Education',
