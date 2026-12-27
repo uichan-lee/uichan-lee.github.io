@@ -17,7 +17,6 @@ import { fileURLToPath } from 'node:url';
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const ROOT = path.resolve(__dirname, '..');
 const TOKENS_PATH = path.join(ROOT, 'src/styles/tokens.css');
-const PROFILE_PATH = path.join(ROOT, 'public/assets/profile.jpeg');
 const OUT_PNG = path.join(ROOT, 'public/assets/og-image.png');
 const OUT_JPG = path.join(ROOT, 'public/assets/og-image.jpg');
 
@@ -43,10 +42,6 @@ const extractHex = (line, varName, fallback) => {
 };
 
 const accentLight = extractHex(activeLine, '--preset-l', '#B83A20');
-const accentC2 = extractHex(activeLine, '--preset-c2-l', '#235B6B');
-
-const profileMime = PROFILE_PATH.endsWith('.png') ? 'image/png' : 'image/jpeg';
-const profileDataUri = `data:${profileMime};base64,${fs.readFileSync(PROFILE_PATH).toString('base64')}`;
 
 const html = `<!doctype html>
 <html lang="en">
@@ -69,261 +64,138 @@ const html = `<!doctype html>
       font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
       -webkit-font-smoothing: antialiased;
     }
-    .canvas {
-      position: relative;
+    .page {
       width: 1200px;
       height: 630px;
-      padding: 44px 52px;
-      display: grid;
-      grid-template-rows: auto 1fr auto;
-      background-color: #F6F4EF;
-      background-image:
-        linear-gradient(to right, rgba(223, 220, 211, 0.5) 1px, transparent 1px),
-        linear-gradient(to bottom, rgba(223, 220, 211, 0.5) 1px, transparent 1px);
-      background-size: 60px 60px;
-    }
-    .frame {
-      position: relative;
-      width: 100%;
-      height: 100%;
-      border: 1px solid #C6C1B5;
-      background: rgba(246, 244, 239, 0.94);
-      display: grid;
-      grid-template-rows: 52px 1fr 56px;
+      padding: 56px 72px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      background: #F6F4EF;
     }
     .topbar {
       display: flex;
       align-items: center;
       justify-content: space-between;
-      padding: 0 32px;
+      padding-bottom: 24px;
       border-bottom: 1px solid #DFDCD3;
       font-family: 'JetBrains Mono', monospace;
-      font-size: 13px;
+      font-size: 14px;
       letter-spacing: 0.08em;
       color: #57554F;
     }
-    .topbar__left {
+    .topbar__brand {
       display: flex;
       align-items: center;
-      gap: 10px;
+      gap: 12px;
+      text-transform: uppercase;
     }
     .dot {
-      width: 8px;
-      height: 8px;
+      width: 9px;
+      height: 9px;
       border-radius: 50%;
       background: ${accentLight};
       display: inline-block;
     }
-    .topbar__right {
-      color: ${accentLight};
+    .topbar__url {
+      color: #141413;
       font-weight: 500;
+      letter-spacing: 0.02em;
     }
-    .body {
-      display: grid;
-      grid-template-columns: 1fr 330px;
-      min-height: 0;
-    }
-    .left {
-      padding: 36px 36px 32px 36px;
+    .center {
+      padding: 12px 0;
       display: flex;
       flex-direction: column;
-      justify-content: space-between;
-      border-right: 1px solid #DFDCD3;
+      gap: 18px;
     }
     .eyebrow {
       font-family: 'JetBrains Mono', monospace;
-      font-size: 13px;
-      letter-spacing: 0.1em;
+      font-size: 14px;
+      font-weight: 500;
+      letter-spacing: 0.12em;
       text-transform: uppercase;
       color: ${accentLight};
-      margin-bottom: 14px;
     }
     .name {
       font-family: 'Newsreader', Georgia, serif;
       font-optical-sizing: auto;
-      font-size: 68px;
+      font-size: 92px;
       font-weight: 500;
-      line-height: 1.02;
-      letter-spacing: -0.025em;
+      line-height: 0.98;
+      letter-spacing: -0.03em;
       color: #141413;
-      margin-bottom: 16px;
     }
     .tagline {
       font-family: 'Newsreader', Georgia, serif;
-      font-size: 27px;
-      line-height: 1.32;
-      color: #3D3B37;
-      max-width: 28ch;
+      font-optical-sizing: auto;
+      font-size: 34px;
+      font-weight: 400;
+      line-height: 1.28;
+      letter-spacing: -0.01em;
+      color: #4A4843;
     }
     .tagline em {
       font-style: italic;
       color: ${accentLight};
     }
-    .pillars {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 10px;
-      margin-top: 22px;
-    }
-    .chip {
-      font-family: 'JetBrains Mono', monospace;
-      font-size: 13px;
-      color: #141413;
-      background: #EDEAE2;
-      border: 1px solid #C6C1B5;
-      padding: 7px 13px;
-    }
-    .right {
-      display: flex;
-      flex-direction: column;
-      background: #F1EFE9;
-    }
-    .signal-box {
-      flex: 1;
-      border-bottom: 1px solid #DFDCD3;
-      position: relative;
-      overflow: hidden;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-    }
-    .portrait-row {
-      display: flex;
-      align-items: center;
-      gap: 16px;
-      padding: 18px 22px;
-      background: #F6F4EF;
-    }
-    .portrait-wrap {
-      width: 68px;
-      height: 92px;
-      border: 1px solid #C6C1B5;
-      background: #EDEAE2;
-      overflow: hidden;
-      flex-shrink: 0;
-    }
-    .portrait-wrap img {
-      width: 100%;
-      height: 100%;
-      object-fit: cover;
-      object-position: center 22%;
-      filter: contrast(1.02) saturate(0.92);
-    }
-    .portrait-meta {
-      display: flex;
-      flex-direction: column;
-      gap: 4px;
-    }
-    .portrait-meta__role {
-      font-size: 14px;
-      font-weight: 600;
-      color: #141413;
-    }
-    .portrait-meta__sub {
-      font-family: 'JetBrains Mono', monospace;
-      font-size: 11.5px;
-      color: #57554F;
-      line-height: 1.45;
-    }
-    .bottombar {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      padding: 0 32px;
+    .meta-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
       border-top: 1px solid #DFDCD3;
-      font-family: 'JetBrains Mono', monospace;
-      font-size: 13px;
-      color: #57554F;
+      padding-top: 24px;
+      gap: 32px;
     }
-    .bottombar__url {
-      color: #141413;
+    .meta-cell {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .meta-label {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 12px;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: #6B675F;
+    }
+    .meta-value {
+      font-family: 'Inter', sans-serif;
+      font-size: 17px;
       font-weight: 500;
+      color: #141413;
+      letter-spacing: -0.01em;
     }
   </style>
 </head>
 <body>
-  <div class="canvas">
-    <div class="frame">
-      <div class="topbar">
-        <div class="topbar__left">
-          <span class="dot"></span>
-          <span>UICHAN LEE // PORTFOLIO &amp; RESEARCH JOURNAL</span>
-        </div>
-        <div class="topbar__right">SEOUL · OPEN TO GLOBAL</div>
+  <div class="page">
+    <header class="topbar">
+      <div class="topbar__brand">
+        <span class="dot"></span>
+        <span>Portfolio &amp; Technical Notes</span>
       </div>
+      <div class="topbar__url">uichan-lee.github.io</div>
+    </header>
 
-      <div class="body">
-        <div class="left">
-          <div>
-            <div class="eyebrow">MACHINE LEARNING · AI SYSTEMS</div>
-            <h1 class="name">Uichan Lee</h1>
-            <p class="tagline">
-              LLMs, <em>machine learning</em>, and agentic systems.
-            </p>
-          </div>
-          <div class="pillars">
-            <span class="chip">Machine Learning</span>
-            <span class="chip">LLMs &amp; Fine-Tuning</span>
-            <span class="chip">Agentic Systems</span>
-          </div>
-        </div>
+    <main class="center">
+      <div class="eyebrow">Machine Learning · LLMs · AI Systems</div>
+      <h1 class="name">Uichan Lee</h1>
+      <p class="tagline">LLMs, <em>machine learning</em>, and agentic systems.</p>
+    </main>
 
-        <div class="right">
-          <div class="signal-box">
-            <svg viewBox="0 0 330 290" width="330" height="290" xmlns="http://www.w3.org/2000/svg">
-              <defs>
-                <pattern id="og-grid" width="22" height="22" patternUnits="userSpaceOnUse">
-                  <path d="M 22 0 L 0 0 0 22" fill="none" stroke="#E4E0D6" stroke-width="1" />
-                </pattern>
-                <linearGradient id="og-wash" x1="0" y1="0" x2="0" y2="1">
-                  <stop offset="0%" stop-color="${accentLight}" stop-opacity="0.22" />
-                  <stop offset="100%" stop-color="${accentLight}" stop-opacity="0" />
-                </linearGradient>
-              </defs>
-              <rect width="330" height="290" fill="#F1EFE9" />
-              <rect width="330" height="290" fill="url(#og-grid)" />
-              <line x1="0" y1="145" x2="330" y2="145" stroke="#C6C1B5" stroke-width="1" stroke-dasharray="3 4" />
-              <line x1="165" y1="0" x2="165" y2="290" stroke="#C6C1B5" stroke-width="1" stroke-dasharray="3 4" />
-              <path
-                d="M 18 228 C 72 224, 102 186, 134 138 C 156 105, 174 96, 198 112 C 228 132, 256 186, 312 220"
-                fill="none" stroke="${accentC2}" stroke-width="2" opacity="0.85"
-              />
-              <path
-                d="M 18 238 C 76 232, 114 166, 146 104 C 166 66, 184 58, 206 78 C 234 104, 258 176, 312 226 L 312 260 L 18 260 Z"
-                fill="url(#og-wash)"
-              />
-              <path
-                d="M 18 238 C 76 232, 114 166, 146 104 C 166 66, 184 58, 206 78 C 234 104, 258 176, 312 226"
-                fill="none" stroke="${accentLight}" stroke-width="2.75"
-              />
-              <line x1="178" y1="64" x2="178" y2="238" stroke="${accentLight}" stroke-width="1.2" stroke-dasharray="2 3" />
-              <circle cx="178" cy="64" r="5" fill="#F6F4EF" stroke="${accentLight}" stroke-width="2.5" />
-              <circle cx="178" cy="102" r="3.5" fill="#F6F4EF" stroke="${accentC2}" stroke-width="2" />
-              <text x="16" y="26" fill="#6B675F" font-family="JetBrains Mono, monospace" font-size="10.5" letter-spacing="0.8">
-                SIGNAL FIELD // σ = 1.00
-              </text>
-              <text x="314" y="274" text-anchor="end" fill="#6B675F" font-family="JetBrains Mono, monospace" font-size="10">
-                37.8715°N 122.2730°W
-              </text>
-            </svg>
-          </div>
-          <div class="portrait-row">
-            <div class="portrait-wrap">
-              <img src="${profileDataUri}" alt="Uichan Lee" />
-            </div>
-            <div class="portrait-meta">
-              <div class="portrait-meta__role">B.A. Data Science</div>
-              <div class="portrait-meta__sub">Berkeley, CA &amp; Seoul, KR<br />Interactive Lab · Essays</div>
-            </div>
-          </div>
-        </div>
+    <footer class="meta-grid">
+      <div class="meta-cell">
+        <span class="meta-label">Education</span>
+        <span class="meta-value">UC Berkeley · Data Science</span>
       </div>
-
-      <div class="bottombar">
-        <span>EDITORIAL RESEARCH + INTERACTIVE LAB</span>
-        <span class="bottombar__url">uichan-lee.github.io</span>
+      <div class="meta-cell">
+        <span class="meta-label">Incoming</span>
+        <span class="meta-value">Samsung Electronics DS</span>
       </div>
-    </div>
+      <div class="meta-cell">
+        <span class="meta-label">Base</span>
+        <span class="meta-value">Seoul · Open to Global</span>
+      </div>
+    </footer>
   </div>
 </body>
 </html>
@@ -368,7 +240,7 @@ try {
 
   const pngSize = (fs.statSync(OUT_PNG).size / 1024).toFixed(1);
   const jpgSize = (fs.statSync(OUT_JPG).size / 1024).toFixed(1);
-  console.log(`Generated OG cards (accent=${accentLight}, secondary=${accentC2}):`);
+  console.log(`Generated OG cards (accent=${accentLight}):`);
   console.log(`  - ${path.relative(ROOT, OUT_PNG)} (${pngSize} KB)`);
   console.log(`  - ${path.relative(ROOT, OUT_JPG)} (${jpgSize} KB)`);
 } finally {
