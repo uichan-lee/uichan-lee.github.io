@@ -162,8 +162,8 @@ function stripRawCodeAndScripts(html) {
 }
 
 function checkAllHtmlPages(htmlFiles) {
-  if (htmlFiles.length < 85) {
-    fail(`Expected at least 85 HTML pages in dist/, found ${htmlFiles.length}`);
+  if (htmlFiles.length < 55) {
+    fail(`Expected at least 55 HTML pages in dist/, found ${htmlFiles.length}`);
   }
 
   const htmlCache = new Map();

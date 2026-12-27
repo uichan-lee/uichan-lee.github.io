@@ -1,5 +1,6 @@
 ---
 import { SITE_META, localePath, useTranslations, type Locale } from '@/i18n';
+import { getArchiveNotes } from '@/lib/archive';
 
 interface Props {
   lang: Locale;
@@ -7,13 +8,14 @@ interface Props {
 
 const { lang } = Astro.props;
 const t = useTranslations(lang);
+const archiveCount = (await getArchiveNotes()).length;
 
 const externalLinks = [
   { label: 'Email', href: `mailto:${SITE_META.email}`, external: false },
   { label: 'GitHub', href: SITE_META.githubUrl, external: true },
   { label: 'LinkedIn', href: SITE_META.linkedinUrl, external: true },
   { label: `${t('navResume')} (PDF)`, href: SITE_META.resumePath, external: true },
-  { label: `${t('navArchive')} (77)`, href: localePath(lang, '/archive/'), external: false },
+  { label: `${t('navArchive')} (${archiveCount})`, href: localePath(lang, '/archive/'), external: false },
   { label: t('rssFeedLabel'), href: '/feed.xml', external: false },
 ];
 ---

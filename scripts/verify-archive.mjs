@@ -1,9 +1,9 @@
 #!/usr/bin/env node
 /**
  * Automated post-build verifier for Phase 4.
- * Validates all 77 /p/<slug>/ pages, attachment references, KaTeX math,
- * Obsidian syntax transforms, edge-case pages, /archive/, /ko/archive/,
- * /feed.xml, and /search-index.json inside dist/.
+ * Validates all /p/<slug>/ pages, attachment references, KaTeX math,
+ * Obsidian syntax transforms, provenance ledgers, edge-case pages,
+ * /archive/, /feed.xml, and /search-index.json inside dist/.
  *
  * Reads frontmatter directly from src/content/archive/*.md so it continues
  * to work cleanly even after _legacy_data/ and posts/ are removed.
@@ -79,14 +79,15 @@ function checkCoreFiles() {
 }
 
 function checkArchivePages(slugs) {
-  if (slugs.length !== 77) {
-    fail(`Expected 77 archive notes in src/content/archive/, found ${slugs.length}`);
+  if (slugs.length !== 49) {
+    fail(`Expected 49 archive notes in src/content/archive/, found ${slugs.length}`);
   }
 
   let totalImagesChecked = 0;
   let totalFilesChecked = 0;
   let totalCallouts = 0;
   let totalKatex = 0;
+  let totalProvenance = 0;
 
   for (const slug of slugs) {
     const pagePath = findArchivePage(slug);
@@ -141,8 +142,15 @@ function checkArchivePages(slugs) {
       }
     }
 
+    // 3b. Verify Sources & Referenced Chapters provenance ledger renders
+    if (html.includes('class="note-sources"')) {
+      totalProvenance++;
+    } else {
+      fail(`[${slug}] Missing Sources & Referenced Chapters provenance section (.note-sources)`);
+    }
+
     // 4. Specific edge-case assertions
-    if (slug === 'envecon-c118-envecon-c118-1-22') {
+    if (slug === 'econ-foundations-probability') {
       if (!bodyHtml.includes('id="r4ds"')) {
         fail(`[${slug}] Heading #r4ds missing (math block likely swallowed rest of doc!)`);
       }
@@ -150,18 +158,18 @@ function checkArchivePages(slugs) {
         fail(`[${slug}] Expected katex-display equation block missing`);
       }
     }
-    if (slug === 'cs-61b-week-2') {
+    if (slug === 'dsa-java-oop-lists') {
       const marks = (bodyHtml.match(/class="obsidian-mark"/g) || []).length;
-      if (marks !== 4) {
-        fail(`[${slug}] Expected 4 <mark class="obsidian-mark"> elements, found ${marks}`);
+      if (marks < 4) {
+        fail(`[${slug}] Expected >= 4 <mark class="obsidian-mark"> elements, found ${marks}`);
       }
     }
-    if (slug === 'data-100-week-2') {
+    if (slug === 'data-100-pandas-eda-regex') {
       if (!bodyHtml.includes('class="obsidian-file-embed"') || !bodyHtml.includes('elections.csv')) {
         fail(`[${slug}] Expected downloadable elections.csv file embed missing`);
       }
     }
-    if (slug === 'data-100-week-13') {
+    if (slug === 'data-100-classification-unsupervised') {
       if (!bodyHtml.includes('Pasted%20image%2020251119144409.webp')) {
         fail(`[${slug}] Expected double-pipe embed Pasted image 20251119144409.webp missing`);
       }
@@ -179,7 +187,7 @@ function checkArchivePages(slugs) {
         fail(`[${slug}] Target heading id="${targetAnchor}" missing`);
       }
     }
-    if (slug === 'cs-61b-week-10' && !bodyHtml.includes('image-4.webp')) {
+    if (slug === 'dsa-hashing-tries' && !bodyHtml.includes('image-4.webp')) {
       fail(`[${slug}] Vault-path embed image-4.webp missing`);
     }
     if (slug === 'data-science-machine-learning-ml-fundamentals') {
@@ -189,7 +197,7 @@ function checkArchivePages(slugs) {
         }
       }
     }
-    if (slug === 'envecon-c118-envecon-c118-2-17') {
+    if (slug === 'econ-regression-ovb-ftests') {
       if (bodyHtml.includes('is it reasonable to think')) {
         const insideKatex = /class="katex"[\s\S]{0,400}is it reasonable/.test(bodyHtml);
         if (insideKatex) {
@@ -199,7 +207,14 @@ function checkArchivePages(slugs) {
     }
   }
 
+  // Verify /archive/ renders Data & Society category pill
+  const archiveIndexHtml = fs.readFileSync(path.join(DIST, 'archive', 'index.html'), 'utf8');
+  if (!archiveIndexHtml.includes('data-archive-cat="data-society"')) {
+    fail('dist/archive/index.html missing Data & Society category filter pill');
+  }
+
   console.log(`Archive pages checked: ${slugs.length}`);
+  console.log(`Provenance ledgers:    ${totalProvenance}/${slugs.length}`);
   console.log(`Images verified:       ${totalImagesChecked}`);
   console.log(`File embeds verified:  ${totalFilesChecked}`);
   console.log(`Callouts rendered:     ${totalCallouts}`);
@@ -217,7 +232,7 @@ function checkFeed() {
   console.log(`RSS feed items:        ${itemCount}`);
 }
 
-function checkSearchIndex() {
+function checkSearchIndex(expectedArchiveCount) {
   const idxPath = path.join(DIST, 'search-index.json');
   if (!fs.existsSync(idxPath)) return;
   const raw = fs.readFileSync(idxPath, 'utf8');
@@ -228,7 +243,9 @@ function checkSearchIndex() {
   }
   if (byType.project !== 6) fail(`search-index.json expected 6 projects, found ${byType.project}`);
   if (byType.article < 1) fail(`search-index.json expected >= 1 article, found ${byType.article}`);
-  if (byType.archive !== 77) fail(`search-index.json expected 77 archive notes, found ${byType.archive}`);
+  if (byType.archive !== expectedArchiveCount) {
+    fail(`search-index.json expected ${expectedArchiveCount} archive notes, found ${byType.archive}`);
+  }
   console.log(
     `Search index entries:  ${data.length} (projects=${byType.project}, articles=${byType.article}, archive=${byType.archive}, ${(raw.length / 1024).toFixed(1)} KB)`,
   );
@@ -239,7 +256,7 @@ function main() {
   const slugs = readLegacySlugs();
   checkArchivePages(slugs);
   checkFeed();
-  checkSearchIndex();
+  checkSearchIndex(slugs.length);
 
   if (warnings.length) {
     console.warn('\nWarnings:');

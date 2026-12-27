@@ -12,7 +12,7 @@ Built with **Astro 7 + MDX + React 19 Islands + strict TypeScript + KaTeX + dual
 npm run dev      # Start local Astro dev server with HMR (http://localhost:4321)
 npm run build    # Run strict type/Astro diagnostics (astro check) + production build → dist/
 npm run preview  # Serve production dist/ locally
-npm run verify   # Run post-build QA across all pages, 77 archive notes, links, math, SEO & JSON-LD
+npm run verify   # Run post-build QA across all pages, 49 archive notes, links, math, SEO & JSON-LD
 ```
 
 Always run `npm run build && npm run verify` before pushing changes.
@@ -24,10 +24,10 @@ Always run `npm run build && npm run verify` before pushing changes.
 ```text
 astro.config.mjs              Astro 7 config (trailingSlash: 'always', unified() math + Obsidian pipeline, EN/KO i18n)
 src/
-  content.config.ts           Content Layer schemas (articles MDX collection + 77-note archive collection)
+  content.config.ts           Content Layer schemas (articles MDX collection + 49-note archive collection)
   content/
     articles/                 Curated long-form MDX essays (/writing/<slug>/ & /ko/writing/<slug>/)
-    archive/                  77 UC Berkeley course & study notes (preserved at /p/<slug>/)
+    archive/                  49 topic-structured UC Berkeley course & study notes across 7 categories (/p/<slug>/)
   data/
     projects.ts               Typed project & case-study entries (/work/<slug>/ & /ko/work/<slug>/)
     experiences.ts            Work & education timeline entries (including Samsung Electronics DS slot)
@@ -35,7 +35,7 @@ src/
     lab/                      React 19 Interactive Lab Islands (MarketBriefingLab, StaffingAmeLab, A2aFlowLab)
     mdx/                      MDX editorial kit (MarginNote, Callout, Figure, ShrinkageCalibrationLab)
     writing/                  Shared essay index, 3-column Tufte reading layout, cover, TOC & code copy
-    archive/                  Searchable 77-note archive ledger (/archive/) & note detail layout (/p/<slug>/)
+    archive/                  Searchable 49-note archive ledger (/archive/) & note detail layout with provenance (/p/<slug>/)
     CommandPalette.tsx        Global ⌘K / Ctrl+K command palette (client:idle, persisted across transitions)
   i18n/index.ts               Site metadata, EN/KO UI microcopy, and mirrored locale routing helpers
   layouts/BaseLayout.astro    Zero-FOUC Light/Dark theme engine, SEO/OG/hreflang/JSON-LD, <ClientRouter />
@@ -48,11 +48,11 @@ src/
     obsidian.css              Archive callout, footnote, wikilink, and note prose styling
 public/
   assets/                     Resume PDF, portrait, 1200×630 OG cards, Flow hero ambient loop, essay covers
-  archive-attachments/        1,038 scoped attachment assets referenced by the 77 archive notes
+  archive-attachments/        WebP-optimized scoped attachment assets referenced by the 49 archive notes
 docs/
   visual-assets-spec.md       Art direction & Google Flow / Imagen prompt spec sheet
 scripts/
-  verify-archive.mjs          Verifies all 77 /p/<slug>/ notes, attachments, Obsidian callouts, KaTeX & RSS
+  verify-archive.mjs          Verifies all 49 /p/<slug>/ notes, provenance ledgers, attachments, callouts, KaTeX & RSS
   verify-site.mjs             Full-site HTML link, #anchor, CSS token, SEO, hreflang, OG, JSON-LD & a11y audit
   optimize-media.sh           Converts Flow videos/images into web-ready WebM/MP4/WebP assets
   generate-og.mjs             Deterministically renders 1200×630 OG cards from active tokens.css accent
@@ -132,4 +132,4 @@ node scripts/generate-og.mjs
 ## Deployment & Legacy URL Preservation
 
 - **GitHub Pages Deployment**: `.github/workflows/deploy.yml` runs on pushes to `main` (Node 24: `npm ci && npm run build`) and deploys `./dist` via `actions/deploy-pages@v4`. Ensure **Repository Settings → Pages → Build and deployment → Source** is set to **`GitHub Actions`**.
-- **Legacy URL Compatibility**: All 77 legacy course/study note URLs remain live at `/p/<slug>/` (including percent-encoded Hangul slugs and client-side `/#p/<slug>` hash redirects). The pre-v2 Vanilla snapshot is permanently archived on git tag `legacy-vanilla-v1`.
+- **Archive Routes**: All 49 topic-structured course/study note URLs live at `/p/<slug>/` (including percent-encoded Hangul slugs and client-side `/#p/<slug>` hash redirects). The pre-v2 Vanilla snapshot is permanently archived on git tag `legacy-vanilla-v1`.

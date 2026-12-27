@@ -34,11 +34,21 @@ const archive = defineCollection({
       'data-structures-algorithms',
       'ml-ds',
       'data-engineering',
+      'data-society',
       'others',
     ]),
     legacySlug: z.string(),
     attachmentDir: z.string().optional(),
     sourceCourse: z.string().optional(),
+    sources: z
+      .array(
+        z.object({
+          course: z.string(),
+          term: z.string().optional(),
+          chapters: z.array(z.string()).default([]),
+        }),
+      )
+      .default([]),
     lang: z.enum(['en', 'ko']).default('en'),
   }),
 });

@@ -7,6 +7,7 @@ import CodeBlockEnhancer from '@/components/writing/CodeBlockEnhancer.astro';
 import '@/styles/obsidian.css';
 import {
   estimateArchiveReadingTime,
+  formatSourceCourses,
   getArchiveCategoryLabel,
   getArchiveNoteUrl,
   getArchiveSummary,
@@ -27,6 +28,8 @@ const t = useTranslations(lang);
 const { Content, headings } = await render(entry);
 
 const categoryLabel = getArchiveCategoryLabel(entry.data.category, lang);
+const sourceCoursesLabel = formatSourceCourses(entry);
+const sources = entry.data.sources ?? [];
 const summary = getArchiveSummary(entry);
 const readMinutes = estimateArchiveReadingTime(entry);
 const canonicalUrl = `${SITE_META.siteUrl}${getArchiveNoteUrl(entry.data.legacySlug)}`;
@@ -69,7 +72,7 @@ const noteJsonLd = {
         </a>
         <span class="mono-meta note-head__crumb">
           ARCHIVE // {categoryLabel.toUpperCase()}
-          {entry.data.sourceCourse ? ` · ${entry.data.sourceCourse.toUpperCase()}` : ''}
+          {sourceCoursesLabel ? ` · ${sourceCoursesLabel.toUpperCase()}` : ''}
         </span>
       </div>
 
@@ -97,7 +100,7 @@ const noteJsonLd = {
         <div class="hairline-cell note-spec">
           <dt class="eyebrow">{t('archiveCourseLabel')}</dt>
           <dd class="note-spec__val mono-meta">
-            {entry.data.sourceCourse ? `${entry.data.sourceCourse} · ${categoryLabel}` : categoryLabel}
+            {sourceCoursesLabel ? `${sourceCoursesLabel} · ${categoryLabel}` : categoryLabel}
           </dd>
         </div>
       </dl>
@@ -106,17 +109,46 @@ const noteJsonLd = {
     <!-- 2-Column Reading Grid: Sticky Left TOC | Prose Column -->
     <div class="note-layout" data-note-body>
       <aside class="note-rail-toc">
-        <ArticleToc headings={headings} lang={lang} variant="rail" minDepth={1} />
+        <ArticleToc headings={headings} lang={lang} variant="rail" minDepth={2} maxDepth={4} />
       </aside>
 
       <div class="note-column">
         <div class="note-mobile-toc">
-          <ArticleToc headings={headings} lang={lang} variant="mobile" minDepth={1} />
+          <ArticleToc headings={headings} lang={lang} variant="mobile" minDepth={2} maxDepth={4} />
         </div>
 
         <div class="archive-prose" lang={entry.data.lang}>
           <Content />
         </div>
+
+        {
+          sources.length > 0 && (
+            <section class="note-sources" aria-label="Referenced courses and chapters">
+              <p class="eyebrow note-sources__eyebrow">
+                SOURCES // REFERENCED COURSES &amp; CHAPTERS
+              </p>
+              <ul class="note-sources__list">
+                {sources.map((src) => (
+                  <li class="note-sources__row">
+                    <div class="note-sources__course-cell">
+                      <span class="mono-meta note-sources__course">{src.course}</span>
+                      {src.term && (
+                        <span class="mono-meta note-sources__term">{src.term}</span>
+                      )}
+                    </div>
+                    {src.chapters.length > 0 && (
+                      <ul class="note-sources__chapters" aria-label={`${src.course} chapters`}>
+                        {src.chapters.map((chapter) => (
+                          <li class="note-sources__chip mono-meta">{chapter}</li>
+                        ))}
+                      </ul>
+                    )}
+                  </li>
+                ))}
+              </ul>
+            </section>
+          )
+        }
       </div>
     </div>
 
@@ -326,6 +358,77 @@ const noteJsonLd = {
     .note-column {
       margin-inline: 0;
       max-width: none;
+    }
+  }
+
+  .note-sources {
+    margin-top: clamp(2.5rem, 4.5vw, 3.5rem);
+    padding-top: 1.5rem;
+    border-top: 1px solid var(--color-rule);
+  }
+
+  .note-sources__eyebrow {
+    margin-bottom: 0.9rem;
+    color: var(--color-ink-secondary);
+  }
+
+  .note-sources__list {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    border-top: 1px solid var(--color-rule);
+  }
+
+  .note-sources__row {
+    display: grid;
+    grid-template-columns: minmax(10rem, 13.5rem) minmax(0, 1fr);
+    gap: 0.75rem 1.25rem;
+    align-items: start;
+    padding: 0.85rem 0;
+    border-bottom: 1px solid var(--color-rule);
+  }
+
+  .note-sources__course-cell {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 0.35rem 0.5rem;
+  }
+
+  .note-sources__course {
+    font-weight: 600;
+    color: var(--color-ink);
+  }
+
+  .note-sources__term {
+    font-size: 0.72rem;
+    color: var(--color-ink-secondary);
+  }
+
+  .note-sources__chapters {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.4rem;
+  }
+
+  .note-sources__chip {
+    display: inline-flex;
+    align-items: center;
+    padding: 0.2rem 0.55rem;
+    border: 1px solid var(--color-rule);
+    background-color: var(--color-bg-subtle);
+    color: var(--color-ink-secondary);
+    font-size: 0.74rem;
+    line-height: 1.35;
+  }
+
+  @media (max-width: 640px) {
+    .note-sources__row {
+      grid-template-columns: 1fr;
+      gap: 0.5rem;
     }
   }
 

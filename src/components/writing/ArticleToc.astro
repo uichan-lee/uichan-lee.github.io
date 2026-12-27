@@ -7,13 +7,20 @@ interface Props {
   lang: Locale;
   variant: 'rail' | 'mobile';
   minDepth?: 1 | 2;
+  maxDepth?: 3 | 4;
 }
 
-const { headings, lang, variant, minDepth = 2 } = Astro.props;
+const { headings, lang, variant, minDepth = 2, maxDepth = 3 } = Astro.props;
 const t = useTranslations(lang);
-const items = headings.filter(
-  (h) => h.slug !== 'footnote-label' && h.depth >= minDepth && h.depth <= 3,
+const rawItems = headings.filter(
+  (h) => h.slug !== 'footnote-label' && h.depth >= minDepth && h.depth <= maxDepth,
 );
+const items =
+  maxDepth === 4 && rawItems.length > 45
+    ? rawItems.filter((h) => h.depth <= 3)
+    : rawItems;
+const baseDepth = items.length > 0 ? Math.min(...items.map((h) => h.depth)) : minDepth;
+const getLevel = (depth: number) => Math.max(0, Math.min(2, depth - baseDepth));
 ---
 
 {
@@ -22,7 +29,7 @@ const items = headings.filter(
       <p class="eyebrow toc-rail__title">{t('tocLabel')}</p>
       <ol class="toc-rail__list">
         {items.map((heading) => (
-          <li class:list={['toc-rail__item', { 'toc-rail__item--sub': heading.depth > minDepth }]}>
+          <li class:list={['toc-rail__item', `toc-rail__item--l${getLevel(heading.depth)}`]}>
             <a href={`#${heading.slug}`} class="toc-rail__link" data-toc-link={heading.slug}>
               {heading.text}
             </a>
@@ -45,7 +52,7 @@ const items = headings.filter(
       <nav aria-label={t('tocToggleLabel')} class="toc-mobile__nav">
         <ol class="toc-mobile__list">
           {items.map((heading) => (
-            <li class:list={['toc-mobile__item', { 'toc-mobile__item--sub': heading.depth > minDepth }]}>
+            <li class:list={['toc-mobile__item', `toc-mobile__item--l${getLevel(heading.depth)}`]}>
               <a href={`#${heading.slug}`} class="toc-mobile__link" data-toc-mobile-link>
                 {heading.text}
               </a>
@@ -190,17 +197,32 @@ const items = headings.filter(
       border-color var(--duration-fast) var(--ease-editorial);
   }
 
-  .toc-rail__item--sub .toc-rail__link {
-    padding-left: 1.4rem;
-    font-size: 0.75rem;
-    color: var(--color-ink-tertiary);
-  }
-
-  .toc-rail__link:hover {
+  .toc-rail__item--l0 .toc-rail__link {
+    padding-left: 0.85rem;
+    font-size: 0.82rem;
+    font-weight: 500;
     color: var(--color-ink);
   }
 
-  .toc-rail__link[aria-current='location'] {
+  .toc-rail__item--l1 .toc-rail__link {
+    padding-left: 1.65rem;
+    font-size: 0.76rem;
+    font-weight: 400;
+    color: var(--color-ink-secondary);
+  }
+
+  .toc-rail__item--l2 .toc-rail__link {
+    padding-left: 2.35rem;
+    font-size: 0.72rem;
+    font-weight: 400;
+    color: var(--color-ink-tertiary);
+  }
+
+  .toc-rail__item .toc-rail__link:hover {
+    color: var(--color-ink);
+  }
+
+  .toc-rail__item .toc-rail__link[aria-current='location'] {
     color: var(--color-accent);
     border-left-color: var(--color-accent);
     font-weight: 500;
@@ -268,8 +290,21 @@ const items = headings.filter(
     color: var(--color-accent);
   }
 
-  .toc-mobile__item--sub .toc-mobile__link {
-    padding-left: 0.9rem;
+  .toc-mobile__item--l0 .toc-mobile__link {
+    padding-left: 0;
+    font-size: var(--text-sm);
+    font-weight: 500;
+    color: var(--color-ink);
+  }
+
+  .toc-mobile__item--l1 .toc-mobile__link {
+    padding-left: 1rem;
+    font-size: var(--text-xs);
+    color: var(--color-ink-secondary);
+  }
+
+  .toc-mobile__item--l2 .toc-mobile__link {
+    padding-left: 1.85rem;
     font-size: var(--text-xs);
     color: var(--color-ink-tertiary);
   }

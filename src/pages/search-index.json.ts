@@ -2,6 +2,7 @@ import type { APIRoute } from 'astro';
 import { PROJECTS } from '@/data/projects';
 import { getArticleSlug, getPublishedArticles } from '@/lib/articles';
 import {
+  formatSourceCourses,
   getArchiveCategoryLabel,
   getArchiveNoteUrl,
   getArchiveNotes,
@@ -61,6 +62,7 @@ export const GET: APIRoute = async () => {
   }
 
   for (const note of archiveNotes) {
+    const sourceTags = (note.data.sources ?? []).flatMap((s) => [s.course, ...s.chapters]);
     items.push({
       id: `archive:${note.data.legacySlug}`,
       type: 'archive',
@@ -70,7 +72,8 @@ export const GET: APIRoute = async () => {
       categoryId: note.data.category,
       date: note.data.date.toISOString().slice(0, 10),
       url: getArchiveNoteUrl(note.data.legacySlug),
-      meta: note.data.sourceCourse,
+      meta: formatSourceCourses(note) || undefined,
+      tags: sourceTags.length > 0 ? sourceTags : undefined,
       body: stripMarkdownForSearch(note.body, 2500),
     });
   }

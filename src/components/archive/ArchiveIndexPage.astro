@@ -3,10 +3,12 @@ import BaseLayout from '@/layouts/BaseLayout.astro';
 import {
   ARCHIVE_CATEGORIES,
   estimateArchiveReadingTime,
+  formatSourceCourses,
   getArchiveCategoryLabel,
   getArchiveNoteUrl,
   getArchiveNotes,
   getArchiveSummary,
+  getSourceSearchText,
 } from '@/lib/archive';
 import { formatArticleDate, formatReadingTime } from '@/lib/articles';
 import { SITE_META, localePath, useTranslations, type Locale } from '@/i18n';
@@ -144,8 +146,9 @@ const totalCount = notes.length;
             const href = getArchiveNoteUrl(note.data.legacySlug);
             const summary = getArchiveSummary(note);
             const catLabel = getArchiveCategoryLabel(note.data.category, lang);
+            const sourceCoursesLabel = formatSourceCourses(note);
             const readMins = estimateArchiveReadingTime(note);
-            const searchHaystack = `${note.data.title} ${summary} ${catLabel} ${note.data.sourceCourse ?? ''} ${note.data.legacySlug}`.toLowerCase();
+            const searchHaystack = `${note.data.title} ${summary} ${catLabel} ${getSourceSearchText(note)} ${note.data.legacySlug}`.toLowerCase();
 
             return (
               <li
@@ -162,8 +165,8 @@ const totalCount = notes.length;
                     </time>
                     <div class="archive-row__badges">
                       <span class="eyebrow archive-row__cat">{catLabel}</span>
-                      {note.data.sourceCourse && (
-                        <span class="mono-meta archive-row__course">{note.data.sourceCourse}</span>
+                      {sourceCoursesLabel && (
+                        <span class="mono-meta archive-row__course">{sourceCoursesLabel}</span>
                       )}
                     </div>
                   </div>
@@ -662,6 +665,13 @@ const totalCount = notes.length;
   .archive-row__cta {
     color: var(--color-accent);
     white-space: nowrap;
+  }
+
+  .archive-empty[hidden],
+  .archive-row[hidden],
+  .archive-clear-btn[hidden],
+  .archive-row__snippet[hidden] {
+    display: none;
   }
 
   .archive-empty {

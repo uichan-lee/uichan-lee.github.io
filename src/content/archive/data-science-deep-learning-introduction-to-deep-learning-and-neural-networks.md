@@ -6,6 +6,10 @@ category: "ml-ds"
 legacySlug: "data-science-deep-learning-introduction-to-deep-learning-and-neural-networks"
 attachmentDir: "data-science-deep-learning"
 sourceCourse: "Data Science / Deep Learning"
+sources:
+  - course: "Self-Study Deep Learning"
+    chapters:
+      - "Introduction to Neural Networks & Layers"
 lang: "en"
 ---
 # Introduction

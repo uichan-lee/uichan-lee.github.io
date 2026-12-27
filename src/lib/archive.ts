@@ -20,6 +20,7 @@ export const ARCHIVE_CATEGORIES: ArchiveCategoryMeta[] = [
   },
   { id: 'r-programming', labelEn: 'R Programming', labelKo: 'R 프로그래밍' },
   { id: 'data-engineering', labelEn: 'Data Engineering', labelKo: '데이터 엔지니어링' },
+  { id: 'data-society', labelEn: 'Data & Society', labelKo: '데이터와 사회' },
   { id: 'others', labelEn: 'Others', labelKo: '기타' },
 ];
 
@@ -35,6 +36,28 @@ export function getArchiveCategoryLabel(id: ArchiveCategoryId, _lang: Locale = '
 
 export function getArchiveNoteUrl(legacySlug: string): string {
   return `/p/${encodeURIComponent(legacySlug.normalize('NFC'))}/`;
+}
+
+export function formatSourceCourses(entry: ArchiveEntry): string {
+  const sources = entry.data.sources;
+  if (sources && sources.length > 0) {
+    const unique = Array.from(new Set(sources.map((s) => s.course.trim()).filter(Boolean)));
+    if (unique.length > 0) return unique.join(' · ');
+  }
+  return entry.data.sourceCourse ?? '';
+}
+
+export function getSourceSearchText(entry: ArchiveEntry): string {
+  const parts: string[] = [];
+  if (entry.data.sourceCourse) parts.push(entry.data.sourceCourse);
+  for (const s of entry.data.sources ?? []) {
+    if (s.course) parts.push(s.course);
+    if (s.term) parts.push(s.term);
+    for (const ch of s.chapters ?? []) {
+      if (ch) parts.push(ch);
+    }
+  }
+  return parts.join(' ');
 }
 
 export async function getArchiveNotes(): Promise<ArchiveEntry[]> {

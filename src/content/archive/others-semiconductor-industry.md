@@ -6,6 +6,10 @@ category: "others"
 legacySlug: "others-반도체-산업-동향의-이해"
 attachmentDir: "others"
 sourceCourse: "Others"
+sources:
+  - course: "Independent Study"
+    chapters:
+      - "반도체 산업 동향의 이해"
 lang: "ko"
 ---
 > 자료 출처: [한국반도체아카데미](https://academy.ksia.or.kr/), **반도체 산업동향의 이해**.

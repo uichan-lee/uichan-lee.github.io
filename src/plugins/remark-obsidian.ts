@@ -21,6 +21,7 @@ interface VFileLike {
       frontmatter?: {
         title?: string;
         attachmentDir?: string;
+        legacySlug?: string;
       };
     };
   };
@@ -326,10 +327,12 @@ export default function remarkObsidian() {
   return (tree: MdastNode, vfile: VFileLike) => {
     const fm = vfile?.data?.astro?.frontmatter;
     const attachmentDir = fm?.attachmentDir;
+    const isArchiveNote = Boolean(fm?.legacySlug || attachmentDir);
     const fmTitle = typeof fm?.title === 'string' ? fm.title.trim().toLowerCase() : '';
 
-    // For archive notes, remove a leading duplicate H1 title and demote body H1 -> H2
-    if (attachmentDir && Array.isArray(tree.children)) {
+    // For archive notes, remove a leading duplicate H1 title and shift all headings down by +1
+    // whenever any body H1 remains, preserving relative H1 -> H2 -> H3 nesting hierarchy.
+    if (isArchiveNote && Array.isArray(tree.children)) {
       const first = tree.children[0];
       if (first && first.type === 'heading' && first.depth === 1) {
         const headingText = extractPlainText(first).trim().toLowerCase();
@@ -337,9 +340,14 @@ export default function remarkObsidian() {
           tree.children.shift();
         }
       }
-      for (const child of tree.children) {
-        if (child.type === 'heading' && child.depth === 1) {
-          child.depth = 2;
+      const hasBodyH1 = tree.children.some(
+        (child) => child.type === 'heading' && child.depth === 1,
+      );
+      if (hasBodyH1) {
+        for (const child of tree.children) {
+          if (child.type === 'heading' && typeof child.depth === 'number') {
+            child.depth = Math.min(6, child.depth + 1);
+          }
         }
       }
     }

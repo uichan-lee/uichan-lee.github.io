@@ -6,6 +6,11 @@ category: "ml-ds"
 legacySlug: "data-science-machine-learning-ml-fundamentals"
 attachmentDir: "data-science-machine-learning"
 sourceCourse: "Data Science / Machine Learning"
+sources:
+  - course: "Self-Study ML"
+    chapters:
+      - "Probability & Statistics Fundamentals"
+      - "Bias-Variance Tradeoff & Generalization"
 lang: "ko"
 ---
 # 확률/통계 기본 개념
