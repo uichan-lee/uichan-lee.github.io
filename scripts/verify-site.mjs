@@ -239,11 +239,12 @@ function checkAllHtmlPages(htmlFiles) {
     if (!ogImg || !ogImg.startsWith(`${SITE_ORIGIN}/`)) {
       fail(`[${rel}] Missing or invalid og:image: ${ogImg}`);
     } else {
-      const imgDisk = resolveDistPath(ogImg.slice(SITE_ORIGIN.length));
+      const ogPath = ogImg.slice(SITE_ORIGIN.length).split('?')[0];
+      const imgDisk = resolveDistPath(ogPath);
       if (!imgDisk || !fs.existsSync(imgDisk)) {
         fail(`[${rel}] og:image file does not exist in dist/: ${ogImg}`);
       }
-      if (ogImg.endsWith('/assets/og-image.jpg') && (ogW !== '1200' || ogH !== '630')) {
+      if (ogPath.endsWith('/assets/og-image.jpg') && (ogW !== '1200' || ogH !== '630')) {
         fail(`[${rel}] Default OG card should declare 1200x630, found ${ogW}x${ogH}`);
       }
       if (ogImg.includes('/assets/cover-') && (ogW !== '1600' || ogH !== '900')) {
