@@ -155,7 +155,7 @@ export default function A2aFlowLab({ lang: _lang }: Props) {
     <div className="lab-frame" role="region" aria-label="A2A Google ADK to LangGraph protocol trace">
       <div className="lab-header">
         <div className="lab-header__left">
-          <span className="lab-header__eyebrow">LAB 03 // A2A HYBRID PROTOCOL TRACE</span>
+          <span className="lab-header__eyebrow">LAB // A2A HYBRID PROTOCOL TRACE</span>
           <span className="lab-header__title">
             {isKo
               ? 'Google ADK ↔ LangGraph · HTTP JSON-RPC 2.0 & Agent Card 탐색 흐름'
@@ -188,7 +188,6 @@ export default function A2aFlowLab({ lang: _lang }: Props) {
             <button
               type="button"
               className="lab-pill"
-              aria-pressed={playing}
               onClick={() => setPlaying((p) => !p)}
             >
               {playing ? (isKo ? '일시정지' : 'Pause') : isKo ? '자동 재생' : 'Auto-step'}
@@ -206,6 +205,7 @@ export default function A2aFlowLab({ lang: _lang }: Props) {
                 key={s.id}
                 type="button"
                 className="lab-step-btn"
+                aria-label={`Step ${s.id}: ${s.shortLabel}`}
                 aria-current={idx === stepIndex ? 'step' : undefined}
                 onClick={() => {
                   setPlaying(false);
@@ -220,7 +220,7 @@ export default function A2aFlowLab({ lang: _lang }: Props) {
 
           <div className="lab-svg-wrap">
             <svg
-              className="lab-svg"
+              className="lab-svg lab-svg--scroll"
               viewBox="0 0 460 198"
               role="img"
               aria-label={`Protocol diagram highlighting step ${step.id}: ${step.method}`}
@@ -248,13 +248,13 @@ export default function A2aFlowLab({ lang: _lang }: Props) {
                   stroke={isAdkActive ? 'var(--chart-1)' : 'var(--color-rule-strong)'}
                   strokeWidth={isAdkActive ? 1.75 : 1}
                 />
-                <text x="26" y="83" fill="var(--color-ink-tertiary)" fontSize="8.5" fontFamily="var(--font-mono)">
+                <text x="26" y="83" fill="var(--color-ink-tertiary)" fontSize="9.5" fontFamily="var(--font-mono)">
                   HOST ORCHESTRATOR
                 </text>
                 <text x="26" y="102" fill="var(--color-ink)" fontSize="12" fontWeight="600" fontFamily="var(--font-sans)">
                   Google ADK
                 </text>
-                <text x="26" y="121" fill="var(--color-ink-secondary)" fontSize="9" fontFamily="var(--font-mono)">
+                <text x="26" y="121" fill="var(--color-ink-secondary)" fontSize="9.5" fontFamily="var(--font-mono)">
                   HTTP Client
                 </text>
               </g>
@@ -270,13 +270,13 @@ export default function A2aFlowLab({ lang: _lang }: Props) {
                   stroke={isCardActive ? 'var(--chart-2)' : 'var(--color-rule-strong)'}
                   strokeWidth={isCardActive ? 1.75 : 1}
                 />
-                <text x="288" y="33" fill="var(--color-ink-tertiary)" fontSize="8.5" fontFamily="var(--font-mono)">
+                <text x="288" y="33" fill="var(--color-ink-tertiary)" fontSize="9.5" fontFamily="var(--font-mono)">
                   DISCOVERY ENDPOINT
                 </text>
                 <text x="288" y="51" fill="var(--color-ink)" fontSize="11.5" fontWeight="600" fontFamily="var(--font-sans)">
                   Agent Card JSON
                 </text>
-                <text x="288" y="67" fill="var(--color-ink-secondary)" fontSize="8.8" fontFamily="var(--font-mono)">
+                <text x="288" y="67" fill="var(--color-ink-secondary)" fontSize="9.4" fontFamily="var(--font-mono)">
                   /.well-known/agent.json
                 </text>
               </g>
@@ -292,13 +292,13 @@ export default function A2aFlowLab({ lang: _lang }: Props) {
                   stroke={isLgActive ? 'var(--chart-1)' : 'var(--color-rule-strong)'}
                   strokeWidth={isLgActive ? 1.75 : 1}
                 />
-                <text x="288" y="131" fill="var(--color-ink-tertiary)" fontSize="8.5" fontFamily="var(--font-mono)">
+                <text x="288" y="131" fill="var(--color-ink-tertiary)" fontSize="9.5" fontFamily="var(--font-mono)">
                   REMOTE FASTAPI WORKER
                 </text>
                 <text x="288" y="149" fill="var(--color-ink)" fontSize="11.5" fontWeight="600" fontFamily="var(--font-sans)">
                   LangGraph Worker
                 </text>
-                <text x="288" y="167" fill="var(--color-ink-secondary)" fontSize="8.8" fontFamily="var(--font-mono)">
+                <text x="288" y="167" fill="var(--color-ink-secondary)" fontSize="9.4" fontFamily="var(--font-mono)">
                   {step.direction === 'lg-internal' ? '● StateGraph active' : 'POST /rpc (JSON-RPC 2.0)'}
                 </text>
               </g>
@@ -368,7 +368,7 @@ export default function A2aFlowLab({ lang: _lang }: Props) {
             </div>
           </div>
 
-          <pre className="lab-code-box" aria-label="JSON-RPC 2.0 wire payload">
+          <pre className="lab-code-box" tabIndex={0} role="region" aria-label="JSON-RPC 2.0 wire payload">
             <code>{step.payload}</code>
           </pre>
         </div>

@@ -25,7 +25,9 @@ interface Props {
 const { entry, prevEntry, nextEntry } = Astro.props;
 const lang = 'en';
 const t = useTranslations(lang);
-const { Content, headings } = await render(entry);
+const { Content, headings: rawHeadings, remarkPluginFrontmatter } = await render(entry);
+const headingLabels: Record<string, string> = remarkPluginFrontmatter?.headingLabels ?? {};
+const headings = rawHeadings.map((h) => ({ ...h, text: headingLabels[h.slug] ?? h.text }));
 
 const categoryLabel = getArchiveCategoryLabel(entry.data.category, lang);
 const sourceCoursesLabel = formatSourceCourses(entry);
@@ -63,7 +65,7 @@ const noteJsonLd = {
     <div class="reading-progress__fill" data-note-progress></div>
   </div>
 
-  <article class="swiss-container swiss-container--wide note-shell">
+  <article class="swiss-container note-shell">
     <!-- Editorial Masthead -->
     <header class="note-head">
       <div class="note-head__bar">
@@ -78,8 +80,8 @@ const noteJsonLd = {
 
       <div class="note-head__main">
         <p class="eyebrow eyebrow--accent">{categoryLabel}</p>
-        <h1 class="note-head__title">{entry.data.title}</h1>
-        {entry.data.summary && <p class="prose note-head__summary">{entry.data.summary}</p>}
+        <h1 class="note-head__title" lang={entry.data.lang}>{entry.data.title}</h1>
+        {entry.data.summary && <p class="prose note-head__summary" lang={entry.data.lang}>{entry.data.summary}</p>}
       </div>
 
       <dl class="hairline-cells hairline-cells--3 note-specs">
@@ -108,12 +110,12 @@ const noteJsonLd = {
 
     <!-- 2-Column Reading Grid: Sticky Left TOC | Prose Column -->
     <div class="note-layout" data-note-body>
-      <aside class="note-rail-toc">
+      <aside class="note-rail-toc" lang={entry.data.lang}>
         <ArticleToc headings={headings} lang={lang} variant="rail" minDepth={2} maxDepth={4} />
       </aside>
 
       <div class="note-column">
-        <div class="note-mobile-toc">
+        <div class="note-mobile-toc" lang={entry.data.lang}>
           <ArticleToc headings={headings} lang={lang} variant="mobile" minDepth={2} maxDepth={4} />
         </div>
 
@@ -160,7 +162,7 @@ const noteJsonLd = {
             prevEntry ? (
               <a href={getArchiveNoteUrl(prevEntry.data.legacySlug)} class="note-pager__link">
                 <span class="eyebrow">← {t('archivePrevNote')}</span>
-                <span class="note-pager__title">{prevEntry.data.title}</span>
+                <span class="note-pager__title" lang={prevEntry.data.lang}>{prevEntry.data.title}</span>
               </a>
             ) : (
               <a href="/archive/" class="note-pager__link">
@@ -176,7 +178,7 @@ const noteJsonLd = {
             nextEntry ? (
               <a href={getArchiveNoteUrl(nextEntry.data.legacySlug)} class="note-pager__link">
                 <span class="eyebrow">{t('archiveNextNote')} →</span>
-                <span class="note-pager__title">{nextEntry.data.title}</span>
+                <span class="note-pager__title" lang={nextEntry.data.lang}>{nextEntry.data.title}</span>
               </a>
             ) : (
               <a href="/archive/" class="note-pager__link">

@@ -345,7 +345,7 @@ const writingIndexHref = localePath(lang, '/writing/');
     display: grid;
     grid-template-columns: minmax(0, 1fr);
     gap: 0.45rem 1.25rem;
-    padding: 1rem 0.25rem;
+    padding: 1rem 0;
     text-decoration: none;
     transition: background-color var(--duration-fast) var(--ease-editorial);
   }
@@ -359,6 +359,7 @@ const writingIndexHref = localePath(lang, '/writing/');
 
   .essay-row__link:hover {
     background-color: var(--color-accent-subtle);
+    box-shadow: -0.5rem 0 0 var(--color-accent-subtle), 0.5rem 0 0 var(--color-accent-subtle);
   }
 
   .essay-row__link:hover .essay-row__title {

@@ -115,7 +115,7 @@ function checkArchivePages(slugs) {
     if (noCode.includes('![[')) {
       fail(`[${slug}] Unrendered Obsidian embed (![[) found`);
     }
-    if (/(?<!!)\[\[[^\]]+\]\]/.test(noCode)) {
+    if (/(?<!!)\[\[\s*[^\]\s][^\]]*\]\]/.test(noCode)) {
       fail(`[${slug}] Unrendered Obsidian wikilink ([[...]]) found`);
     }
     if (/==[^=<>\n]+==/.test(noCode)) {

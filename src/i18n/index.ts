@@ -41,7 +41,7 @@ export const UI_STRINGS = {
     notFoundCode: 'ERR_404 // INDEX MISS',
     notFoundTitle: 'This page lies outside the index.',
     notFoundBody:
-      'The URL may have moved during the v2 rebuild, or the requested entry is not published at this path.',
+      'This URL may have moved or is no longer published.',
     notFoundHomeEn: 'Return to Home (EN)',
     notFoundHomeKo: '한국어 홈 (KO)',
     notFoundResume: 'Open Resume (PDF)',
@@ -62,7 +62,7 @@ export const UI_STRINGS = {
     sectionWorkDesc:
       'Empirical models, quantitative pipelines, and distributed agent protocols — built for reproducibility and inspectable directly in the browser.',
     additionalWorkEyebrow: 'PROJECT ARCHIVE',
-    additionalWorkTitle: 'Earlier Systems & Experiments',
+    additionalWorkTitle: 'More Systems & Experiments',
     interactiveLabBadge: 'INTERACTIVE LAB',
     codePrivateSoon: 'Private · Public Soon',
     caseStudyLink: 'Case Study',

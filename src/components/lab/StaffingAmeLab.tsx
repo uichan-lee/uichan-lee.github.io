@@ -61,9 +61,7 @@ export default function StaffingAmeLab({ lang: _lang }: Props) {
   const isKo = false;
   const [hasCoordinator, setHasCoordinator] = useState<boolean>(true);
   const [baselineEta, setBaselineEta] = useState<number>(-1.45);
-  const [activeDomainId, setActiveDomainId] = useState<string>('campus');
-
-  const activeDomain = DOMAINS.find((d) => d.id === activeDomainId) ?? DOMAINS[0];
+  const [activeDomainId, setActiveDomainId] = useState<string | null>('campus');
 
   const handleDomainSelect = (domain: DistrictDomain) => {
     setActiveDomainId(domain.id);
@@ -115,7 +113,7 @@ export default function StaffingAmeLab({ lang: _lang }: Props) {
     <div className="lab-frame" role="region" aria-label="UC Berkeley Ten Strands Average Marginal Effects explorer">
       <div className="lab-header">
         <div className="lab-header__left">
-          <span className="lab-header__eyebrow">LAB 02 // AVERAGE MARGINAL EFFECTS (N = 938)</span>
+          <span className="lab-header__eyebrow">LAB // AVERAGE MARGINAL EFFECTS (N = 938)</span>
           <span className="lab-header__title">
             {isKo
               ? 'Whole-System Coordinator 배치에 따른 우수 성과 확률 변화 (+59.5pp AME)'
@@ -195,7 +193,7 @@ export default function StaffingAmeLab({ lang: _lang }: Props) {
                     y={yScale(p) + 3}
                     textAnchor="end"
                     fill="var(--color-ink-tertiary)"
-                    fontSize="9.5"
+                    fontSize="11"
                     fontFamily="var(--font-mono)"
                   >
                     {Math.round(p * 100)}%
@@ -218,7 +216,6 @@ export default function StaffingAmeLab({ lang: _lang }: Props) {
                 fill="none"
                 stroke="var(--chart-1)"
                 strokeWidth={hasCoordinator ? 2.3 : 1.5}
-                opacity={hasCoordinator ? 1 : 0.55}
               />
 
               {/* Counterfactual vertical delta bracket at active baselineEta */}
@@ -275,7 +272,7 @@ export default function StaffingAmeLab({ lang: _lang }: Props) {
                 x={pad.left}
                 y={height - 7}
                 fill="var(--color-ink-tertiary)"
-                fontSize="9.5"
+                fontSize="11"
                 fontFamily="var(--font-mono)"
               >
                 Lower Baseline Resources
@@ -285,7 +282,7 @@ export default function StaffingAmeLab({ lang: _lang }: Props) {
                 y={height - 7}
                 textAnchor="end"
                 fill="var(--color-ink-tertiary)"
-                fontSize="9.5"
+                fontSize="11"
                 fontFamily="var(--font-mono)"
               >
                 Higher Baseline Resources
@@ -321,7 +318,11 @@ export default function StaffingAmeLab({ lang: _lang }: Props) {
               max={0.5}
               step={0.05}
               value={baselineEta}
-              onChange={(e) => setBaselineEta(parseFloat(e.target.value))}
+              aria-valuetext={`${baselineEta.toFixed(2)}, probability shift +${deltaPp.toFixed(1)} points`}
+              onChange={(e) => {
+                setBaselineEta(parseFloat(e.target.value));
+                setActiveDomainId(null);
+              }}
               className="lab-slider"
             />
           </div>
@@ -338,7 +339,7 @@ export default function StaffingAmeLab({ lang: _lang }: Props) {
                 key={domain.id}
                 type="button"
                 className="lab-domain-btn"
-                aria-pressed={activeDomain.id === domain.id}
+                aria-pressed={activeDomainId === domain.id}
                 onClick={() => handleDomainSelect(domain)}
               >
                 <span className="lab-domain-btn__name">

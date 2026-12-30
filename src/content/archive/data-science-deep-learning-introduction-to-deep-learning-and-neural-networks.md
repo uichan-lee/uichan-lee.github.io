@@ -125,10 +125,10 @@ For a neural network to learn non-linear relationship, it needs a *non-linear fu
 
 > [!NOTE] Intuitive Comparison
 > |Function|Range|Slope (Gradient)|Hidden Layer Usage|Main Purpose|
-|---|---|---|---|---|
-|**Sigmoid**|(0,1)|$z$가 크면 ≈0 (소실)|❌ Not Recommended|Output Layer (binary classification)|
-|**Tanh**|(−1,1)|$z$가 크면 ≈0 (소실)|⚠️ Possible (but prefer ReLU)|specific structure like RNN |
-|**ReLU**|[0,∞)|$z>0$이면 1, $z\le0$이면 0|✅ **Standard**|**Hidden Layer (Mostly)**|
+> |---|---|---|---|---|
+> |**Sigmoid**|(0,1)|$z$가 크면 ≈0 (소실)|❌ Not Recommended|Output Layer (binary classification)|
+> |**Tanh**|(−1,1)|$z$가 크면 ≈0 (소실)|⚠️ Possible (but prefer ReLU)|specific structure like RNN |
+> |**ReLU**|[0,∞)|$z>0$이면 1, $z\le0$이면 0|✅ **Standard**|**Hidden Layer (Mostly)**|
 
 ---
 ### Softmax Function (mostly for output layer)

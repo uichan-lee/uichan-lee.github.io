@@ -75,7 +75,7 @@ const navItems = [
           type="button"
           class="control-btn control-btn--cmdk"
           data-cmdk-trigger
-          aria-label={t('cmdKHint')}
+          aria-label={`${t('cmdKHint')} (⌘K)`}
           title={`${t('cmdKHint')} (⌘K / Ctrl+K)`}
         >
           <svg
@@ -246,6 +246,12 @@ const navItems = [
         toggle.focus();
       }
     };
+
+    // Close once keyboard focus leaves both the drawer and its toggle
+    drawer.addEventListener('focusout', (e) => {
+      const next = e.relatedTarget;
+      if (next instanceof Node && next !== toggle && !drawer.contains(next)) setOpen(false);
+    });
 
     document.addEventListener('keydown', onKeyDown);
     document.addEventListener(
@@ -457,6 +463,19 @@ const navItems = [
   .mobile-drawer {
     border-top: 1px solid var(--color-rule);
     background-color: var(--color-bg);
+  }
+
+  @media (min-width: 48rem) {
+    .mobile-drawer {
+      display: none;
+    }
+  }
+
+  @media (pointer: coarse) {
+    .control-btn {
+      height: 2.5rem;
+      min-width: 2.5rem;
+    }
   }
 
   .mobile-drawer__nav {

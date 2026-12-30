@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react';
+import { useMemo, useState, type PointerEvent } from 'react';
 import type { Locale } from '@/i18n';
 import '@/components/lab/lab.css';
 
@@ -79,6 +79,7 @@ const KODEX_SERIES = [
 export default function MarketBriefingLab({ lang: _lang }: Props) {
   const isKo = false;
   const [presetId, setPresetId] = useState<PresetId>('baseline');
+  const [edited, setEdited] = useState(false);
   const [weights, setWeights] = useState(PRESETS[0].weights);
   const [newsOverride, setNewsOverride] = useState<number>(PRESETS[0].factors.news);
   const [selectedIdx, setSelectedIdx] = useState<number>(SESSION_OFFSETS.length - 1);
@@ -87,6 +88,7 @@ export default function MarketBriefingLab({ lang: _lang }: Props) {
 
   const handlePresetChange = (preset: PresetConfig) => {
     setPresetId(preset.id);
+    setEdited(false);
     setWeights({ ...preset.weights });
     setNewsOverride(preset.factors.news);
     setSelectedIdx(SESSION_OFFSETS.length - 1);
@@ -110,7 +112,7 @@ export default function MarketBriefingLab({ lang: _lang }: Props) {
     ];
 
     const z = list.reduce((acc, f) => acc + norm[f.key] * f.baseZ, 0);
-    const label = z >= THRESHOLD ? 'BULLISH' : z <= -THRESHOLD ? 'BEARISH' : 'NEUTRAL';
+    const label = rawSum === 0 ? 'NO WEIGHTS' : z >= THRESHOLD ? 'BULLISH' : z <= -THRESHOLD ? 'BEARISH' : 'NEUTRAL';
 
     const pts = SESSION_OFFSETS.map((offset, i) => {
       const progress = (i + 1) / SESSION_OFFSETS.length;
@@ -153,6 +155,12 @@ export default function MarketBriefingLab({ lang: _lang }: Props) {
     .map((pt, i) => `${i === 0 ? 'M' : 'L'} ${xScale(i).toFixed(1)} ${yScale(pt.kodex).toFixed(1)}`)
     .join(' ');
 
+  const selectNearestSession = (e: PointerEvent<SVGRectElement>) => {
+    const box = e.currentTarget.getBoundingClientRect();
+    const ratio = Math.max(0, Math.min(1, (e.clientX - box.left) / box.width));
+    setSelectedIdx(Math.round(ratio * (series.length - 1)));
+  };
+
   const inspected = series[selectedIdx] ?? series[series.length - 1];
   const ratingClass =
     rating === 'BULLISH'
@@ -165,7 +173,7 @@ export default function MarketBriefingLab({ lang: _lang }: Props) {
     <div className="lab-frame" role="region" aria-label="Market Briefing z-score interactive sandbox">
       <div className="lab-header">
         <div className="lab-header__left">
-          <span className="lab-header__eyebrow">LAB 01 // Z-SCORE SIGNAL ARCHITECTURE</span>
+          <span className="lab-header__eyebrow">LAB // Z-SCORE SIGNAL ARCHITECTURE</span>
           <span className="lab-header__title">
             {isKo
               ? '가중 Z-점수 방향성 스코어링 & LLM 뉴스 경계 탐색기'
@@ -179,7 +187,7 @@ export default function MarketBriefingLab({ lang: _lang }: Props) {
               key={preset.id}
               type="button"
               className="lab-pill"
-              aria-pressed={presetId === preset.id}
+              aria-pressed={!edited && presetId === preset.id}
               onClick={() => handlePresetChange(preset)}
             >
               {isKo ? preset.labelKo : preset.label}
@@ -244,7 +252,7 @@ export default function MarketBriefingLab({ lang: _lang }: Props) {
                     y={yScale(tick) + 3}
                     textAnchor="end"
                     fill="var(--color-ink-tertiary)"
-                    fontSize="9.5"
+                    fontSize="11"
                     fontFamily="var(--font-mono)"
                   >
                     {tick > 0 ? `+${tick}` : tick}
@@ -269,70 +277,75 @@ export default function MarketBriefingLab({ lang: _lang }: Props) {
                 strokeWidth="2.1"
               />
 
-              {/* Interactive session markers */}
+              {/* Session markers */}
               {series.map((pt, i) => {
                 const isSelected = i === selectedIdx;
                 return (
-                  <g
+                  <circle
                     key={pt.day}
-                    tabIndex={0}
-                    role="button"
-                    aria-label={`${pt.day}: Z ${pt.z.toFixed(2)} sigma`}
-                    onMouseEnter={() => setSelectedIdx(i)}
-                    onFocus={() => setSelectedIdx(i)}
-                    onClick={() => setSelectedIdx(i)}
-                    onKeyDown={(e) => {
-                      if (e.key === 'Enter' || e.key === ' ') {
-                        e.preventDefault();
-                        setSelectedIdx(i);
-                      }
-                    }}
-                    style={{ cursor: 'pointer' }}
-                  >
-                    <circle
-                      cx={xScale(i)}
-                      cy={yScale(pt.z)}
-                      r={isSelected ? 4.5 : 2.5}
-                      fill={isSelected ? 'var(--chart-1)' : 'var(--color-bg)'}
-                      stroke="var(--chart-1)"
-                      strokeWidth="1.5"
-                    />
-                    <circle cx={xScale(i)} cy={yScale(pt.z)} r="10" fill="transparent" />
-                  </g>
+                    cx={xScale(i)}
+                    cy={yScale(pt.z)}
+                    r={isSelected ? 4.5 : 2.5}
+                    fill={isSelected ? 'var(--chart-1)' : 'var(--color-bg)'}
+                    stroke="var(--chart-1)"
+                    strokeWidth="1.5"
+                  />
                 );
               })}
+
+              {/* Pointer target: picks the nearest session. Keyboard users have the slider below. */}
+              <rect
+                x={pad.left}
+                y={pad.top}
+                width={innerW}
+                height={innerH}
+                fill="transparent"
+                style={{ cursor: 'crosshair' }}
+                onPointerMove={selectNearestSession}
+                onPointerDown={selectNearestSession}
+              />
 
               {/* X-axis endpoints */}
               <text
                 x={pad.left}
                 y={height - 6}
                 fill="var(--color-ink-tertiary)"
-                fontSize="9.5"
+                fontSize="11"
                 fontFamily="var(--font-mono)"
               >
                 T-19
-              </text>
-              <text
-                x={pad.left + innerW / 2}
-                y={height - 6}
-                textAnchor="middle"
-                fill="var(--color-ink-tertiary)"
-                fontSize="9.5"
-                fontFamily="var(--font-mono)"
-              >
-                ±0.60σ threshold
               </text>
               <text
                 x={width - pad.right}
                 y={height - 6}
                 textAnchor="end"
                 fill="var(--color-ink-tertiary)"
-                fontSize="9.5"
+                fontSize="11"
                 fontFamily="var(--font-mono)"
               >
                 T-0 (Now)
               </text>
             </svg>
+          </div>
+
+          <div className="lab-control-group">
+            <div className="lab-control-head">
+              <label className="lab-control-label" htmlFor="mb-session">
+                Session
+              </label>
+              <span className="lab-control-val">{inspected.day}</span>
+            </div>
+            <input
+              id="mb-session"
+              type="range"
+              min={0}
+              max={series.length - 1}
+              step={1}
+              value={selectedIdx}
+              aria-valuetext={`${inspected.day}, composite z ${inspected.z.toFixed(2)} sigma`}
+              onChange={(e) => setSelectedIdx(parseInt(e.target.value, 10))}
+              className="lab-slider"
+            />
           </div>
 
           <div className="lab-legend">
@@ -378,7 +391,9 @@ export default function MarketBriefingLab({ lang: _lang }: Props) {
         {/* Right: Factor Weights & LLM News Shock Sandbox */}
         <div className="lab-pane">
           <p className="lab-note">
-            {isKo ? activePreset.noteKo : activePreset.note}
+            {edited
+              ? 'Custom inputs. The call depends only on the weighted z-score and the ±0.60σ threshold.'
+              : activePreset.note}
           </p>
 
           <div className="lab-controls">
@@ -398,7 +413,11 @@ export default function MarketBriefingLab({ lang: _lang }: Props) {
                 max={2}
                 step={0.05}
                 value={newsOverride}
-                onChange={(e) => setNewsOverride(parseFloat(e.target.value))}
+                aria-valuetext={`${newsOverride.toFixed(2)} sigma`}
+                onChange={(e) => {
+                  setNewsOverride(parseFloat(e.target.value));
+                  setEdited(true);
+                }}
                 className="lab-slider"
               />
             </div>
@@ -423,12 +442,12 @@ export default function MarketBriefingLab({ lang: _lang }: Props) {
                     max={60}
                     step={5}
                     value={weights[f.key]}
-                    onChange={(e) =>
-                      setWeights((prev) => ({
-                        ...prev,
-                        [f.key]: parseInt(e.target.value, 10),
-                      }))
-                    }
+                    aria-valuetext={`${normPct}% of total weight`}
+                    onChange={(e) => {
+                      const next = parseInt(e.target.value, 10);
+                      setWeights((prev) => ({ ...prev, [f.key]: next }));
+                      setEdited(true);
+                    }}
                     className="lab-slider"
                   />
                 </div>

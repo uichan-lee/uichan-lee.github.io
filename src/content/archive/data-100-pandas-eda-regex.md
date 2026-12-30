@@ -87,7 +87,7 @@ We can create a `DataFrame`:
 # Reading a CSV file
 import pandas as pd
 
-elections = pd.read_csv("/Users/rickylee/Documents/Main Vault/🐻 UC Berkeley/Fall 2025/Courses/DATA 100/Notes/attachments/elections.csv")
+elections = pd.read_csv("elections.csv")
 print(elections.head(5))
 ```
 <br>
@@ -95,7 +95,7 @@ print(elections.head(5))
 We can pass a `index_col` attribute, the `Index` can be defined at the initialization.
 
 ```python
-elections = pd.read_csv("/Users/rickylee/Documents/Main Vault/🐻 UC Berkeley/Fall 2025/Courses/DATA 100/Notes/attachments/elections.csv", index_col = "Candidate")
+elections = pd.read_csv("elections.csv", index_col = "Candidate")
 print(elections.head(5))
 ```
 <br>
@@ -171,7 +171,7 @@ print(df_ser)
 `DataFrame` attributes: `index`, `columns`, and `shape`
 ```python
 # Creating a DataFrame from a CSV file and specifying the Index column
-elections = pd.read_csv("/Users/rickylee/Documents/Main Vault/🐻 UC Berkeley/Fall 2025/Courses/DATA 100/Notes/attachments/elections.csv", index_col="Candidate")
+elections = pd.read_csv("elections.csv", index_col="Candidate")
 print(elections.head(5))
 ```
 
@@ -197,7 +197,7 @@ print(elections.set_index("Party"))
 We can use `.head` or `.tail` to return only a few first or last rows of a `DataFrame`.
 ```python
 
-elections = pd.read_csv("/Users/rickylee/Documents/Main Vault/🐻 UC Berkeley/Courses/DATA 100/Notes/attachments/elections.csv")
+elections = pd.read_csv("elections.csv")
 
 print(elections.head(5))
 print(elections.tail(5))
@@ -264,7 +264,7 @@ First argument is rows, second argument is columns.
 > We're indexing using the row **NUMBERS**, not labels.
 
 ```python
-elections = pd.read_csv("/Users/rickylee/Documents/Main Vault/🐻 UC Berkeley/Fall 2025/Courses/DATA 100/Notes/attachments/elections.csv")
+elections = pd.read_csv("elections.csv")
 print(elections.head(3))
 
 # Select the rows at positions 1, 2, and 3.
@@ -303,7 +303,7 @@ You'll usually used `.loc` because it's safer and more comprehensible.
 
 If we provide a slice of row numbers, we get the numbered rows. 
 ```python
-elections = pd.read_csv("/Users/rickylee/Documents/Main Vault/🐻 UC Berkeley/Fall 2025/Courses/DATA 100/Notes/attachments/elections.csv")
+elections = pd.read_csv("elections.csv")
 
 print(elections[3:7])
 ```
@@ -329,7 +329,7 @@ elections["Party"]
 By passing in a sequence (list ,array, or `Series`) of boolean values, we can extract a subset of rows in a `DataFrame`. We will keep only the rows that correspond to a boolean value of `True`.
 
 ```python
-elections = pd.read_csv("/Users/rickylee/Documents/Main Vault/🐻 UC Berkeley/Fall 2025/Courses/DATA 100/Notes/attachments/elections.csv")
+elections = pd.read_csv("elections.csv")
 
 print(elections.loc[elections["Party"] == "Democratic", :].head(5))
 ```
@@ -431,7 +431,7 @@ If `axis="columns"` is not given, it will drop column and the argument should be
 ```python
 import numpy as np
 # Dropping row indices must be given as a list, array, or Series
-elections = pd.read_csv("/Users/rickylee/Documents/Main Vault/🐻 UC Berkeley/Fall 2025/Courses/DATA 100/Notes/attachments/elections.csv")
+elections = pd.read_csv("elections.csv")
 
 print(elections.drop([0, 1, 2]))
 

@@ -172,8 +172,8 @@ const totalCount = notes.length;
                   </div>
 
                   <div class="archive-row__body">
-                    <h2 class="archive-row__title">{note.data.title}</h2>
-                    {summary && <p class="archive-row__summary">{summary}</p>}
+                    <h2 class="archive-row__title" lang={note.data.lang}>{note.data.title}</h2>
+                    {summary && <p class="archive-row__summary" lang={note.data.lang}>{summary}</p>}
                     <p class="archive-row__snippet" data-archive-snippet hidden></p>
                   </div>
 
@@ -200,15 +200,14 @@ const totalCount = notes.length;
 <script>
   interface SearchEntry {
     id: string;
-    type: string;
-    body?: string;
+    body: string;
   }
 
   let bodyIndexPromise: Promise<Map<string, string>> | null = null;
 
   function loadBodyIndex(): Promise<Map<string, string>> {
     if (bodyIndexPromise) return bodyIndexPromise;
-    bodyIndexPromise = fetch('/search-index.json')
+    bodyIndexPromise = fetch('/archive-index.json')
       .then((res) => {
         if (!res.ok) throw new Error(`HTTP ${res.status}`);
         return res.json() as Promise<SearchEntry[]>;
@@ -216,7 +215,7 @@ const totalCount = notes.length;
       .then((entries) => {
         const map = new Map<string, string>();
         for (const item of entries) {
-          if (item.type === 'archive' && item.body) {
+          if (item.body) {
             map.set(item.id, item.body);
           }
         }
@@ -280,11 +279,13 @@ const totalCount = notes.length;
       if (query.trim()) next.set('q', query.trim());
       const qs = next.toString();
       const target = `${window.location.pathname}${qs ? `?${qs}` : ''}${window.location.hash}`;
-      window.history.replaceState(null, '', target);
+      // Keep ClientRouter's state: it ignores popstate for entries whose state is null
+      window.history.replaceState(window.history.state, '', target);
     };
 
     const updateFilter = () => {
       const q = query.trim().toLowerCase();
+      const terms = q.split(/\s+/).filter(Boolean);
       let visible = 0;
 
       for (const btn of catButtons) {
@@ -304,14 +305,21 @@ const totalCount = notes.length;
         const snippetEl = li.querySelector<HTMLElement>('[data-archive-snippet]');
 
         if (q) {
-          const metaHit = (li.dataset.haystack ?? '').includes(q);
+          const haystack = li.dataset.haystack ?? '';
+          // The compact form lets "cs189" find "CS 189"
+          const compact = haystack.replace(/\s+/g, '');
+          const inMeta = (term: string) =>
+            haystack.includes(term) || (term.length > 3 && compact.includes(term));
+          const metaHit = terms.every(inMeta);
           let bodyHit = false;
           let snippet = '';
           if (!metaHit && bodyMap) {
             const rawBody = bodyMap.get(li.dataset.id ?? '');
-            if (rawBody && rawBody.toLowerCase().includes(q)) {
+            const lowerBody = rawBody?.toLowerCase() ?? '';
+            if (rawBody && terms.every((term) => inMeta(term) || lowerBody.includes(term))) {
               bodyHit = true;
-              snippet = makeSnippet(rawBody, q);
+              const anchor = lowerBody.includes(q) ? q : terms.find((term) => lowerBody.includes(term));
+              snippet = anchor ? makeSnippet(rawBody, anchor) : '';
             }
           }
           queryOk = metaHit || bodyHit;
@@ -478,6 +486,8 @@ const totalCount = notes.length;
   .archive-search-wrap:focus-within {
     border-color: var(--color-accent);
     background-color: var(--color-bg);
+    outline: 2px solid var(--color-accent);
+    outline-offset: 2px;
   }
 
   .archive-search-icon {
@@ -495,6 +505,13 @@ const totalCount = notes.length;
     font-size: var(--text-sm);
     color: var(--color-ink);
     outline: none;
+  }
+
+  @media (max-width: 47.99rem) {
+    /* iOS Safari zooms the page when a focused field is under 16px */
+    .archive-search-input {
+      font-size: 1rem;
+    }
   }
 
   .archive-search-input::placeholder {
@@ -559,8 +576,13 @@ const totalCount = notes.length;
   }
 
   .filter-pill__count {
-    opacity: 0.72;
     font-variant-numeric: tabular-nums;
+  }
+
+  @media (pointer: coarse) {
+    .filter-pill {
+      min-height: 2.25rem;
+    }
   }
 
   /* Ledger Rows */
@@ -578,7 +600,7 @@ const totalCount = notes.length;
     display: grid;
     grid-template-columns: minmax(0, 1fr);
     gap: 0.45rem 1.5rem;
-    padding: 1.05rem 0.35rem;
+    padding: 1.05rem 0;
     text-decoration: none;
     transition: background-color var(--duration-fast) var(--ease-editorial);
   }
@@ -592,6 +614,7 @@ const totalCount = notes.length;
 
   .archive-row__link:hover {
     background-color: var(--color-accent-subtle);
+    box-shadow: -0.5rem 0 0 var(--color-accent-subtle), 0.5rem 0 0 var(--color-accent-subtle);
   }
 
   .archive-row__link:hover .archive-row__title {

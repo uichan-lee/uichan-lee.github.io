@@ -5,6 +5,7 @@
    ========================================================================== */
 
 .lab-frame {
+  container-type: inline-size;
   border: 1px solid var(--color-rule);
   background-color: var(--color-bg-subtle);
   display: flex;
@@ -90,7 +91,8 @@
   background-color: var(--color-rule);
 }
 
-@media (min-width: 56rem) {
+/* Keyed to the lab's own width: on the home page it sits in a much narrower column */
+@container (min-width: 46rem) {
   .lab-body--split {
     grid-template-columns: minmax(0, 1.45fr) minmax(0, 1fr);
   }
@@ -115,14 +117,15 @@
 
 /* Metric readout strip */
 .lab-metrics {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(7.25rem, 1fr));
+  display: flex;
+  flex-wrap: wrap;
   gap: 1px;
   background-color: var(--color-rule);
   border: 1px solid var(--color-rule);
 }
 
 .lab-metric {
+  flex: 1 1 7.25rem;
   background-color: var(--color-bg);
   padding: 0.6rem 0.75rem;
   display: flex;
@@ -180,6 +183,18 @@
   width: 100%;
   height: auto;
   display: block;
+}
+
+@media (max-width: 36rem) {
+  /* Charts keep their full range visible, with larger labels to offset the scaling */
+  .lab-svg-wrap > .lab-svg:not(.lab-svg--scroll) text {
+    font-size: 12.5px;
+  }
+
+  /* The flow diagram has text inside boxes, so it scrolls instead */
+  .lab-svg-wrap > .lab-svg--scroll {
+    min-width: 28rem;
+  }
 }
 
 .lab-legend {
@@ -252,25 +267,37 @@
   -webkit-appearance: none;
   appearance: none;
   width: 100%;
-  height: 4px;
-  background: var(--color-rule-strong);
+  height: 1.5rem;
+  margin: 0;
+  background: transparent;
   outline: none;
   cursor: pointer;
+}
+
+.lab-slider::-webkit-slider-runnable-track {
+  height: 4px;
+  background: var(--color-rule-strong);
+}
+
+.lab-slider::-moz-range-track {
+  height: 4px;
+  background: var(--color-rule-strong);
 }
 
 .lab-slider::-webkit-slider-thumb {
   -webkit-appearance: none;
   appearance: none;
-  width: 12px;
-  height: 12px;
+  width: 16px;
+  height: 16px;
+  margin-top: -6px;
   background: var(--color-accent);
   border: 1px solid var(--color-bg);
   cursor: pointer;
 }
 
 .lab-slider::-moz-range-thumb {
-  width: 12px;
-  height: 12px;
+  width: 16px;
+  height: 16px;
   background: var(--color-accent);
   border: 1px solid var(--color-bg);
   border-radius: 0;
@@ -373,17 +400,17 @@
 }
 
 .lab-step-btn:hover {
-  background-color: var(--color-accent-subtle);
+  background-image: linear-gradient(var(--color-accent-subtle), var(--color-accent-subtle));
   color: var(--color-accent);
 }
 
 .lab-step-btn[aria-current='step'] {
+  background-image: none;
   background-color: var(--color-accent);
   color: var(--color-ink-on-accent);
 }
 
 .lab-step-btn__num {
-  opacity: 0.75;
   font-variant-numeric: tabular-nums;
 }
 
@@ -450,11 +477,11 @@
 }
 
 .lab-domain-btn:hover {
-  background-color: var(--color-accent-subtle);
+  background-image: linear-gradient(var(--color-accent-subtle), var(--color-accent-subtle));
 }
 
 .lab-domain-btn[aria-pressed='true'] {
-  background-color: var(--color-accent-subtle);
+  background-image: linear-gradient(var(--color-accent-subtle), var(--color-accent-subtle));
   box-shadow: inset 2px 0 0 var(--color-accent);
 }
 
@@ -470,4 +497,30 @@
   font-size: 0.72rem;
   color: var(--color-ink-secondary);
   line-height: 1.35;
+}
+
+@media (pointer: coarse) {
+  .lab-pill {
+    min-height: 2.25rem;
+  }
+}
+
+/* Windows High Contrast drops background colors, which carry state and data here */
+@media (forced-colors: active) {
+  .lab-pill[aria-pressed='true'],
+  .lab-domain-btn[aria-pressed='true'],
+  .lab-step-btn[aria-current='step'] {
+    forced-color-adjust: none;
+    background: Highlight;
+    color: HighlightText;
+  }
+
+  .lab-swatch,
+  .lab-bar-fill {
+    forced-color-adjust: none;
+  }
+
+  .lab-slider {
+    border: 1px solid ButtonText;
+  }
 }

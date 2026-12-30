@@ -277,7 +277,7 @@ html[lang='ko'] .prose {
 .tag-chip--accent {
   border-color: var(--color-accent-border);
   background-color: var(--color-accent-subtle);
-  color: var(--color-accent);
+  color: var(--color-accent-hover);
 }
 
 .btn-hairline {

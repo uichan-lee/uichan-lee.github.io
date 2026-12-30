@@ -5,7 +5,7 @@ import { SITE_META, useTranslations } from '@/i18n';
 const t = useTranslations('en');
 ---
 
-<BaseLayout title="404 — Uichan Lee" lang="en" noindex={true}>
+<BaseLayout title="404 — Uichan Lee" lang="en" noindex={true} description={t('notFoundBody')}>
   <section class="swiss-container swiss-rails not-found">
     <div class="not-found__inner">
       <p class="eyebrow eyebrow--accent">{t('notFoundCode')}</p>
@@ -72,7 +72,7 @@ const t = useTranslations('en');
   }
 
   .not-found__card:hover {
-    background-color: var(--color-accent-subtle);
+    background-image: linear-gradient(var(--color-accent-subtle), var(--color-accent-subtle));
   }
 
   .not-found__card-title {

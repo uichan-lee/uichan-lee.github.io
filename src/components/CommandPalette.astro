@@ -7,6 +7,7 @@ const t = useTranslations('en');
 <div
   class="cmdk-backdrop"
   data-cmdk-root
+  transition:persist="cmdk"
   data-resume-path={SITE_META.resumePath}
   role="dialog"
   aria-modal="true"
@@ -34,6 +35,10 @@ const t = useTranslations('en');
         type="search"
         class="cmdk-input"
         data-cmdk-input
+        role="combobox"
+        aria-expanded="true"
+        aria-controls="cmdk-listbox"
+        aria-autocomplete="list"
         placeholder={t('cmdKPlaceholder')}
         aria-label={t('cmdKPlaceholder')}
         autocomplete="off"
@@ -42,7 +47,8 @@ const t = useTranslations('en');
       <kbd class="cmdk-kbd">ESC</kbd>
     </div>
 
-    <div class="cmdk-list" role="listbox" data-cmdk-list></div>
+    <p class="cmdk-status" role="status" data-cmdk-status hidden></p>
+    <div id="cmdk-listbox" class="cmdk-list" role="listbox" aria-label="Results" data-cmdk-list></div>
 
     <footer class="cmdk-footer">
       <div class="cmdk-footer__hints">
@@ -50,7 +56,7 @@ const t = useTranslations('en');
         <span><kbd class="cmdk-kbd">↵</kbd> {t('cmdKOpenHint')}</span>
         <span><kbd class="cmdk-kbd">ESC</kbd> {t('cmdKCloseHint')}</span>
       </div>
-      <span class="cmdk-footer__count" data-cmdk-count></span>
+      <span class="cmdk-footer__count" role="status" data-cmdk-count></span>
     </footer>
   </div>
 </div>
@@ -113,6 +119,8 @@ const t = useTranslations('en');
     const summary = item.summary.toLowerCase();
     const tags = (item.tags ?? []).join(' ').toLowerCase();
     const body = (item.body ?? '').toLowerCase();
+    // Lets "cs189" find "CS 189"
+    const compact = `${title}${cat}${tags}${item.meta ?? ''}`.toLowerCase().replace(/\s+/g, '');
     let score = 0;
     for (const term of terms) {
       let matched = false;
@@ -120,7 +128,7 @@ const t = useTranslations('en');
         score += title.startsWith(term) ? 14 : 10;
         matched = true;
       }
-      if (cat.includes(term) || tags.includes(term)) {
+      if (cat.includes(term) || tags.includes(term) || (term.length > 3 && compact.includes(term))) {
         score += 5;
         matched = true;
       }
@@ -145,12 +153,14 @@ const t = useTranslations('en');
     const input = root.querySelector<HTMLInputElement>('[data-cmdk-input]');
     const list = root.querySelector<HTMLElement>('[data-cmdk-list]');
     const countEl = root.querySelector<HTMLElement>('[data-cmdk-count]');
-    if (!input || !list || !countEl) return;
+    const statusEl = root.querySelector<HTMLElement>('[data-cmdk-status]');
+    if (!input || !list || !countEl || !statusEl) return;
 
     const resumePath = root.dataset.resumePath || '/assets/UichanLee_Resume.pdf';
     let rows: PaletteRow[] = [];
     let activeIndex = 0;
     let loading = false;
+    let opener: HTMLElement | null = null;
 
     const navigateTo = (url: string) => {
       close();
@@ -158,8 +168,11 @@ const t = useTranslations('en');
     };
 
     const close = () => {
+      if (root.hidden) return;
       root.hidden = true;
       document.body.style.overflow = '';
+      if (opener?.isConnected) opener.focus({ preventScroll: true });
+      opener = null;
     };
 
     const buildRows = (rawQuery: string): PaletteRow[] => {
@@ -270,17 +283,16 @@ const t = useTranslations('en');
       if (activeIndex >= rows.length) activeIndex = 0;
 
       list.innerHTML = '';
-      if (loading && !cachedItems) {
-        const p = document.createElement('p');
-        p.className = 'cmdk-status';
-        p.textContent = 'Loading search index…';
-        list.appendChild(p);
-      } else if (rows.length === 0) {
-        const p = document.createElement('p');
-        p.className = 'cmdk-status';
-        p.textContent = 'No matching commands or documents.';
-        list.appendChild(p);
-      } else {
+      const status = loading
+        ? 'Loading search index…'
+        : !cachedItems
+          ? 'Search index unavailable. Showing quick actions only.'
+          : rows.length === 0
+            ? 'No matching commands or documents.'
+            : '';
+      statusEl.textContent = status;
+      statusEl.hidden = !status;
+      if (rows.length > 0) {
         const groups: Array<{ group: PaletteRow['group']; entries: Array<{ row: PaletteRow; index: number }> }> = [];
         rows.forEach((row, index) => {
           const last = groups[groups.length - 1];
@@ -292,14 +304,19 @@ const t = useTranslations('en');
         for (const g of groups) {
           const section = document.createElement('div');
           section.className = 'cmdk-group';
+          section.setAttribute('role', 'group');
+          section.setAttribute('aria-label', GROUP_LABELS[g.group]);
           const label = document.createElement('p');
           label.className = 'cmdk-group__label';
+          label.setAttribute('aria-hidden', 'true');
           label.textContent = GROUP_LABELS[g.group];
           section.appendChild(label);
 
           for (const { row, index } of g.entries) {
             const btn = document.createElement('button');
             btn.type = 'button';
+            btn.id = `cmdk-option-${index}`;
+            btn.tabIndex = -1;
             btn.setAttribute('role', 'option');
             btn.setAttribute('aria-selected', String(index === activeIndex));
             btn.dataset.cmdkIdx = String(index);
@@ -322,7 +339,10 @@ const t = useTranslations('en');
 
             btn.appendChild(main);
             btn.appendChild(badge);
-            btn.addEventListener('mouseenter', () => setActive(index));
+            // Ignore synthetic moves fired when the list scrolls or re-renders under a resting pointer
+            btn.addEventListener('mousemove', (e) => {
+              if ((e.movementX || e.movementY) && index !== activeIndex) setActive(index);
+            });
             btn.addEventListener('click', () => row.run());
             section.appendChild(btn);
           }
@@ -331,6 +351,12 @@ const t = useTranslations('en');
         list.appendChild(frag);
       }
       countEl.textContent = `${rows.length} items`;
+      syncActiveDescendant();
+    };
+
+    const syncActiveDescendant = () => {
+      if (rows.length > 0) input.setAttribute('aria-activedescendant', `cmdk-option-${activeIndex}`);
+      else input.removeAttribute('aria-activedescendant');
     };
 
     const setActive = (next: number) => {
@@ -343,9 +369,11 @@ const t = useTranslations('en');
         b.setAttribute('aria-selected', String(isCurrent));
         if (isCurrent) b.scrollIntoView({ block: 'nearest' });
       });
+      syncActiveDescendant();
     };
 
     const open = () => {
+      if (root.hidden) opener = document.activeElement as HTMLElement | null;
       root.hidden = false;
       document.body.style.overflow = 'hidden';
       input.value = '';
@@ -379,8 +407,12 @@ const t = useTranslations('en');
         else close();
         return;
       }
-      if (root.hidden) return;
-      if (e.key === 'Escape') {
+      if (root.hidden || e.isComposing || e.keyCode === 229) return;
+      if (e.key === 'Tab') {
+        // The input is the only tab stop; options are reached through aria-activedescendant
+        e.preventDefault();
+        input.focus();
+      } else if (e.key === 'Escape') {
         e.preventDefault();
         close();
       } else if (e.key === 'ArrowDown') {
@@ -403,7 +435,8 @@ const t = useTranslations('en');
   document.addEventListener('astro:page-load', initCommandPalette);
 </script>
 
-<style>
+<!-- Rows are created at runtime, so they never receive Astro's scope attribute -->
+<style is:global>
   .cmdk-backdrop {
     position: fixed;
     inset: 0;
@@ -457,6 +490,17 @@ const t = useTranslations('en');
     outline: none;
   }
 
+  .cmdk-input::-webkit-search-cancel-button {
+    display: none;
+  }
+
+  @media (max-width: 47.99rem) {
+    /* iOS Safari zooms the page when a focused field is under 16px */
+    .cmdk-input {
+      font-size: 1rem;
+    }
+  }
+
   .cmdk-input::placeholder {
     color: var(--color-ink-tertiary);
   }
@@ -468,7 +512,8 @@ const t = useTranslations('en');
   }
 
   .cmdk-status {
-    padding: 1.5rem 1rem;
+    margin: 0;
+    padding: 1rem;
     text-align: center;
     font-family: var(--font-mono);
     font-size: var(--text-xs);
@@ -480,6 +525,7 @@ const t = useTranslations('en');
   }
 
   .cmdk-group__label {
+    margin: 0;
     padding: 0.45rem 0.95rem 0.3rem;
     font-family: var(--font-mono);
     font-size: var(--text-2xs);

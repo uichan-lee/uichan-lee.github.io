@@ -7,6 +7,7 @@ import {
   getArchiveNoteUrl,
   getArchiveNotes,
   getArchiveSummary,
+  getNoteHeadings,
   stripMarkdownForSearch,
 } from '@/lib/archive';
 
@@ -74,7 +75,8 @@ export const GET: APIRoute = async () => {
       url: getArchiveNoteUrl(note.data.legacySlug),
       meta: formatSourceCourses(note) || undefined,
       tags: sourceTags.length > 0 ? sourceTags : undefined,
-      body: stripMarkdownForSearch(note.body, 2500),
+      // Headings cover the whole note; /archive-index.json carries the full text for the archive page
+      body: `${getNoteHeadings(note.body)} ${stripMarkdownForSearch(note.body, 2500)}`,
     });
   }
 

@@ -9,19 +9,24 @@ interface MdastNode {
   url?: string;
   alt?: string;
   children?: MdastNode[];
+  position?: { start: { offset?: number }; end: { offset?: number } };
   data?: {
     hName?: string;
     hProperties?: Record<string, unknown>;
+    /** Rendered as a block, so an adjacent soft line break must not add a blank line. */
+    blockLike?: boolean;
   };
 }
 
 interface VFileLike {
+  value?: unknown;
   data?: {
     astro?: {
       frontmatter?: {
         title?: string;
         attachmentDir?: string;
         legacySlug?: string;
+        headingLabels?: Record<string, string>;
       };
     };
   };
@@ -113,6 +118,134 @@ function slugifyHeading(text: string): string {
     .replace(/\s+/g, '-');
 }
 
+const TEX_SYMBOLS: Record<string, string> = {
+  alpha: 'α', beta: 'β', gamma: 'γ', delta: 'δ', epsilon: 'ε', theta: 'θ', lambda: 'λ', mu: 'μ',
+  pi: 'π', rho: 'ρ', sigma: 'σ', tau: 'τ', phi: 'φ', omega: 'ω', approx: '≈', neq: '≠', le: '≤',
+  leq: '≤', ge: '≥', geq: '≥', times: '×', cdot: '·', to: '→', rightarrow: '→', leftrightarrow: '↔',
+};
+const SUPERSCRIPTS: Record<string, string> = { '0': '⁰', '1': '¹', '2': '²', '3': '³', n: 'ⁿ' };
+const SUBSCRIPTS: Record<string, string> = { '0': '₀', '1': '₁', '2': '₂', '3': '₃', i: 'ᵢ', j: 'ⱼ', t: 'ₜ' };
+
+/** Short plain-text rendering of heading math (e.g. `Var(\hat\beta_j)` → `Var(β̂ⱼ)`) for TOC labels. */
+function texToLabel(tex: string): string {
+  return tex
+    .replace(/\\(?:mathbb|mathbf|mathrm|text|operatorname)\{([^}]*)\}/g, '$1')
+    .replace(/\\hat\s*\{?(\\?[a-zA-Z]+)\}?/g, '$1\u0302')
+    .replace(/\\([a-zA-Z]+)/g, (_, name: string) => TEX_SYMBOLS[name] ?? name)
+    .replace(/\^\{?(\w)\}?/g, (m, c: string) => SUPERSCRIPTS[c] ?? m)
+    .replace(/_\{?(\w)\}?/g, (m, c: string) => SUBSCRIPTS[c] ?? m)
+    .replace(/[{}]/g, '')
+    .replace(/\s+/g, ' ')
+    .trim();
+}
+
+function hasInlineMath(node: MdastNode): boolean {
+  return node.type === 'inlineMath' || Boolean(node.children?.some(hasInlineMath));
+}
+
+function extractHeadingLabel(node: MdastNode): string {
+  if (node.type === 'inlineMath') return texToLabel(node.value ?? '');
+  if (typeof node.value === 'string') return node.value;
+  return (node.children ?? []).map(extractHeadingLabel).join('');
+}
+
+/**
+ * Astro collects heading text after KaTeX runs, which concatenates MathML + TeX + visible glyphs.
+ * Give math headings an explicit id and expose a readable label for the table of contents.
+ */
+function labelMathHeadings(tree: MdastNode): Record<string, string> {
+  const labels: Record<string, string> = {};
+  const visit = (node: MdastNode) => {
+    if (node.type === 'heading' && hasInlineMath(node)) {
+      const label = extractHeadingLabel(node).trim();
+      const base = slugifyHeading(label.normalize('NFKD')) || 'section';
+      let id = base;
+      for (let n = 1; id in labels; n++) id = `${base}-${n}`;
+      labels[id] = label;
+      node.data = { ...node.data, hProperties: { ...node.data?.hProperties, id } };
+      return;
+    }
+    node.children?.forEach(visit);
+  };
+  visit(tree);
+  return labels;
+}
+
+/** Obsidian renders a one-line `$$…$$` as display math; remark-math parses it as inline. */
+function promoteDisplayMath(node: MdastNode, source: string): void {
+  const children = node.children;
+  if (!children) return;
+  children.forEach((child, i) => {
+    if (child.type !== 'inlineMath') {
+      promoteDisplayMath(child, source);
+      return;
+    }
+    const start = child.position?.start.offset;
+    if (start === undefined || !source.startsWith('$$', start)) return;
+    const prev = children[i - 1];
+    const next = children[i + 1];
+    const opensLine = !prev || prev.type === 'break' || (prev.type === 'text' && /\n[ \t]*$/.test(prev.value ?? ''));
+    const closesLine = !next || next.type === 'break' || (next.type === 'text' && /^[ \t]*\n/.test(next.value ?? ''));
+    if (!opensLine || !closesLine) return;
+    child.data = {
+      ...child.data,
+      blockLike: true,
+      hProperties: { ...child.data?.hProperties, className: ['language-math', 'math-display'] },
+    };
+  });
+}
+
+function isBlockLike(node: MdastNode | undefined): boolean {
+  if (!node) return true;
+  return (
+    node.type === 'image' ||
+    node.type === 'break' ||
+    Boolean(node.data?.blockLike) ||
+    (node.type === 'html' && /^<br\s*\/?>$/i.test((node.value ?? '').trim()))
+  );
+}
+
+/** Obsidian shows a single newline as a line break; CommonMark collapses it into a space. */
+function applySoftBreaks(node: MdastNode): void {
+  if (!Array.isArray(node.children) || SKIP_CHILDREN_TYPES.has(node.type)) return;
+  const out: MdastNode[] = [];
+  node.children.forEach((child, i, siblings) => {
+    if (child.type !== 'text' || !child.value?.includes('\n')) {
+      applySoftBreaks(child);
+      out.push(child);
+      return;
+    }
+    const lines = child.value.split('\n');
+    lines.forEach((line, n) => {
+      if (n > 0) {
+        const touchesBlock =
+          (n === 1 && !lines[0].trim() && isBlockLike(siblings[i - 1])) ||
+          (n === lines.length - 1 && !line.trim() && isBlockLike(siblings[i + 1]));
+        out.push(touchesBlock ? { type: 'text', value: '\n' } : { type: 'break' });
+      }
+      if (line) out.push({ type: 'text', value: line });
+    });
+  });
+  node.children = out;
+}
+
+/** Auto-generated names ("Pasted image 2025…", "image-155") say nothing; describe by section instead. */
+function describeImage(fileName: string, section: string): string {
+  const name = fileName
+    .replace(/\.[^.]+$/, '')
+    .replace(/^(?:w\d+|d\d+|proj\d+|final|rstudio)-/i, '')
+    .replace(/[-_]+/g, ' ')
+    .trim();
+  if (!/^(?:pasted image|image|img|screenshot)?[\s\d]*$/i.test(name)) return name;
+  return section ? `Figure from the section “${section}”` : 'Figure';
+}
+
+let currentSection = '';
+
+// Mirrors the 42rem × 30rem box in obsidian.css (.archive-prose .obsidian-embed-img)
+const EMBED_MAX_WIDTH = 672;
+const EMBED_MAX_HEIGHT = 480;
+
 function parseEmbedNode(inner: string, attachmentDir?: string): MdastNode {
   const parts = inner.split('|').map((part) => part.trim());
   const rawTarget = (parts[0] ?? '').split('#')[0].trim();
@@ -127,7 +260,7 @@ function parseEmbedNode(inner: string, attachmentDir?: string): MdastNode {
     if (!seg) continue;
     const dimMatch = seg.match(DIM_RE);
     if (dimMatch) {
-      if (!width) {
+      if (!width && Number(dimMatch[1]) > 0) {
         width = dimMatch[1];
         height = dimMatch[2];
       }
@@ -165,21 +298,30 @@ function parseEmbedNode(inner: string, attachmentDir?: string): MdastNode {
     const dims = readImageDimensions(diskPath);
 
     if (width) {
-      hProperties.style = `width: min(100%, ${width}px); height: auto;`;
-      hProperties.width = Number(width);
-      if (height) {
+      const requested = Number(width);
+      const capped = dims
+        ? Math.min(requested, Math.round((EMBED_MAX_HEIGHT * dims.width) / dims.height))
+        : requested;
+      hProperties.style = `width: min(100%, ${capped}px); height: auto;`;
+      hProperties.width = capped;
+      if (dims) {
+        hProperties.height = Math.round((capped * dims.height) / dims.width);
+      } else if (height) {
         hProperties.height = Number(height);
-      } else if (dims) {
-        hProperties.height = Math.round((Number(width) * dims.height) / dims.width);
       }
     } else if (dims) {
+      // An explicit width keeps the box reserved while the lazy image loads, so anchors land correctly.
+      const natural = Math.round(
+        Math.min(dims.width, EMBED_MAX_WIDTH, (EMBED_MAX_HEIGHT * dims.width) / dims.height),
+      );
+      hProperties.style = `width: min(100%, ${natural}px); height: auto;`;
       hProperties.width = dims.width;
       hProperties.height = dims.height;
     }
     return {
       type: 'image',
       url,
-      alt: customAlt || fileName.replace(/\.[^.]+$/, ''),
+      alt: customAlt || describeImage(fileName, currentSection),
       data: { hProperties },
     };
   }
@@ -300,6 +442,8 @@ function walk(node: MdastNode, attachmentDir: string | undefined, insideLink: bo
     return;
   }
 
+  if (node.type === 'heading') currentSection = extractHeadingLabel(node).trim();
+
   const nextInsideLink = insideLink || node.type === 'link' || node.type === 'linkReference';
   const nextChildren: MdastNode[] = [];
   let changed = false;
@@ -352,6 +496,12 @@ export default function remarkObsidian() {
       }
     }
 
+    currentSection = typeof fm?.title === 'string' ? fm.title.trim() : '';
+    if (isArchiveNote) {
+      promoteDisplayMath(tree, String(vfile.value ?? ''));
+      if (fm) fm.headingLabels = labelMathHeadings(tree);
+    }
     walk(tree, attachmentDir, false);
+    if (isArchiveNote) applySoftBreaks(tree);
   };
 }

@@ -252,7 +252,13 @@ Verifying the numbers shown in Figure 3 for $\delta(I) = [0, 0, 0, 1, 0]$ (`"fam
 
 - Hidden embedding: $h = \delta(I) W_{ih} = \begin{bmatrix} -0.56 & 1.02 \end{bmatrix}$.
 - Context output score (logit) for `"happy"`: $(-0.56)(-1.12) + (1.02)(1.62) = \mathbf{2.2796}$.
-- Softmax logits across all 5 words: $[2.2796,\; 2.1070,\; -0.2850,\; -0.0234,\; -0.6128]$, yielding $p(\text{"happy"} \mid \text{"families"}) \approx \mathbf{0.4822}$—the highest probability in the vocabulary.
+- Softmax logits across all 5 words:
+
+  $$
+  [2.2796,\; 2.1070,\; -0.2850,\; -0.0234,\; -0.6128]
+  $$
+
+  This yields $p(\text{"happy"} \mid \text{"families"}) \approx \mathbf{0.4822}$—the highest probability in the vocabulary.
 
 ---
 

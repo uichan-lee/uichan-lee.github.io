@@ -400,6 +400,14 @@ html[data-theme='dark'] .archive-prose .obsidian-embed-img {
   margin: 2rem 0;
 }
 
+.archive-prose hr:has(+ :is(h1, h2)) {
+  display: none;
+}
+
+.archive-prose :not(pre) > code {
+  overflow-wrap: anywhere;
+}
+
 .archive-prose table {
   width: 100%;
   border-collapse: collapse;

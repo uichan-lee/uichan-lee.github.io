@@ -28,13 +28,13 @@ const waferFormula = renderTex(
 <figure class="hero-media" data-hero-lab>
   <!-- 3-Mode Interactive Study Switcher -->
   <div class="hero-lab-tabs" role="tablist" aria-label="Hero interactive study">
-    <button type="button" role="tab" class="hero-lab-tab" data-lab-tab="softmax" aria-selected="true">
+    <button type="button" role="tab" class="hero-lab-tab" data-lab-tab="softmax" aria-selected="true" id="hero-tab-softmax" aria-controls="hero-panel-softmax">
       <span class="hero-lab-tab__idx">01</span> Softmax
     </button>
-    <button type="button" role="tab" class="hero-lab-tab" data-lab-tab="attention" aria-selected="false">
+    <button type="button" role="tab" class="hero-lab-tab" data-lab-tab="attention" aria-selected="false" id="hero-tab-attention" aria-controls="hero-panel-attention" tabindex="-1">
       <span class="hero-lab-tab__idx">02</span> Attention
     </button>
-    <button type="button" role="tab" class="hero-lab-tab" data-lab-tab="wafer" aria-selected="false">
+    <button type="button" role="tab" class="hero-lab-tab" data-lab-tab="wafer" aria-selected="false" id="hero-tab-wafer" aria-controls="hero-panel-wafer" tabindex="-1">
       <span class="hero-lab-tab__idx">03</span> Wafer ML
     </button>
   </div>
@@ -42,14 +42,14 @@ const waferFormula = renderTex(
   <!-- ================================================================
        PANEL 01: LLM Softmax Temperature & Next-Token Sampling
        ================================================================ -->
-  <div class="hero-media__stage" data-lab-panel="softmax">
-    <div class="lab-header">
-      <span class="lab-header__kicker">NEXT-TOKEN DECODING</span>
-      <div class="lab-header__math" set:html={softmaxFormula} />
+  <div class="hero-media__stage" data-lab-panel="softmax" role="tabpanel" id="hero-panel-softmax" aria-labelledby="hero-tab-softmax">
+    <div class="hero-lab-header">
+      <span class="hero-lab-header__kicker">NEXT-TOKEN DECODING</span>
+      <div class="hero-lab-header__math" set:html={softmaxFormula} />
     </div>
 
     <svg
-      class="lab-svg"
+      class="hero-lab-svg"
       viewBox="0 0 360 326"
       role="img"
       aria-label="Interactive LLM next-token softmax distribution controlled by temperature T"
@@ -91,11 +91,11 @@ const waferFormula = renderTex(
       <!-- Legend -->
       <g transform="translate(20, 258)">
         <rect x="0" y="-6" width="8" height="8" fill="var(--color-accent)" />
-        <text x="13" y="1" class="lab-legend">Argmax</text>
+        <text x="13" y="1" class="hero-lab-legend">Argmax</text>
         <rect x="68" y="-6" width="8" height="8" fill="var(--chart-2)" opacity="0.8" />
-        <text x="81" y="1" class="lab-legend">Top-p (0.90)</text>
+        <text x="81" y="1" class="hero-lab-legend">Top-p (0.90)</text>
         <rect x="160" y="-6" width="8" height="8" fill="var(--color-ink-tertiary)" opacity="0.45" />
-        <text x="173" y="1" class="lab-legend">Pruned tail</text>
+        <text x="173" y="1" class="hero-lab-legend">Pruned tail</text>
       </g>
 
       <!-- Telemetry Readout -->
@@ -106,7 +106,7 @@ const waferFormula = renderTex(
       </g>
       <g transform="translate(136, 294)">
         <text x="0" y="0" class="lab-metric-label">PERPLEXITY</text>
-        <text x="0" y="17" class="lab-metric-val" data-sm-ppl>2.93</text>
+        <text x="0" y="17" class="lab-metric-val" data-sm-ppl>2.94</text>
       </g>
       <g transform="translate(236, 294)">
         <text x="0" y="0" class="lab-metric-label">NUCLEUS (P=.9)</text>
@@ -114,9 +114,9 @@ const waferFormula = renderTex(
       </g>
     </svg>
 
-    <div class="lab-controls" role="group" aria-label="Sampling temperature">
-      <span class="lab-controls__label">TEMP</span>
-      <div class="lab-controls__chips">
+    <div class="hero-lab-controls" role="group" aria-label="Sampling temperature">
+      <span class="hero-lab-controls__label">TEMP</span>
+      <div class="hero-lab-controls__chips">
         <button type="button" class="lab-chip" data-sm-temp="0.2" aria-pressed="false">T=0.2</button>
         <button type="button" class="lab-chip" data-sm-temp="0.7" aria-pressed="true">T=0.7</button>
         <button type="button" class="lab-chip" data-sm-temp="1.2" aria-pressed="false">T=1.2</button>
@@ -128,17 +128,17 @@ const waferFormula = renderTex(
   <!-- ================================================================
        PANEL 02: Causal Self-Attention Matrix
        ================================================================ -->
-  <div class="hero-media__stage" data-lab-panel="attention" hidden>
-    <div class="lab-header">
-      <span class="lab-header__kicker">CAUSAL SELF-ATTENTION</span>
-      <div class="lab-header__math" set:html={attentionFormula} />
+  <div class="hero-media__stage" data-lab-panel="attention" role="tabpanel" id="hero-panel-attention" aria-labelledby="hero-tab-attention" hidden>
+    <div class="hero-lab-header">
+      <span class="hero-lab-header__kicker">CAUSAL SELF-ATTENTION</span>
+      <div class="hero-lab-header__math" set:html={attentionFormula} />
     </div>
 
     <svg
-      class="lab-svg"
+      class="hero-lab-svg"
       viewBox="0 0 360 326"
-      role="img"
-      aria-label="Interactive causal self-attention weight matrix across transformer attention heads"
+      role="group"
+      aria-label="Causal self-attention weights. Choose a query token to inspect its row."
     >
       <defs>
         <pattern id="hero-grid-attn" width="24" height="24" patternUnits="userSpaceOnUse">
@@ -160,15 +160,15 @@ const waferFormula = renderTex(
 
       <!-- Colorbar legend (generous spacing below row 6) -->
       <g transform="translate(86, 256)">
-        <text x="0" y="6" class="lab-legend">0.0</text>
+        <text x="0" y="6" class="hero-lab-legend">0.0</text>
         <rect x="22" y="-2" width="15" height="9" fill="var(--color-accent)" opacity="0.12" />
         <rect x="37" y="-2" width="15" height="9" fill="var(--color-accent)" opacity="0.30" />
         <rect x="52" y="-2" width="15" height="9" fill="var(--color-accent)" opacity="0.52" />
         <rect x="67" y="-2" width="15" height="9" fill="var(--color-accent)" opacity="0.74" />
         <rect x="82" y="-2" width="15" height="9" fill="var(--color-accent)" opacity="0.95" />
-        <text x="103" y="6" class="lab-legend">1.0</text>
+        <text x="103" y="6" class="hero-lab-legend">1.0</text>
         <rect x="136" y="-2" width="12" height="9" fill="url(#causal-hatch)" stroke="var(--color-rule)" stroke-width="0.7" />
-        <text x="153" y="6" class="lab-legend">Masked (-∞)</text>
+        <text x="153" y="6" class="hero-lab-legend">Masked (-∞)</text>
       </g>
 
       <!-- Telemetry Readout -->
@@ -183,13 +183,13 @@ const waferFormula = renderTex(
       </g>
       <g transform="translate(250, 294)">
         <text x="0" y="0" class="lab-metric-label">ROW ENTROPY</text>
-        <text x="0" y="17" class="lab-metric-val" data-attn-ent>1.89 bits</text>
+        <text x="0" y="17" class="lab-metric-val" data-attn-ent>2.14 bits</text>
       </g>
     </svg>
 
-    <div class="lab-controls" role="group" aria-label="Attention head">
-      <span class="lab-controls__label">HEAD</span>
-      <div class="lab-controls__chips">
+    <div class="hero-lab-controls" role="group" aria-label="Attention head">
+      <span class="hero-lab-controls__label">HEAD</span>
+      <div class="hero-lab-controls__chips">
         <button type="button" class="lab-chip" data-attn-head="syntax" aria-pressed="true">H1 Syntax</button>
         <button type="button" class="lab-chip" data-attn-head="local" aria-pressed="false">H2 Local</button>
         <button type="button" class="lab-chip" data-attn-head="anchor" aria-pressed="false">H3 Sink</button>
@@ -200,14 +200,14 @@ const waferFormula = renderTex(
   <!-- ================================================================
        PANEL 03: Wafer Map Defect Pattern & Yield Classifier
        ================================================================ -->
-  <div class="hero-media__stage" data-lab-panel="wafer" hidden>
-    <div class="lab-header">
-      <span class="lab-header__kicker">WAFER DEFECT CLASSIFICATION</span>
-      <div class="lab-header__math" set:html={waferFormula} />
+  <div class="hero-media__stage" data-lab-panel="wafer" role="tabpanel" id="hero-panel-wafer" aria-labelledby="hero-tab-wafer" hidden>
+    <div class="hero-lab-header">
+      <span class="hero-lab-header__kicker">WAFER DEFECT CLASSIFICATION</span>
+      <div class="hero-lab-header__math" set:html={waferFormula} />
     </div>
 
     <svg
-      class="lab-svg"
+      class="hero-lab-svg"
       viewBox="0 0 360 326"
       role="img"
       aria-label="Interactive semiconductor wafer map defect pattern and ML yield classifier"
@@ -234,20 +234,20 @@ const waferFormula = renderTex(
       <line x1="180" y1="12" x2="180" y2="20" stroke="var(--color-rule-strong)" stroke-width="1" />
 
       <!-- Legend -->
-      <g transform="translate(68, 258)">
+      <g transform="translate(60, 258)">
         <rect x="0" y="-6" width="8" height="8" fill="var(--color-bg)" stroke="var(--color-rule-strong)" stroke-width="0.9" />
-        <text x="13" y="1" class="lab-legend">Pass die</text>
+        <text x="13" y="1" class="hero-lab-legend">Pass die</text>
         <rect x="74" y="-6" width="8" height="8" fill="var(--color-accent)" />
-        <text x="87" y="1" class="lab-legend">Spatial defect</text>
-        <rect x="172" y="-6" width="8" height="8" fill="var(--chart-2)" opacity="0.85" />
-        <text x="185" y="1" class="lab-legend">Random</text>
+        <text x="87" y="1" class="hero-lab-legend">Spatial defect</text>
+        <rect x="186" y="-6" width="8" height="8" fill="var(--chart-2)" opacity="0.85" />
+        <text x="199" y="1" class="hero-lab-legend">Random</text>
       </g>
 
       <!-- Telemetry Readout -->
       <line x1="20" y1="276" x2="340" y2="276" stroke="var(--color-rule)" stroke-width="1" />
       <g transform="translate(20, 294)">
         <text x="0" y="0" class="lab-metric-label">DIE YIELD</text>
-        <text x="0" y="17" class="lab-metric-val" data-wf-yield>76.4%</text>
+        <text x="0" y="17" class="lab-metric-val" data-wf-yield>68.9%</text>
       </g>
       <g transform="translate(124, 294)">
         <text x="0" y="0" class="lab-metric-label">CLASSIFIER PRED</text>
@@ -259,9 +259,9 @@ const waferFormula = renderTex(
       </g>
     </svg>
 
-    <div class="lab-controls" role="group" aria-label="Wafer defect pattern">
-      <span class="lab-controls__label">PATTERN</span>
-      <div class="lab-controls__chips">
+    <div class="hero-lab-controls" role="group" aria-label="Wafer defect pattern">
+      <span class="hero-lab-controls__label">PATTERN</span>
+      <div class="hero-lab-controls__chips">
         <button type="button" class="lab-chip" data-wf-pat="edge" aria-pressed="true">Edge</button>
         <button type="button" class="lab-chip" data-wf-pat="center" aria-pressed="false">Center</button>
         <button type="button" class="lab-chip" data-wf-pat="scratch" aria-pressed="false">Scratch</button>
@@ -270,9 +270,11 @@ const waferFormula = renderTex(
     </div>
   </div>
 
+  <p class="hero-lab-live" role="status" data-lab-live></p>
+
   <figcaption class="hero-media__caption">
     <span class="eyebrow" data-lab-caption>FIG. 00 // SOFTMAX TEMPERATURE</span>
-    <span class="mono-meta">INTERACTIVE · 0KB REACT</span>
+    <span class="mono-meta">ILLUSTRATIVE DATA</span>
   </figcaption>
 </figure>
 
@@ -309,17 +311,38 @@ const waferFormula = renderTex(
       wafer: 'FIG. 00 // WAFER YIELD ML',
     };
 
+    const liveEl = root.querySelector<HTMLElement>('[data-lab-live]');
+    const announce = (text: string) => {
+      if (liveEl) liveEl.textContent = text;
+    };
+
     const setTab = (id: string) => {
-      tabs.forEach((t) => t.setAttribute('aria-selected', String(t.dataset.labTab === id)));
+      tabs.forEach((t) => {
+        const selected = t.dataset.labTab === id;
+        t.setAttribute('aria-selected', String(selected));
+        t.tabIndex = selected ? 0 : -1;
+      });
       panels.forEach((p) => {
         p.hidden = p.dataset.labPanel !== id;
       });
       if (captionEl && CAPTIONS[id]) captionEl.textContent = CAPTIONS[id];
     };
 
-    tabs.forEach((tab) => {
+    tabs.forEach((tab, i) => {
       tab.addEventListener('click', () => {
         if (tab.dataset.labTab) setTab(tab.dataset.labTab);
+      });
+      tab.addEventListener('keydown', (e) => {
+        const target =
+          e.key === 'ArrowRight' ? tabs[(i + 1) % tabs.length]
+          : e.key === 'ArrowLeft' ? tabs[(i - 1 + tabs.length) % tabs.length]
+          : e.key === 'Home' ? tabs[0]
+          : e.key === 'End' ? tabs[tabs.length - 1]
+          : null;
+        if (!target?.dataset.labTab) return;
+        e.preventDefault();
+        setTab(target.dataset.labTab);
+        target.focus();
       });
     });
 
@@ -437,7 +460,10 @@ const waferFormula = renderTex(
     };
 
     smChips.forEach((btn) => {
-      btn.addEventListener('click', () => renderSoftmax(Number(btn.dataset.smTemp ?? 0.7)));
+      btn.addEventListener('click', () => {
+        renderSoftmax(Number(btn.dataset.smTemp ?? 0.7));
+        announce(`Entropy ${smEntropy?.textContent}, perplexity ${smPpl?.textContent}, nucleus ${smTopP?.textContent}`);
+      });
     });
     renderSoftmax(0.7);
 
@@ -481,6 +507,15 @@ const waferFormula = renderTex(
     let activeHead = 'syntax';
     let activeRow = 5;
 
+    const announceAttention = () =>
+      announce(`Query ${attnQueryEl?.textContent}, top key ${attnTopEl?.textContent}, row entropy ${attnEntEl?.textContent}`);
+
+    const selectRow = (i: number) => {
+      activeRow = i;
+      renderAttention();
+      announceAttention();
+    };
+
     const renderAttention = () => {
       if (!attnGroup) return;
       const mat = HEADS[activeHead] ?? HEADS.syntax;
@@ -521,12 +556,21 @@ const waferFormula = renderTex(
             'text-anchor': 'end',
             class: isSelected ? 'lab-tok lab-tok--top' : 'lab-tok',
             style: 'cursor: pointer;',
+            tabindex: 0,
+            role: 'button',
+            'aria-pressed': String(isSelected),
+            'aria-label': `Query token ${tok}`,
+            'data-attn-row': i,
           },
           tok,
         );
-        rowLabel.addEventListener('click', () => {
-          activeRow = i;
-          renderAttention();
+        rowLabel.addEventListener('click', () => selectRow(i));
+        rowLabel.addEventListener('keydown', (e) => {
+          if (e.key !== 'Enter' && e.key !== ' ') return;
+          e.preventDefault();
+          selectRow(i);
+          // Rendering replaced the focused label
+          attnGroup.querySelector<SVGTextElement>(`[data-attn-row="${i}"]`)?.focus();
         });
         attnGroup.appendChild(rowLabel);
 
@@ -574,10 +618,7 @@ const waferFormula = renderTex(
             'stroke-width': isSelected ? 0.9 : 0.7,
             style: 'cursor: pointer;',
           });
-          rect.addEventListener('click', () => {
-            activeRow = i;
-            renderAttention();
-          });
+          rect.addEventListener('click', () => selectRow(i));
           attnGroup.appendChild(rect);
 
           if (w >= 0.12) {
@@ -588,7 +629,7 @@ const waferFormula = renderTex(
                   x: x + cell / 2,
                   y: y + cell / 2 + 3.2,
                   'text-anchor': 'middle',
-                  class: w >= 0.45 ? 'lab-cell-val lab-cell-val--light' : 'lab-cell-val',
+                  class: w >= 0.72 ? 'lab-cell-val lab-cell-val--light' : 'lab-cell-val',
                   style: 'pointer-events: none;',
                 },
                 w.toFixed(2).replace(/^0/, ''),
@@ -618,6 +659,7 @@ const waferFormula = renderTex(
       btn.addEventListener('click', () => {
         activeHead = btn.dataset.attnHead ?? 'syntax';
         renderAttention();
+        announceAttention();
       });
     });
     renderAttention();
@@ -730,7 +772,10 @@ const waferFormula = renderTex(
     };
 
     wfChips.forEach((btn) => {
-      btn.addEventListener('click', () => renderWafer(btn.dataset.wfPat ?? 'edge'));
+      btn.addEventListener('click', () => {
+        renderWafer(btn.dataset.wfPat ?? 'edge');
+        announce(`Pattern ${wfPredEl?.textContent}, die yield ${wfYieldEl?.textContent}`);
+      });
     });
     renderWafer('edge');
   }
@@ -741,6 +786,7 @@ const waferFormula = renderTex(
 
 <style>
   .hero-media {
+    position: relative;
     margin: 0;
     display: flex;
     flex-direction: column;
@@ -789,8 +835,35 @@ const waferFormula = renderTex(
     font-weight: 500;
   }
 
-  .hero-lab-tab__idx {
-    opacity: 0.65;
+  .hero-lab-live {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    margin: -1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+
+  @media (pointer: coarse) {
+    .hero-lab-tab,
+    .lab-chip {
+      min-height: 2.25rem;
+    }
+  }
+
+  @media (max-width: 24rem) {
+    .hero-lab-tab__idx {
+      display: none;
+    }
+  }
+
+  @media (forced-colors: active) {
+    .hero-lab-tab[aria-selected='true'],
+    .lab-chip[aria-pressed='true'] {
+      forced-color-adjust: none;
+      background: Highlight;
+      color: HighlightText;
+    }
   }
 
   .hero-media__stage {
@@ -803,7 +876,7 @@ const waferFormula = renderTex(
     display: none;
   }
 
-  .lab-header {
+  .hero-lab-header {
     display: flex;
     flex-direction: column;
     gap: 0.45rem;
@@ -814,14 +887,14 @@ const waferFormula = renderTex(
     background-color: var(--color-bg);
   }
 
-  .lab-header__kicker {
+  .hero-lab-header__kicker {
     font-family: var(--font-mono);
     font-size: var(--text-2xs);
     letter-spacing: 0.1em;
     color: var(--color-accent);
   }
 
-  .lab-header__math {
+  .hero-lab-header__math {
     color: var(--color-ink);
     font-size: 0.875rem;
     line-height: 1.3;
@@ -829,15 +902,15 @@ const waferFormula = renderTex(
     scrollbar-width: none;
   }
 
-  .lab-header__math::-webkit-scrollbar {
+  .hero-lab-header__math::-webkit-scrollbar {
     display: none;
   }
 
-  .lab-header__math :global(.katex) {
+  .hero-lab-header__math :global(.katex) {
     font-size: 0.98em;
   }
 
-  .lab-svg {
+  .hero-lab-svg {
     display: block;
     width: 100%;
     height: auto;
@@ -845,7 +918,7 @@ const waferFormula = renderTex(
 
   .lab-prompt-prefix {
     font-family: var(--font-mono);
-    font-size: 8px;
+    font-size: 9px;
     letter-spacing: 0.08em;
     fill: var(--color-ink-tertiary);
   }
@@ -865,65 +938,65 @@ const waferFormula = renderTex(
 
   .lab-axis-tag {
     font-family: var(--font-mono);
-    font-size: 8px;
+    font-size: 9px;
     letter-spacing: 0.08em;
     fill: var(--color-ink-tertiary);
   }
 
-  .lab-svg :global(.lab-tok) {
+  .hero-lab-svg :global(.lab-tok) {
     font-family: var(--font-mono);
     font-size: 10px;
     fill: var(--color-ink-secondary);
   }
 
-  .lab-svg :global(.lab-tok--top) {
+  .hero-lab-svg :global(.lab-tok--top) {
     fill: var(--color-accent);
     font-weight: 600;
   }
 
-  .lab-svg :global(.lab-attn-tok) {
+  .hero-lab-svg :global(.lab-attn-tok) {
     font-family: var(--font-mono);
-    font-size: 9px;
+    font-size: 8px;
     fill: var(--color-ink-secondary);
   }
 
-  .lab-svg :global(.lab-pct) {
+  .hero-lab-svg :global(.lab-pct) {
     font-family: var(--font-mono);
     font-size: 9.5px;
     fill: var(--color-ink-tertiary);
   }
 
-  .lab-svg :global(.lab-pct--top) {
+  .hero-lab-svg :global(.lab-pct--top) {
     fill: var(--color-ink);
     font-weight: 600;
   }
 
-  .lab-svg :global(.lab-cell-val) {
+  .hero-lab-svg :global(.lab-cell-val) {
     font-family: var(--font-mono);
-    font-size: 8.5px;
+    font-size: 9.5px;
     fill: var(--color-ink);
   }
 
-  .lab-svg :global(.lab-cell-val--light) {
-    fill: #ffffff;
+  .hero-lab-svg :global(.lab-cell-val--light) {
+    fill: var(--color-ink-on-accent);
     font-weight: 500;
   }
 
   .lab-tick {
     font-family: var(--font-mono);
-    font-size: 8.5px;
+    font-size: 9.5px;
     fill: var(--color-ink-tertiary);
   }
 
-  .lab-legend {
+  .hero-lab-legend {
     font-family: var(--font-mono);
-    font-size: 8.5px;
+    font-size: 9.5px;
     fill: var(--color-ink-tertiary);
   }
 
   .lab-metric-label {
     font-family: var(--font-mono);
-    font-size: 8px;
+    font-size: 9px;
     letter-spacing: 0.08em;
     fill: var(--color-ink-tertiary);
   }
@@ -935,7 +1008,7 @@ const waferFormula = renderTex(
     fill: var(--color-ink);
   }
 
-  .lab-controls {
+  .hero-lab-controls {
     display: flex;
     align-items: center;
     justify-content: space-between;
@@ -945,14 +1018,14 @@ const waferFormula = renderTex(
     background-color: var(--color-bg);
   }
 
-  .lab-controls__label {
+  .hero-lab-controls__label {
     font-family: var(--font-mono);
     font-size: var(--text-2xs);
     letter-spacing: 0.08em;
     color: var(--color-ink-tertiary);
   }
 
-  .lab-controls__chips {
+  .hero-lab-controls__chips {
     display: inline-flex;
     flex-wrap: wrap;
     gap: 0.3rem;

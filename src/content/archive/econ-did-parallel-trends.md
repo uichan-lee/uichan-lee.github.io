@@ -420,7 +420,7 @@ Parallel trends is a statement about $Y(0)$, how untreated outcomes evolve. It t
 - e.g., if a job training program targets the least-skilled workers, the effect on them (ATT) may differ from effect on average workers (ATE) 
 
 
-> [! NOTE] John Snow's Assumptions
+> [!NOTE] John Snow's Assumptions
 > ![[image-170.png]]
 ---
 

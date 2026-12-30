@@ -170,6 +170,7 @@ $$
 	- Identifies the **ATT** - the effect on the *treated* (near-plaza births, post-period)
 
 <br>
+
 - **Estimation 1**: use sample means:
 $$
 \hat \tau_{DiD} = (\bar Y_{\text{post}}^{\text{treated}} - \bar Y_{\text{pre}}^{\text{treated}}) - (\bar Y_{\text{post}}^{\text{control}} - \bar Y_{\text{pre}}^{\text{control}})

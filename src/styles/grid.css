@@ -17,7 +17,8 @@
 /* Optional desktop outer structural rails (1px vertical architectural frame) */
 @media (min-width: 80rem) {
   .swiss-rails {
-    border-inline: 1px solid var(--color-rule);
+    /* Drawn as shadows so the rails do not shift content off the header/footer grid */
+    box-shadow: -1px 0 0 var(--color-rule), 1px 0 0 var(--color-rule);
   }
 }
 
@@ -123,7 +124,7 @@
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
   .hairline-cells--3 {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
+    grid-template-columns: repeat(3, minmax(0, 1fr));
   }
   .hairline-cells--4 {
     grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -131,9 +132,6 @@
 }
 
 @media (min-width: 60rem) {
-  .hairline-cells--3 {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-  }
   .hairline-cells--4 {
     grid-template-columns: repeat(4, minmax(0, 1fr));
   }

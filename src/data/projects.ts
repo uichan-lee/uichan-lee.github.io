@@ -24,6 +24,7 @@ export interface ProjectCaseStudy {
 
 export interface ProjectPoster {
   image: string;
+  thumb: string;
   pdf: string;
   alt: string;
   width: number;
@@ -65,7 +66,7 @@ export const PROJECTS: Project[] = [
     year: '2026',
     role: 'Sole Author & Data/ML Engineer',
     summary:
-      'Data-first South Korean agricultural wholesale price intelligence for the Gangneung Sumi potato (20 kg) cohort. Combines a checksum-verified 2024–2026 backfill (1,014 snapshots, 5,273 rows), chronological forecasting baselines (10.03% test WAPE, -10.71% MAE vs naive), an unattended GitHub Actions prospective verification loop with immutable SQLite scoring, and a Streamlit purchasing simulator.',
+      'Data-first South Korean agricultural wholesale price intelligence for the Gangneung Sumi potato (20 kg) cohort. Combines a checksum-verified 2024–2026 backfill (1,014 snapshots, 5,273 rows), chronological forecasting baselines (10.03% test WAPE, −10.71% MAE vs naive), an unattended GitHub Actions prospective verification loop with immutable SQLite scoring, and a Streamlit purchasing simulator.',
     tags: ['Python', 'SQLite', 'Pandas', 'Streamlit', 'GitHub Actions', 'pytest'],
     featured: true,
     metric: {
@@ -150,6 +151,7 @@ export const PROJECTS: Project[] = [
     },
     poster: {
       image: '/assets/dd-staffing-poster.webp',
+      thumb: '/assets/dd-staffing-poster-500.webp',
       pdf: '/assets/dd-staffing-poster.pdf',
       alt: 'Research poster: Does Human Capital Matter? Analysis of the Impact of Dedicated Staff on Environmental and Climate Action in Schools',
       width: 960,

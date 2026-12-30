@@ -76,7 +76,7 @@ In econometrics we often separate the process of learning about the *estimand* f
 	- requires understanding how our sample was generated from the population
 	- does our estimator approximate our estimand?
 
-![[IMG_1126.jpeg]]
+![[IMG_1126.webp]]
 
 
 ### Potential Outcomes Framework
