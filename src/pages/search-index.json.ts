@@ -24,6 +24,9 @@ export interface SearchIndexItem {
   body?: string;
 }
 
+/** Safety cap only: both search boxes promise full-content search. */
+const SEARCH_BODY_LIMIT = 200_000;
+
 export const GET: APIRoute = async () => {
   const [articles, archiveNotes] = await Promise.all([
     getPublishedArticles(),
@@ -57,7 +60,7 @@ export const GET: APIRoute = async () => {
       date: article.data.publishedAt.toISOString().slice(0, 10),
       url: `/writing/${slug}/`,
       tags: article.data.tags,
-      body: stripMarkdownForSearch(article.body, 2500),
+      body: stripMarkdownForSearch(article.body, SEARCH_BODY_LIMIT),
     });
   }
 
@@ -74,7 +77,7 @@ export const GET: APIRoute = async () => {
       url: getArchiveNoteUrl(note.data.legacySlug),
       meta: formatSourceCourses(note) || undefined,
       tags: sourceTags.length > 0 ? sourceTags : undefined,
-      body: stripMarkdownForSearch(note.body, 2500),
+      body: stripMarkdownForSearch(note.body, SEARCH_BODY_LIMIT),
     });
   }
 

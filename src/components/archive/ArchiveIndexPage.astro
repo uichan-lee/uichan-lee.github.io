@@ -172,8 +172,8 @@ const totalCount = notes.length;
                   </div>
 
                   <div class="archive-row__body">
-                    <h2 class="archive-row__title">{note.data.title}</h2>
-                    {summary && <p class="archive-row__summary">{summary}</p>}
+                    <h2 class="archive-row__title" lang={note.data.lang}>{note.data.title}</h2>
+                    {summary && <p class="archive-row__summary" lang={note.data.lang}>{summary}</p>}
                     <p class="archive-row__snippet" data-archive-snippet hidden></p>
                   </div>
 
@@ -280,7 +280,8 @@ const totalCount = notes.length;
       if (query.trim()) next.set('q', query.trim());
       const qs = next.toString();
       const target = `${window.location.pathname}${qs ? `?${qs}` : ''}${window.location.hash}`;
-      window.history.replaceState(null, '', target);
+      // Keep the ClientRouter state object: replacing it with null breaks Back/Forward.
+      window.history.replaceState(window.history.state, '', target);
     };
 
     const updateFilter = () => {
@@ -497,6 +498,13 @@ const totalCount = notes.length;
     outline: none;
   }
 
+  /* 16px input text stops iOS Safari from zooming the page on focus */
+  @media (max-width: 47.99rem) {
+    .archive-search-input {
+      font-size: 1rem;
+    }
+  }
+
   .archive-search-input::placeholder {
     color: var(--color-ink-tertiary);
   }
@@ -559,7 +567,6 @@ const totalCount = notes.length;
   }
 
   .filter-pill__count {
-    opacity: 0.72;
     font-variant-numeric: tabular-nums;
   }
 
