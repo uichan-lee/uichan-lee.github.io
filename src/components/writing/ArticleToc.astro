@@ -1,5 +1,7 @@
 ---
 import type { MarkdownHeading } from 'astro';
+import katex from 'katex';
+import type { HeadingLabelPart } from '@/plugins/remark-obsidian';
 import { useTranslations, type Locale } from '@/i18n';
 
 interface Props {
@@ -8,10 +10,36 @@ interface Props {
   variant: 'rail' | 'mobile';
   minDepth?: 1 | 2;
   maxDepth?: 3 | 4;
+  /** Labels in the same order as `headings`; keeps heading math as TeX. */
+  labels?: HeadingLabelPart[][];
+  /** Language of the headings themselves, when it differs from the page. */
+  contentLang?: string;
 }
 
-const { headings, lang, variant, minDepth = 2, maxDepth = 3 } = Astro.props;
+const { headings, lang, variant, minDepth = 2, maxDepth = 3, labels = [], contentLang } = Astro.props;
 const t = useTranslations(lang);
+
+const escapeHtml = (value: string) =>
+  value.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+const noteHeadings = headings.filter((h) => h.slug !== 'footnote-label');
+// `heading.text` repeats math three times (MathML + TeX + HTML), so prefer the parsed labels.
+const labelBySlug = new Map<string, string>();
+if (labels.length === noteHeadings.length) {
+  noteHeadings.forEach((h, i) => {
+    labelBySlug.set(
+      h.slug,
+      labels[i]
+        .map((part) =>
+          part.type === 'math'
+            ? katex.renderToString(part.value, { throwOnError: false, strict: false })
+            : escapeHtml(part.value),
+        )
+        .join(''),
+    );
+  });
+}
+const labelHtml = (h: MarkdownHeading) => labelBySlug.get(h.slug) ?? escapeHtml(h.text);
+
 const rawItems = headings.filter(
   (h) => h.slug !== 'footnote-label' && h.depth >= minDepth && h.depth <= maxDepth,
 );
@@ -30,8 +58,8 @@ const getLevel = (depth: number) => Math.max(0, Math.min(2, depth - baseDepth));
       <ol class="toc-rail__list">
         {items.map((heading) => (
           <li class:list={['toc-rail__item', `toc-rail__item--l${getLevel(heading.depth)}`]}>
-            <a href={`#${heading.slug}`} class="toc-rail__link" data-toc-link={heading.slug}>
-              {heading.text}
+            <a href={`#${heading.slug}`} class="toc-rail__link" data-toc-link={heading.slug} lang={contentLang}>
+              <Fragment set:html={labelHtml(heading)} />
             </a>
           </li>
         ))}
@@ -53,8 +81,8 @@ const getLevel = (depth: number) => Math.max(0, Math.min(2, depth - baseDepth));
         <ol class="toc-mobile__list">
           {items.map((heading) => (
             <li class:list={['toc-mobile__item', `toc-mobile__item--l${getLevel(heading.depth)}`]}>
-              <a href={`#${heading.slug}`} class="toc-mobile__link" data-toc-mobile-link>
-                {heading.text}
+              <a href={`#${heading.slug}`} class="toc-mobile__link" data-toc-mobile-link lang={contentLang}>
+                <Fragment set:html={labelHtml(heading)} />
               </a>
             </li>
           ))}

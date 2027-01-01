@@ -22,6 +22,7 @@ interface Props {
   ogImageHeight?: number;
   ogImageAlt?: string;
   ogType?: 'website' | 'article';
+  ogLocale?: 'en_US' | 'ko_KR';
   noindex?: boolean;
   publishedTime?: string;
   modifiedTime?: string;
@@ -38,6 +39,7 @@ const {
   ogImageHeight = ogImage === SITE_META.ogImagePath ? 630 : undefined,
   ogImageAlt = title,
   ogType = 'website',
+  ogLocale = 'en_US',
   noindex = false,
   publishedTime,
   modifiedTime,
@@ -125,7 +127,7 @@ const faviconSvg =
     {ogImageWidth && <meta property="og:image:width" content={String(ogImageWidth)} />}
     {ogImageHeight && <meta property="og:image:height" content={String(ogImageHeight)} />}
     <meta property="og:image:alt" content={ogImageAlt} />
-    <meta property="og:locale" content="en_US" />
+    <meta property="og:locale" content={ogLocale} />
     {publishedTime && <meta property="article:published_time" content={publishedTime} />}
     {modifiedTime && <meta property="article:modified_time" content={modifiedTime} />}
     <meta name="twitter:card" content="summary_large_image" />

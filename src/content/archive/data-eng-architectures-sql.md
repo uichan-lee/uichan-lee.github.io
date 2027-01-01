@@ -432,9 +432,10 @@ Let's check first three of them, when we are saving **for use now or later**.
 		WHERE citation = True
 	);
    ```
-	   - Treated as a regular table after invocation (i.e., creation)
-	   - If base table(s) changes, we must manually change any derived tables!
-	> Can create a new table <u>if we do not expect much change to the original data</u>
+   - Treated as a regular table after invocation (i.e., creation)
+   - If base table(s) changes, we must manually change any derived tables!
+
+   > Can create a new table <u>if we do not expect much change to the original data</u>
 
 2. Create a **virtual view**, i.e., a *view*
    ```sql

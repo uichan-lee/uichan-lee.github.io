@@ -25,7 +25,8 @@ interface Props {
 const { entry, prevEntry, nextEntry } = Astro.props;
 const lang = 'en';
 const t = useTranslations(lang);
-const { Content, headings } = await render(entry);
+const { Content, headings, remarkPluginFrontmatter } = await render(entry);
+const contentLang = entry.data.lang === lang ? undefined : entry.data.lang;
 
 const categoryLabel = getArchiveCategoryLabel(entry.data.category, lang);
 const sourceCoursesLabel = formatSourceCourses(entry);
@@ -54,6 +55,7 @@ const noteJsonLd = {
   description={summary || entry.data.title}
   lang={lang}
   ogType="article"
+  ogLocale={entry.data.lang === 'ko' ? 'ko_KR' : 'en_US'}
   publishedTime={entry.data.date.toISOString()}
   extraJsonLd={noteJsonLd}
   loadKoreanFont={entry.data.lang === 'ko'}
@@ -63,7 +65,7 @@ const noteJsonLd = {
     <div class="reading-progress__fill" data-note-progress></div>
   </div>
 
-  <article class="swiss-container swiss-container--wide note-shell">
+  <article class="swiss-container swiss-rails note-shell">
     <!-- Editorial Masthead -->
     <header class="note-head">
       <div class="note-head__bar">
@@ -78,8 +80,8 @@ const noteJsonLd = {
 
       <div class="note-head__main">
         <p class="eyebrow eyebrow--accent">{categoryLabel}</p>
-        <h1 class="note-head__title">{entry.data.title}</h1>
-        {entry.data.summary && <p class="prose note-head__summary">{entry.data.summary}</p>}
+        <h1 class="note-head__title" lang={contentLang}>{entry.data.title}</h1>
+        {entry.data.summary && <p class="prose note-head__summary" lang={contentLang}>{entry.data.summary}</p>}
       </div>
 
       <dl class="hairline-cells hairline-cells--3 note-specs">
@@ -109,12 +111,12 @@ const noteJsonLd = {
     <!-- 2-Column Reading Grid: Sticky Left TOC | Prose Column -->
     <div class="note-layout" data-note-body>
       <aside class="note-rail-toc">
-        <ArticleToc headings={headings} lang={lang} variant="rail" minDepth={2} maxDepth={4} />
+        <ArticleToc headings={headings} lang={lang} variant="rail" minDepth={2} maxDepth={4} labels={remarkPluginFrontmatter.tocLabels} contentLang={contentLang} />
       </aside>
 
       <div class="note-column">
         <div class="note-mobile-toc">
-          <ArticleToc headings={headings} lang={lang} variant="mobile" minDepth={2} maxDepth={4} />
+          <ArticleToc headings={headings} lang={lang} variant="mobile" minDepth={2} maxDepth={4} labels={remarkPluginFrontmatter.tocLabels} contentLang={contentLang} />
         </div>
 
         <div class="archive-prose" lang={entry.data.lang}>
@@ -237,7 +239,7 @@ const noteJsonLd = {
 <style>
   .reading-progress {
     position: fixed;
-    top: var(--header-height);
+    top: calc(var(--header-height) + 1px); /* below the header's border */
     left: 0;
     right: 0;
     height: 2px;
@@ -344,7 +346,7 @@ const noteJsonLd = {
     .note-layout {
       grid-template-columns: 14rem minmax(0, 48rem);
       column-gap: 2.75rem;
-      justify-content: center;
+      justify-content: start;
     }
 
     .note-rail-toc {

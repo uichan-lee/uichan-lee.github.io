@@ -167,9 +167,8 @@ $$ Y_i = \alpha + \tau D_i + X_i^{'} \beta + \epsilon_i $$
 $$
 \tau_{ATT} = \underbrace{\mu_{\text{post}}^{\text{near}}-\mu_{\text{pre}}^{\text{near}}}_{\text{change for treated}} - \underbrace{\mu_{\text{post}}^{\text{far}}-\mu_{\text{pre}}^{\text{far}}}_{\text{change for control}}
 $$
-	- Identifies the **ATT** - the effect on the *treated* (near-plaza births, post-period)
+- Identifies the **ATT** - the effect on the *treated* (near-plaza births, post-period)
 
-<br>
 - **Estimation 1**: use sample means:
 $$
 \hat \tau_{DiD} = (\bar Y_{\text{post}}^{\text{treated}} - \bar Y_{\text{pre}}^{\text{treated}}) - (\bar Y_{\text{post}}^{\text{control}} - \bar Y_{\text{pre}}^{\text{control}})

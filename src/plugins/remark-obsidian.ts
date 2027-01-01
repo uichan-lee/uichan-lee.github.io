@@ -9,19 +9,29 @@ interface MdastNode {
   url?: string;
   alt?: string;
   children?: MdastNode[];
+  position?: { start: { offset?: number }; end: { offset?: number } };
   data?: {
     hName?: string;
     hProperties?: Record<string, unknown>;
+    hChildren?: unknown[];
   };
 }
 
+export interface HeadingLabelPart {
+  type: 'text' | 'math';
+  value: string;
+}
+
 interface VFileLike {
+  value?: unknown;
   data?: {
     astro?: {
       frontmatter?: {
         title?: string;
         attachmentDir?: string;
         legacySlug?: string;
+        /** Written by this plugin: heading labels in document order, with math kept as TeX. */
+        tocLabels?: HeadingLabelPart[][];
       };
     };
   };
@@ -92,6 +102,146 @@ function extractPlainText(node: MdastNode): string {
   return node.children.map(extractPlainText).join('');
 }
 
+/** Heading label split into text and TeX, so the TOC can render math instead of raw source. */
+function headingLabel(node: MdastNode): HeadingLabelPart[] {
+  const parts: HeadingLabelPart[] = [];
+  const visit = (child: MdastNode) => {
+    if (typeof child.value === 'string' && child.type !== 'html') {
+      const type = child.type === 'inlineMath' ? 'math' : 'text';
+      const last = parts[parts.length - 1];
+      if (type === 'text' && last?.type === 'text') last.value += child.value;
+      else parts.push({ type, value: child.value });
+    } else {
+      child.children?.forEach(visit);
+    }
+  };
+  node.children?.forEach(visit);
+  return parts;
+}
+
+function collectHeadingLabels(node: MdastNode, out: HeadingLabelPart[][] = []): HeadingLabelPart[][] {
+  for (const child of node.children ?? []) {
+    if (child.type === 'heading') out.push(headingLabel(child));
+    else collectHeadingLabels(child, out);
+  }
+  return out;
+}
+
+/**
+ * Give every embed without a custom alt a label from the section it illustrates.
+ * Filenames such as "Pasted image 2025…" mean nothing to a screen reader.
+ */
+function labelUnnamedImages(tree: MdastNode): void {
+  let section = '';
+  const visit = (node: MdastNode) => {
+    for (const child of node.children ?? []) {
+      if (child.type === 'heading') {
+        section = headingLabel(child)
+          .filter((part) => part.type === 'text')
+          .map((part) => part.value)
+          .join(' ')
+          .replace(/\s+/g, ' ')
+          .trim();
+      }
+      if (child.type === 'image' && child.alt === '') {
+        child.alt = section ? `Figure from the section “${section}”` : 'Figure';
+      }
+      visit(child);
+    }
+  };
+  visit(tree);
+}
+
+function displayMathNode(tex: string): MdastNode {
+  // Same shape remark-math produces for a fenced $$ block
+  return {
+    type: 'math',
+    value: tex,
+    data: {
+      hName: 'pre',
+      hChildren: [
+        {
+          type: 'element',
+          tagName: 'code',
+          properties: { className: ['language-math', 'math-display'] },
+          children: [{ type: 'text', value: tex }],
+        },
+      ],
+    },
+  };
+}
+
+const isBlank = (node: MdastNode | undefined) =>
+  !node || (node.type === 'text' && !(node.value ?? '').trim());
+
+/** Obsidian shows a one-line `$$…$$` on its own line as display math; remark-math makes it inline. */
+function promoteDisplayMath(node: MdastNode, source: string): void {
+  if (!node.children) return;
+  const out: MdastNode[] = [];
+  for (const child of node.children) {
+    if (child.type !== 'paragraph' || !child.children) {
+      promoteDisplayMath(child, source);
+      out.push(child);
+      continue;
+    }
+    const kids = child.children;
+    let run: MdastNode[] = [];
+    const flush = () => {
+      if (run.some((n) => !isBlank(n))) out.push({ ...child, children: run });
+      run = [];
+    };
+    kids.forEach((kid, i) => {
+      const start = kid.position?.start.offset;
+      const prev = kids[i - 1];
+      const next = kids[i + 1];
+      const ownLine =
+        (!prev || (prev.type === 'text' && /\n[ \t]*$/.test(prev.value ?? ''))) &&
+        (!next || (next.type === 'text' && /^[ \t]*(\n|$)/.test(next.value ?? '')));
+      if (
+        kid.type === 'inlineMath' &&
+        start !== undefined &&
+        source.startsWith('$$', start) &&
+        ownLine
+      ) {
+        flush();
+        out.push(displayMathNode(kid.value ?? ''));
+      } else {
+        run.push(kid);
+      }
+    });
+    if (run.length === kids.length) out.push(child);
+    else flush();
+  }
+  node.children = out;
+}
+
+/** Obsidian keeps single line breaks; CommonMark folds them into spaces. */
+function keepLineBreaks(node: MdastNode): void {
+  if (!node.children || SKIP_CHILDREN_TYPES.has(node.type) || node.type === 'heading') return;
+  const kids = node.children;
+  const out: MdastNode[] = [];
+  kids.forEach((child, i) => {
+    if (child.type !== 'text' || !child.value?.includes('\n')) {
+      keepLineBreaks(child);
+      out.push(child);
+      return;
+    }
+    const lines = child.value.split('\n');
+    lines.forEach((line, j) => {
+      if (j > 0) {
+        // Images are block-level here, and leading/trailing breaks would only add empty lines.
+        const before = lines[j - 1].trim() ? undefined : j === 1 ? kids[i - 1] : undefined;
+        const after = line.trim() ? undefined : j === lines.length - 1 ? kids[i + 1] : undefined;
+        const beforeOk = lines[j - 1].trim() || (before && before.type !== 'image');
+        const afterOk = line.trim() || (after && after.type !== 'image');
+        out.push(beforeOk && afterOk ? { type: 'break' } : { type: 'text', value: '\n' });
+      }
+      if (line) out.push({ type: 'text', value: line });
+    });
+  });
+  node.children = out;
+}
+
 const OBSIDIAN_INLINE_RE = /!\[\[([^\]]+)\]\]|\[\[([^\]]+)\]\]|==([^=\n]+)==/g;
 const IMAGE_EXT_RE = /\.(png|jpe?g|gif|webp|svg|avif)$/i;
 const DIM_RE = /^(\d+)(?:x(\d+))?$/;
@@ -127,7 +277,7 @@ function parseEmbedNode(inner: string, attachmentDir?: string): MdastNode {
     if (!seg) continue;
     const dimMatch = seg.match(DIM_RE);
     if (dimMatch) {
-      if (!width) {
+      if (!width && Number(dimMatch[1]) > 0) {
         width = dimMatch[1];
         height = dimMatch[2];
       }
@@ -175,11 +325,15 @@ function parseEmbedNode(inner: string, attachmentDir?: string): MdastNode {
     } else if (dims) {
       hProperties.width = dims.width;
       hProperties.height = dims.height;
+      // Reserve the final box before the lazy image loads; otherwise the page grows while
+      // scrolling and anchor jumps miss. 42rem x 30rem mirrors .obsidian-embed-img in obsidian.css.
+      const maxWidthRem = Math.min(42, (30 * dims.width) / dims.height);
+      hProperties.style = `width: min(100%, ${dims.width}px, ${maxWidthRem.toFixed(2)}rem); height: auto;`;
     }
     return {
       type: 'image',
       url,
-      alt: customAlt || fileName.replace(/\.[^.]+$/, ''),
+      alt: customAlt ?? '', // filled in by labelUnnamedImages()
       data: { hProperties },
     };
   }
@@ -352,6 +506,12 @@ export default function remarkObsidian() {
       }
     }
 
+    if (isArchiveNote) promoteDisplayMath(tree, String(vfile.value ?? ''));
     walk(tree, attachmentDir, false);
+    if (isArchiveNote) {
+      keepLineBreaks(tree);
+      labelUnnamedImages(tree);
+      if (fm) fm.tocLabels = collectHeadingLabels(tree);
+    }
   };
 }

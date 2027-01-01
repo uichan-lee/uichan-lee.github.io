@@ -83,6 +83,7 @@ The Bernoulli distribution is **parameterized** by *p*, the probability that $P(
 | :-: | :--------: |
 |  1  |     p      |
 |  0  |   1 - p    |
+
 Suppose as RV $X_i$ follows a Bernoulli distribution with p = 0.5
 Then, we can write $X_i$ ~ Bernoulli(0.5) or $X_i$ ~ Bern(0.5).
 
@@ -154,6 +155,7 @@ What is the variance of the investment? Recall that E(X) = \$100,000.
 |:------------:| ---------- | -------------- | -------------- |
 | - \$1 million | 0.9        | - \$1.1 million | \$1.21 trillion |
 | \$10 million  | 0.1        | \$9.9 million   | \$98 trillion   |
+
 Var(X) = $E[(X-E(X))^2]$ = (1.21 trillion)(0.9) + (98 trillion)(0.1) ≅ 10.89 trillion dollars²
 SD(X) ≅ \$3.3 million.
 Typically, our actual outcome deviates from our average outcome by about \$3.3 million. 

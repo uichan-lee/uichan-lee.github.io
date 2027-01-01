@@ -6,7 +6,16 @@ interface HastNode {
   children?: HastNode[];
 }
 
-const CALLOUT_PREFIX_RE = /^\s*\[!([a-zA-Z0-9_-]+)\]([+-])?(?:[ \t]+)?/;
+// Accepts loose markers found in the notes too: "[! NOTE]", "[!Bottom Line]", "[!Definition: Sample]"
+const CALLOUT_PREFIX_RE = /^\s*\[!\s*([^\]\n]+?)\s*\]([+-])?(?:[ \t]+)?/;
+
+function parseMarker(marker: string): { type: string; title: string } {
+  if (/^[a-zA-Z0-9_-]+$/.test(marker)) {
+    return { type: marker.toLowerCase(), title: capitalize(marker.toLowerCase()) };
+  }
+  const typed = marker.match(/^([a-zA-Z0-9_-]+):\s*(.+)$/);
+  return typed ? { type: typed[1].toLowerCase(), title: marker } : { type: 'note', title: marker };
+}
 
 type CalloutFamily = 'note' | 'tip' | 'question' | 'example' | 'definition' | 'important' | 'warning';
 
@@ -111,7 +120,7 @@ function transformBlockquote(node: HastNode): HastNode | null {
   const match = firstChild.value.match(CALLOUT_PREFIX_RE);
   if (!match) return null;
 
-  const rawType = match[1].toLowerCase();
+  const { type: rawType, title: defaultTitle } = parseMarker(match[1]);
   const foldMarker = match[2] ?? '';
   const family = mapCalloutFamily(rawType);
 
@@ -155,7 +164,7 @@ function transformBlockquote(node: HastNode): HastNode | null {
   const cleanTitleNodes = trimTrailingText(trimLeadingText(titleNodes));
   const finalTitleNodes: HastNode[] = hasMeaningfulContent(cleanTitleNodes)
     ? cleanTitleNodes
-    : [{ type: 'text', value: capitalize(rawType) }];
+    : [{ type: 'text', value: defaultTitle }];
 
   const bodyChildren: HastNode[] = [];
   const cleanRestNodes = trimLeadingText(restNodes);
@@ -240,8 +249,32 @@ function walk(node: HastNode): void {
   }
 }
 
+const LONG_INLINE_MATH = 36;
+
+function hastText(node: HastNode): string {
+  return node.value ?? (node.children ?? []).map(hastText).join('');
+}
+
+/**
+ * KaTeX never wraps inside one formula, so a long inline formula is wider than a phone screen.
+ * Mark those few so that CSS can let them scroll without touching ordinary inline math.
+ */
+function markLongInlineMath(node: HastNode, inDisplay = false): void {
+  const classes = Array.isArray(node.properties?.className) ? node.properties.className : [];
+  const display = inDisplay || classes.includes('katex-display');
+  if (!display && classes.includes('katex')) {
+    const visual = node.children?.find(
+      (c) => Array.isArray(c.properties?.className) && c.properties.className.includes('katex-html'),
+    );
+    if (visual && hastText(visual).length >= LONG_INLINE_MATH) classes.push('katex--long');
+    return;
+  }
+  for (const child of node.children ?? []) markLongInlineMath(child, display);
+}
+
 export default function rehypeObsidianCallouts() {
   return (tree: HastNode) => {
     walk(tree);
+    markLongInlineMath(tree);
   };
 }

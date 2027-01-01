@@ -262,7 +262,7 @@ When data is linearly separable, the **optimal model parameters diverge to $\pm 
 - The sigmoid can <u>never</u> output exactly 0 or 1, so no finite optimal theta exists.
 
 This can be a problem when using **gradient descent** to fit the model. Consider a simple, linearly separable "toy" dataset with two datapoints: 
-![[Pasted image 20251125230548.png|0x0]]
+![[Pasted image 20251125230548.png]]
 Because gradient descent follows the tilted loss surface downwards, it <u>never</u> converges. 
 
 So how do we prevent this problem? 

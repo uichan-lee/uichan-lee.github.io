@@ -249,6 +249,7 @@ html[data-theme='dark'] .obsidian-embed-img {
   font-size: 1.015rem;
   line-height: 1.76;
   min-width: 0;
+  overflow-wrap: break-word;
 }
 
 .archive-prose .obsidian-embed-img {
@@ -400,6 +401,21 @@ html[data-theme='dark'] .archive-prose .obsidian-embed-img {
   margin: 2rem 0;
 }
 
+.archive-prose :is(h1, h2, h3):lang(ko) {
+  font-family: var(--font-sans);
+  font-weight: 600;
+}
+
+/* An h1/h2 already draws its own top hairline */
+.archive-prose hr:has(+ :is(h1, h2)) {
+  display: none;
+}
+
+/* Uppercase labels must not change symbols: x_i is not X_I */
+.archive-prose :is(th, h4, h5, h6) :is(code, .katex) {
+  text-transform: none;
+}
+
 .archive-prose table {
   width: 100%;
   border-collapse: collapse;
@@ -433,6 +449,16 @@ html[data-theme='dark'] .archive-prose .obsidian-embed-img {
 
 .archive-prose tbody tr:hover td {
   background-color: var(--color-bg-subtle);
+}
+
+@media (max-width: 47.99rem) {
+  .archive-prose .katex--long {
+    display: inline-block;
+    max-width: 100%;
+    overflow-x: auto;
+    overflow-y: hidden;
+    vertical-align: bottom;
+  }
 }
 
 .archive-prose .katex-display {

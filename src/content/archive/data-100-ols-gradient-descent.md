@@ -96,8 +96,6 @@ How do we choose the best parameters of our model given our data?
 ![[Pasted image 20250930122629.png]]
 
 
-##
-
 ---
 
 ## Ordinary Least Squares (OLS)
@@ -113,7 +111,7 @@ How do we choose the best parameters of our model given our data?
 - Column corresponds to $n$ observations of a same feature
 
 
-##### Vector Dot Product #LinearAlgebra
+##### Vector Dot Product
 The **dot product** is a vector operation that
 - Can only be carried out on two vectors with the <u>same number of entries</u>
 - Sums up the products of the corresponding entries of the two vectors, and
@@ -142,7 +140,7 @@ We can use linear algebra to represent our predictions of all $n$ data points at
 One step in this process is to stack all of our input features together into a **design matrix**:
 ![[Pasted image 20251007115403.png]]
 
-##### Vector Norms and L2 Vector Norm #LinearAlgebra 
+##### Vector Norms and L2 Vector Norm
 The **norm** of a vector is some measure of that vector's size/length
 For the n-dimensional vector $\vec{x}$, the L2 vector norm is:
 ![[Pasted image 20251007120358.png]]
@@ -157,14 +155,14 @@ For the n-dimensional vector $\vec{x}$, the L2 vector norm is:
 > 
 > Answer: D. **All of the above**
 
-##### Span #LinearAlgebra 
+##### Span
 The set of all possible linear combinations of the columns of $\mathbb{X}$ is called the **span** of $\mathbb{X}$ (denoted $span(\mathbb{X})$), also called the **column space**.
 ![[Pasted image 20251009151305.png]]
 
 - Intuitively, this is all of the vectors you can "reach" using the columns of $\mathbb{X}$.
 - If each column of $\mathbb{X}$ has length **n**, $span(\mathbb{X})$ is a subspace of $\mathbb{R}^n$.
 
-##### Matrix-Vector Multiplication #LinearAlgebra 
+##### Matrix-Vector Multiplication
 A regression model can be written as a collection of predictions, one per data point.
 ![[Pasted image 20251009151730.png]]
 
@@ -187,7 +185,7 @@ Our prediction $\hat{\mathbb{Y}}  = \mathbb{X}\theta$ is a **linear combination*
 
 > So how do we minimize this distance – the norm of the residual vector (squared)?
 
-##### Orthogonality #LinearAlgebra 
+##### Orthogonality
 1. Vector $\vec{a}$ and $\vec{b}$ are **orthogonal**  if and only if if their dot product is 0. $a^Tb=0$
 This is generalization of the notion of two vectors in 2D being perpendicular.
 
