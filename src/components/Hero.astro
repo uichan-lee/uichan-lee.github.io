@@ -19,7 +19,7 @@ const statusCells = [
 
 <section class="hero" aria-label="Introduction">
   <div class="swiss-grid swiss-grid--wide hero__grid">
-    <!-- Left Column: Editorial Manifesto, Bio, Actions, Status Grid -->
+    <!-- Left Column: Editorial Manifesto, Bio, Actions, Status Grid, Portrait Plate -->
     <div class="col-12 lg-col-7 hero__main">
       <p class="eyebrow eyebrow--accent hero__eyebrow">{t('heroEyebrow')}</p>
 
@@ -72,13 +72,6 @@ const statusCells = [
           ))
         }
       </dl>
-    </div>
-
-    <!-- Right Column: Interactive Hero Lab + Editorial Portrait Plate -->
-    <aside class="col-12 lg-col-5 hero__aside">
-      <div class="hero__media-wrap">
-        <HeroMediaFrame lang={lang} />
-      </div>
 
       <div class="portrait-plate">
         <div class="portrait-plate__photo-wrap">
@@ -107,6 +100,13 @@ const statusCells = [
           </div>
         </div>
       </div>
+    </div>
+
+    <!-- Right Column: Interactive Hero Lab -->
+    <aside class="col-12 lg-col-5 hero__aside">
+      <div class="hero__media-wrap">
+        <HeroMediaFrame lang={lang} />
+      </div>
     </aside>
   </div>
 </section>
@@ -131,7 +131,7 @@ const statusCells = [
   }
 
   .hero__title {
-    max-width: 17ch;
+    max-width: 10.4em; /* em, not ch: ch changes when Newsreader loads and re-wraps the title */
   }
 
   .hero__title em {
@@ -181,14 +181,12 @@ const statusCells = [
     flex-direction: column;
   }
 
-  /* Collapsed 1px join between HeroMediaFrame and Portrait Plate */
   .portrait-plate {
     display: flex;
     align-items: center;
     gap: 1rem;
     padding: 0.85rem 0.95rem;
-    border-inline: 1px solid var(--color-rule);
-    border-bottom: 1px solid var(--color-rule);
+    border: 1px solid var(--color-rule);
     background-color: var(--color-bg);
   }
 
@@ -250,6 +248,7 @@ const statusCells = [
     .hero__grid {
       display: flex;
       flex-direction: column;
+      align-items: stretch; /* `start` would shrink each block to its content */
       gap: 1.15rem;
     }
 
@@ -265,12 +264,11 @@ const statusCells = [
 
     .hero__title {
       order: 2;
-      max-width: 18ch;
+      max-width: 11em;
     }
 
     .portrait-plate {
       order: 3;
-      border-top: 1px solid var(--color-rule);
       padding: 0.75rem 0.85rem;
     }
 

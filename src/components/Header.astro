@@ -75,7 +75,7 @@ const navItems = [
           type="button"
           class="control-btn control-btn--cmdk"
           data-cmdk-trigger
-          aria-label={t('cmdKHint')}
+          aria-label={`${t('cmdKHint')} (⌘K)`}
           title={`${t('cmdKHint')} (⌘K / Ctrl+K)`}
         >
           <svg
@@ -247,12 +247,20 @@ const navItems = [
       }
     };
 
+    const onPointerDown = (e: PointerEvent) => {
+      const target = e.target;
+      if (drawer.hidden || !(target instanceof Node)) return;
+      if (!drawer.contains(target) && !toggle.contains(target)) setOpen(false);
+    };
+
     document.addEventListener('keydown', onKeyDown);
+    document.addEventListener('pointerdown', onPointerDown);
     document.addEventListener(
       'astro:before-swap',
       () => {
         setOpen(false);
         document.removeEventListener('keydown', onKeyDown);
+        document.removeEventListener('pointerdown', onPointerDown);
       },
       { once: true },
     );
@@ -268,8 +276,9 @@ const navItems = [
     top: 0;
     z-index: var(--z-header);
     background-color: var(--color-header-bg);
-    backdrop-filter: blur(10px);
+    /* Prefixed first: the CSS minifier drops the standard property in the other order */
     -webkit-backdrop-filter: blur(10px);
+    backdrop-filter: blur(10px);
     border-bottom: 1px solid var(--color-rule);
   }
 
@@ -454,9 +463,27 @@ const navItems = [
     display: block;
   }
 
+  /* Overlays the page, so opening the menu does not push content down */
   .mobile-drawer {
-    border-top: 1px solid var(--color-rule);
+    position: absolute;
+    top: 100%;
+    left: 0;
+    right: 0;
+    border-block: 1px solid var(--color-rule);
     background-color: var(--color-bg);
+  }
+
+  @media (min-width: 48rem) {
+    .mobile-drawer {
+      display: none;
+    }
+  }
+
+  @media (max-width: 47.99rem) {
+    .control-btn {
+      height: 2.75rem;
+      min-width: 2.75rem;
+    }
   }
 
   .mobile-drawer__nav {

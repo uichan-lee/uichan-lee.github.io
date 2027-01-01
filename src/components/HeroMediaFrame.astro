@@ -28,13 +28,13 @@ const waferFormula = renderTex(
 <figure class="hero-media" data-hero-lab>
   <!-- 3-Mode Interactive Study Switcher -->
   <div class="hero-lab-tabs" role="tablist" aria-label="Hero interactive study">
-    <button type="button" role="tab" class="hero-lab-tab" data-lab-tab="softmax" aria-selected="true">
+    <button type="button" role="tab" class="hero-lab-tab" id="hero-tab-softmax" data-lab-tab="softmax" aria-controls="hero-panel-softmax" aria-selected="true" tabindex="0">
       <span class="hero-lab-tab__idx">01</span> Softmax
     </button>
-    <button type="button" role="tab" class="hero-lab-tab" data-lab-tab="attention" aria-selected="false">
+    <button type="button" role="tab" class="hero-lab-tab" id="hero-tab-attention" data-lab-tab="attention" aria-controls="hero-panel-attention" aria-selected="false" tabindex="-1">
       <span class="hero-lab-tab__idx">02</span> Attention
     </button>
-    <button type="button" role="tab" class="hero-lab-tab" data-lab-tab="wafer" aria-selected="false">
+    <button type="button" role="tab" class="hero-lab-tab" id="hero-tab-wafer" data-lab-tab="wafer" aria-controls="hero-panel-wafer" aria-selected="false" tabindex="-1">
       <span class="hero-lab-tab__idx">03</span> Wafer ML
     </button>
   </div>
@@ -42,7 +42,7 @@ const waferFormula = renderTex(
   <!-- ================================================================
        PANEL 01: LLM Softmax Temperature & Next-Token Sampling
        ================================================================ -->
-  <div class="hero-media__stage" data-lab-panel="softmax">
+  <div id="hero-panel-softmax" class="hero-media__stage" role="tabpanel" aria-labelledby="hero-tab-softmax" data-lab-panel="softmax">
     <div class="lab-header">
       <span class="lab-header__kicker">NEXT-TOKEN DECODING</span>
       <div class="lab-header__math" set:html={softmaxFormula} />
@@ -52,6 +52,7 @@ const waferFormula = renderTex(
       class="lab-svg"
       viewBox="0 0 360 326"
       role="img"
+      data-lab-svg
       aria-label="Interactive LLM next-token softmax distribution controlled by temperature T"
     >
       <defs>
@@ -106,7 +107,7 @@ const waferFormula = renderTex(
       </g>
       <g transform="translate(136, 294)">
         <text x="0" y="0" class="lab-metric-label">PERPLEXITY</text>
-        <text x="0" y="17" class="lab-metric-val" data-sm-ppl>2.93</text>
+        <text x="0" y="17" class="lab-metric-val" data-sm-ppl>2.94</text>
       </g>
       <g transform="translate(236, 294)">
         <text x="0" y="0" class="lab-metric-label">NUCLEUS (P=.9)</text>
@@ -128,7 +129,7 @@ const waferFormula = renderTex(
   <!-- ================================================================
        PANEL 02: Causal Self-Attention Matrix
        ================================================================ -->
-  <div class="hero-media__stage" data-lab-panel="attention" hidden>
+  <div id="hero-panel-attention" class="hero-media__stage" role="tabpanel" aria-labelledby="hero-tab-attention" data-lab-panel="attention" hidden>
     <div class="lab-header">
       <span class="lab-header__kicker">CAUSAL SELF-ATTENTION</span>
       <div class="lab-header__math" set:html={attentionFormula} />
@@ -137,7 +138,8 @@ const waferFormula = renderTex(
     <svg
       class="lab-svg"
       viewBox="0 0 360 326"
-      role="img"
+      role="group"
+      data-lab-svg
       aria-label="Interactive causal self-attention weight matrix across transformer attention heads"
     >
       <defs>
@@ -183,7 +185,7 @@ const waferFormula = renderTex(
       </g>
       <g transform="translate(250, 294)">
         <text x="0" y="0" class="lab-metric-label">ROW ENTROPY</text>
-        <text x="0" y="17" class="lab-metric-val" data-attn-ent>1.89 bits</text>
+        <text x="0" y="17" class="lab-metric-val" data-attn-ent>2.14 bits</text>
       </g>
     </svg>
 
@@ -200,7 +202,7 @@ const waferFormula = renderTex(
   <!-- ================================================================
        PANEL 03: Wafer Map Defect Pattern & Yield Classifier
        ================================================================ -->
-  <div class="hero-media__stage" data-lab-panel="wafer" hidden>
+  <div id="hero-panel-wafer" class="hero-media__stage" role="tabpanel" aria-labelledby="hero-tab-wafer" data-lab-panel="wafer" hidden>
     <div class="lab-header">
       <span class="lab-header__kicker">WAFER DEFECT CLASSIFICATION</span>
       <div class="lab-header__math" set:html={waferFormula} />
@@ -210,6 +212,7 @@ const waferFormula = renderTex(
       class="lab-svg"
       viewBox="0 0 360 326"
       role="img"
+      data-lab-svg
       aria-label="Interactive semiconductor wafer map defect pattern and ML yield classifier"
     >
       <defs>
@@ -247,7 +250,7 @@ const waferFormula = renderTex(
       <line x1="20" y1="276" x2="340" y2="276" stroke="var(--color-rule)" stroke-width="1" />
       <g transform="translate(20, 294)">
         <text x="0" y="0" class="lab-metric-label">DIE YIELD</text>
-        <text x="0" y="17" class="lab-metric-val" data-wf-yield>76.4%</text>
+        <text x="0" y="17" class="lab-metric-val" data-wf-yield>68.9%</text>
       </g>
       <g transform="translate(124, 294)">
         <text x="0" y="0" class="lab-metric-label">CLASSIFIER PRED</text>
@@ -271,8 +274,8 @@ const waferFormula = renderTex(
   </div>
 
   <figcaption class="hero-media__caption">
-    <span class="eyebrow" data-lab-caption>FIG. 00 // SOFTMAX TEMPERATURE</span>
-    <span class="mono-meta">INTERACTIVE · 0KB REACT</span>
+    <span class="eyebrow" data-lab-caption>FIG. A // SOFTMAX TEMPERATURE</span>
+    <span class="mono-meta">ILLUSTRATIVE DATA</span>
   </figcaption>
 </figure>
 
@@ -304,24 +307,47 @@ const waferFormula = renderTex(
     const panels = Array.from(root.querySelectorAll<HTMLElement>('[data-lab-panel]'));
     const captionEl = root.querySelector<HTMLElement>('[data-lab-caption]');
     const CAPTIONS: Record<string, string> = {
-      softmax: 'FIG. 00 // SOFTMAX TEMPERATURE',
-      attention: 'FIG. 00 // CAUSAL ATTENTION',
-      wafer: 'FIG. 00 // WAFER YIELD ML',
+      softmax: 'FIG. A // SOFTMAX TEMPERATURE',
+      attention: 'FIG. B // CAUSAL ATTENTION',
+      wafer: 'FIG. C // WAFER YIELD ML',
     };
 
     const setTab = (id: string) => {
-      tabs.forEach((t) => t.setAttribute('aria-selected', String(t.dataset.labTab === id)));
+      tabs.forEach((t) => {
+        const selected = t.dataset.labTab === id;
+        t.setAttribute('aria-selected', String(selected));
+        t.tabIndex = selected ? 0 : -1;
+      });
       panels.forEach((p) => {
         p.hidden = p.dataset.labPanel !== id;
       });
       if (captionEl && CAPTIONS[id]) captionEl.textContent = CAPTIONS[id];
     };
 
-    tabs.forEach((tab) => {
+    tabs.forEach((tab, i) => {
       tab.addEventListener('click', () => {
         if (tab.dataset.labTab) setTab(tab.dataset.labTab);
       });
+      tab.addEventListener('keydown', (e) => {
+        const target = {
+          ArrowRight: (i + 1) % tabs.length,
+          ArrowLeft: (i - 1 + tabs.length) % tabs.length,
+          Home: 0,
+          End: tabs.length - 1,
+        }[e.key];
+        if (target === undefined) return;
+        e.preventDefault();
+        setTab(tabs[target].dataset.labTab ?? 'softmax');
+        tabs[target].focus();
+      });
     });
+
+    /** Keep each chart's text alternative in step with what it currently shows. */
+    const describe = (panel: string, text: string) => {
+      root
+        .querySelector(`[data-lab-panel="${panel}"] [data-lab-svg]`)
+        ?.setAttribute('aria-label', text);
+    };
 
     // ------------------------------------------------------------------
     // 1. Softmax Temperature & Next-Token Sampling
@@ -431,6 +457,13 @@ const waferFormula = renderTex(
       if (smPpl) smPpl.textContent = ppl.toFixed(2);
       if (smTopP) smTopP.textContent = `${nucleusCount} token${nucleusCount === 1 ? '' : 's'}`;
 
+      describe(
+        'softmax',
+        `Next-token probabilities at temperature ${temp}: ` +
+          TOKENS.map((t, i) => `${t.word} ${(probs[i] * 100).toFixed(1)}%`).join(', ') +
+          `. Entropy ${entropy.toFixed(2)} bits, perplexity ${ppl.toFixed(2)}, ${nucleusCount} in the 0.90 nucleus.`,
+      );
+
       smChips.forEach((btn) => {
         btn.setAttribute('aria-pressed', String(Number(btn.dataset.smTemp) === temp));
       });
@@ -481,6 +514,12 @@ const waferFormula = renderTex(
     let activeHead = 'syntax';
     let activeRow = 5;
 
+    const selectRow = (next: number, focus = false) => {
+      activeRow = (next + ATTN_TOKENS.length) % ATTN_TOKENS.length;
+      renderAttention();
+      if (focus) attnGroup?.querySelector<SVGElement>('[role="radio"][tabindex="0"]')?.focus();
+    };
+
     const renderAttention = () => {
       if (!attnGroup) return;
       const mat = HEADS[activeHead] ?? HEADS.syntax;
@@ -489,8 +528,12 @@ const waferFormula = renderTex(
       const startX = 86;
       const startY = 46;
       const cell = 29;
+      const cellW = 36; // wider than tall, so the column tokens do not touch
       const gap = 3;
       const step = cell + gap;
+      const stepX = cellW + gap;
+
+      const rowLabels = svgEl('g', { role: 'radiogroup', 'aria-label': 'Query token' });
 
       // Column headers
       ATTN_TOKENS.forEach((tok, j) => {
@@ -498,7 +541,7 @@ const waferFormula = renderTex(
           svgEl(
             'text',
             {
-              x: startX + j * step + cell / 2,
+              x: startX + j * stepX + cellW / 2,
               y: startY - 8,
               'text-anchor': 'middle',
               class: 'lab-attn-tok',
@@ -521,21 +564,27 @@ const waferFormula = renderTex(
             'text-anchor': 'end',
             class: isSelected ? 'lab-tok lab-tok--top' : 'lab-tok',
             style: 'cursor: pointer;',
+            role: 'radio',
+            'aria-checked': String(isSelected),
+            tabindex: isSelected ? 0 : -1,
           },
           tok,
         );
-        rowLabel.addEventListener('click', () => {
-          activeRow = i;
-          renderAttention();
+        rowLabel.addEventListener('click', () => selectRow(i));
+        rowLabel.addEventListener('keydown', (e) => {
+          const delta = { ArrowDown: 1, ArrowRight: 1, ArrowUp: -1, ArrowLeft: -1 }[e.key];
+          if (delta === undefined) return;
+          e.preventDefault();
+          selectRow(i + delta, true);
         });
-        attnGroup.appendChild(rowLabel);
+        rowLabels.appendChild(rowLabel);
 
         if (isSelected) {
           attnGroup.appendChild(
             svgEl('rect', {
               x: startX - 3,
               y: y - 2,
-              width: ATTN_TOKENS.length * step - gap + 6,
+              width: ATTN_TOKENS.length * stepX - gap + 6,
               height: cell + 4,
               fill: 'none',
               stroke: 'var(--color-accent)',
@@ -546,13 +595,13 @@ const waferFormula = renderTex(
         }
 
         ATTN_TOKENS.forEach((_, j) => {
-          const x = startX + j * step;
+          const x = startX + j * stepX;
           if (j > i) {
             attnGroup.appendChild(
               svgEl('rect', {
                 x,
                 y,
-                width: cell,
+                width: cellW,
                 height: cell,
                 fill: 'url(#causal-hatch)',
                 stroke: 'var(--color-rule)',
@@ -566,7 +615,7 @@ const waferFormula = renderTex(
           const rect = svgEl('rect', {
             x,
             y,
-            width: cell,
+            width: cellW,
             height: cell,
             fill: 'var(--color-accent)',
             'fill-opacity': Math.max(0.06, Math.min(0.95, w * 1.15)).toFixed(2),
@@ -574,10 +623,7 @@ const waferFormula = renderTex(
             'stroke-width': isSelected ? 0.9 : 0.7,
             style: 'cursor: pointer;',
           });
-          rect.addEventListener('click', () => {
-            activeRow = i;
-            renderAttention();
-          });
+          rect.addEventListener('click', () => selectRow(i));
           attnGroup.appendChild(rect);
 
           if (w >= 0.12) {
@@ -585,10 +631,10 @@ const waferFormula = renderTex(
               svgEl(
                 'text',
                 {
-                  x: x + cell / 2,
+                  x: x + cellW / 2,
                   y: y + cell / 2 + 3.2,
                   'text-anchor': 'middle',
-                  class: w >= 0.45 ? 'lab-cell-val lab-cell-val--light' : 'lab-cell-val',
+                  class: w >= 0.7 ? 'lab-cell-val lab-cell-val--light' : 'lab-cell-val',
                   style: 'pointer-events: none;',
                 },
                 w.toFixed(2).replace(/^0/, ''),
@@ -597,6 +643,8 @@ const waferFormula = renderTex(
           }
         });
       });
+
+      attnGroup.appendChild(rowLabels);
 
       const row = mat[activeRow].slice(0, activeRow + 1);
       let topIdx = 0;
@@ -608,6 +656,13 @@ const waferFormula = renderTex(
       if (attnQueryEl) attnQueryEl.textContent = `"${ATTN_TOKENS[activeRow]}"`;
       if (attnTopEl) attnTopEl.textContent = `"${ATTN_TOKENS[topIdx]}" (${row[topIdx].toFixed(2)})`;
       if (attnEntEl) attnEntEl.textContent = `${ent.toFixed(2)} bits`;
+
+      describe(
+        'attention',
+        `Causal self-attention for query “${ATTN_TOKENS[activeRow]}”: ` +
+          row.map((v, i) => `${ATTN_TOKENS[i]} ${v.toFixed(2)}`).join(', ') +
+          `. Row entropy ${ent.toFixed(2)} bits.`,
+      );
 
       attnChips.forEach((btn) => {
         btn.setAttribute('aria-pressed', String(btn.dataset.attnHead === activeHead));
@@ -724,6 +779,11 @@ const waferFormula = renderTex(
       if (wfPredEl) wfPredEl.textContent = meta.label;
       if (wfConfEl) wfConfEl.textContent = meta.conf;
 
+      describe(
+        'wafer',
+        `Illustrative wafer map, ${meta.label} pattern: ${passDies} of ${totalDies} dies pass, yield ${yieldPct.toFixed(1)}%.`,
+      );
+
       wfChips.forEach((btn) => {
         btn.setAttribute('aria-pressed', String(btn.dataset.wfPat === pattern));
       });
@@ -789,10 +849,6 @@ const waferFormula = renderTex(
     font-weight: 500;
   }
 
-  .hero-lab-tab__idx {
-    opacity: 0.65;
-  }
-
   .hero-media__stage {
     display: flex;
     flex-direction: column;
@@ -840,6 +896,8 @@ const waferFormula = renderTex(
   .lab-svg {
     display: block;
     width: 100%;
+    max-width: 34rem; /* keeps the chart from ballooning on tablets */
+    margin-inline: auto;
     height: auto;
   }
 
@@ -905,8 +963,12 @@ const waferFormula = renderTex(
   }
 
   .lab-svg :global(.lab-cell-val--light) {
-    fill: #ffffff;
+    fill: var(--color-ink-on-accent);
     font-weight: 500;
+  }
+
+  :global(html[data-theme='dark']) .lab-svg :global(.lab-cell-val:not(.lab-cell-val--light)) {
+    fill: #ffffff; /* mid-strength accent cells need more contrast than --color-ink gives */
   }
 
   .lab-tick {
