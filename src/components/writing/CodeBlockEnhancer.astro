@@ -75,22 +75,29 @@ const { copyLabel, copiedLabel } = Astro.props;
       btn.textContent = copyLabel;
       btn.setAttribute('aria-label', `${copyLabel} ${lang} code`);
 
+      const status = document.createElement('span');
+      status.className = 'sr-only';
+      status.setAttribute('role', 'status');
+
       let timer: number | undefined;
       btn.addEventListener('click', () => {
         const code = pre.querySelector('code')?.textContent ?? pre.textContent ?? '';
         copyText(code).then(() => {
           btn.textContent = copiedLabel;
           btn.dataset.copied = 'true';
+          status.textContent = copiedLabel;
           if (timer) window.clearTimeout(timer);
           timer = window.setTimeout(() => {
             btn.textContent = copyLabel;
             delete btn.dataset.copied;
+            status.textContent = '';
           }, 1800);
         });
       });
 
       head.appendChild(langBadge);
       head.appendChild(btn);
+      head.appendChild(status);
 
       pre.parentNode?.insertBefore(frame, pre);
       frame.appendChild(head);

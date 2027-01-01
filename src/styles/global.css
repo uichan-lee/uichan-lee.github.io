@@ -280,7 +280,7 @@ html[lang='ko'] .prose {
 .tag-chip--accent {
   border-color: var(--color-accent-border);
   background-color: var(--color-accent-subtle);
-  color: var(--color-accent);
+  color: var(--color-accent-hover);
 }
 
 .btn-hairline {
@@ -428,9 +428,85 @@ table.editorial-table th {
   border-bottom-color: var(--color-rule-strong);
 }
 
+/* Korean headings: Newsreader has no Hangul, so avoid an OS-dependent serif fallback */
+:is(h1, h2, h3):lang(ko) {
+  font-family: var(--font-sans);
+  font-weight: 600;
+}
+
+@media (max-width: 47.99rem) {
+  .btn-accent,
+  .btn-hairline {
+    min-height: 2.75rem;
+  }
+}
+
 /* ==========================================================================
    PRINT & REDUCED MOTION SAFEGUARDS
    ========================================================================== */
+@media print {
+  .skip-link,
+  .site-header,
+  .site-footer,
+  .cmdk-backdrop,
+  .reading-progress,
+  .code-frame__copy,
+  .toc-rail,
+  .toc-mobile {
+    display: none !important;
+  }
+
+  /* Print in ink on white, whatever theme is active */
+  html[data-theme] {
+    color-scheme: light;
+    --color-bg: #fff;
+    --color-bg-subtle: #fff;
+    --color-bg-elevated: #fff;
+    --color-surface-code: #fff;
+    --color-ink: #141413;
+    --color-ink-secondary: #3a3934;
+    --color-ink-tertiary: #57554f;
+    --color-rule: #c6c1b5;
+    --color-rule-strong: #9c978b;
+    --color-accent: var(--preset-l);
+  }
+
+  html[data-theme='dark'] .astro-code,
+  html[data-theme='dark'] .astro-code span {
+    color: var(--shiki-light);
+  }
+
+  h1,
+  h2,
+  h3 {
+    break-after: avoid;
+  }
+
+  img,
+  figure,
+  pre {
+    break-inside: avoid;
+  }
+}
+
+/* Windows high-contrast: state shown only by background colour would vanish */
+@media (forced-colors: active) {
+  [aria-pressed='true'],
+  [aria-selected='true'],
+  [aria-current='step'],
+  .cmdk-item--active {
+    forced-color-adjust: none;
+    background-color: Highlight !important;
+    color: HighlightText !important;
+  }
+
+  .lab-swatch,
+  .lab-bar-fill,
+  .lab-slider {
+    forced-color-adjust: none;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,
