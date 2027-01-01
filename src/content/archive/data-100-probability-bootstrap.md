@@ -286,7 +286,6 @@ We can't sample again from the population!
 So we randomly sample **with replacement** (i.e., allow duplicates)
 
 ### Bootstrap Demo
-[BootStrap Demo](https://data100.datahub.berkeley.edu/user/lee_/lab/tree/fa25-student/lecture/lec19/lec19.ipynb)
 
 Say we have this sampled height data of UC Berkeley (in inches)
 ![[Pasted image 20251104112503.png]]

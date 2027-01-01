@@ -1333,16 +1333,16 @@ typeof(lst1["Age"])
 # [1] "list"
 
 
-lst1"Age"
+lst1[["Age"]]
 # [1] 31
-typeof(lst1"Age")
+typeof(lst1[["Age"]])
 # [1] "double"
 ```
 
 3 ways to access list elements:
 1. `lst$name` — returns the element directly (a vector)
 2. `lst["name"]` — returns a **sub-list** containing the element
-3. `lst"name"` — returns the element directly, same as `$`
+3. `lst[["name"]]` — returns the element directly, same as `$`
 
 > **Key distinction**: `[` returns a list (like a train car), while `[[` and `$` extract the contents (like opening the car).
 
@@ -1366,7 +1366,7 @@ mydf <- data.frame(
 | `df[, c("a", "b")]` | Multiple columns, all rows | data.frame |
 | `df["col"]` | Single column, all rows | data.frame |
 | `df[c("a", "b")]` | Multiple columns, all rows | data.frame |
-| `df"col"` | Single column | vector |
+| `df[["col"]]` | Single column | vector |
 | `df$col` | Single column | vector |
 
 > Row indexing can be combined: e.g., `df[c(1, 2), "col"]` returns rows 1 and 2 of the specified column.

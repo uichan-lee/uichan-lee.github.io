@@ -115,7 +115,7 @@ library(tidyverse)
 This chapter focuses on visualization using`ggplot2`. 
 
 Our ultimate goal of this chapter is to create following plot:
-![[rstudio-image-6.webp]]
+![[rstudio-image-6.webp|Goal: finished penguin plot with title, axis labels, and colorblind-safe colors]]
 ## Introduction
 Install and run `library()` on `tidyverse` and `palmerpenguins` libraries on the R. 
 ```r
@@ -180,7 +180,7 @@ With `ggplot2`, you begin a plot with the function `ggplot()`, defining a plot 
 ```r
 ggplot(data=penguins)
 ```
-![[rstudio-image.webp]]
+![[rstudio-image.webp|Empty ggplot canvas]]
 <br>
 
 Next, we need to tell `ggplot()` how the information from our data will be visually represented.
@@ -192,7 +192,7 @@ ggplot(
 	mapping = aes(x = flipper_length_mm, y = body_mass_g)
 )
 ```
-![[rstudio-image-2.webp]]
+![[rstudio-image-2.webp|Plot with flipper length and body mass axes but no data]]
 
 Next, we need to tell how to represent the observations from our data frame on our plot, by defining a **geom**: the geometrical object that a plot uses to represent data. People often describe plots by the type of *geom* that the plot uses. 
 For example, bar chart use bar geoms (`geom_bar()`), line charts use line geoms (`geom_line()`) , box plot use box plot geoms (`geom_boxplot()`), scatterplot use point geoms (`geom_point()`) and so on.
@@ -206,7 +206,7 @@ ggplot(
 #> Warning: Removed 2 rows containing missing values or values outside the scale range
 #> (`geom_point()`).
 ```
-![[rstudio-image-3.webp]]
+![[rstudio-image-3.webp|Scatterplot of body mass against flipper length]]
 
 ### Adding aesthetics and layers
 
@@ -219,7 +219,7 @@ ggplot(
 ) +
   geom_point()
 ```
-![[rstudio-image-4.webp]]
+![[rstudio-image-4.webp|Scatterplot of body mass against flipper length, colored by species]]
 <br>
 
 Now, let's add one more layer: a smooth curve displaying the relationship between body mass and flipper length. 
@@ -234,7 +234,7 @@ ggplot(
   geom_point() +
   geom_smooth(method = "lm")
 ```
-![[rstudio-image-5.webp]]
+![[rstudio-image-5.webp|Scatterplot with a separate line of best fit for each species]]
 
 We have different regression lines for each species, which is different from our goal. 
 
@@ -248,7 +248,7 @@ ggplot(
   geom_point(mapping = aes(color = species)) +
   geom_smooth(method = "lm")
 ```
-![[rstudio-image-7.webp]]
+![[rstudio-image-7.webp|Scatterplot colored by species with one line of best fit]]
 <br>
 
 It's generally not a good idea to represent information using only colors on a plot, as people perceive colors differently due to color brightness or other color vision differences. Therefore, in addition to color, we can also map `species` to the `shape` aesthetic. 
@@ -261,7 +261,7 @@ ggplot(
   geom_point(mapping = aes(color = species, shape = species)) +
   geom_smooth(method = "lm")
 ```
-![[rstudio-image-8.webp]]
+![[rstudio-image-8.webp|Scatterplot with species shown by color and shape, and one line of best fit]]
 <br>
 And finally, we can improve the labels of our plot using the `labs()` function in a new layer. Some of the arguments to `labs()` might be self explanatory: `title` adds a title and `subtitle` adds a subtitle to the plot. Other arguments match the aesthetic mappings, `x` is the x-axis label, `y` is the y-axis label, and `color` and `shape` define the label for the legend. 
 > We can improve the color palette to be colorblind safe with the `safe_color_colorblind()` function from the `ggthemes` package.
@@ -282,6 +282,6 @@ ggplot(
   scale_color_colorblind()
 ```
 
-![[rstudio-image-9.webp]]
+![[rstudio-image-9.webp|Finished penguin plot with title, axis labels, and colorblind-safe colors]]
 
 And finally we got the desired plot.
