@@ -211,7 +211,7 @@ export const PROJECTS: Project[] = [
     shortTitle: 'Career Orchestrator',
     category: 'LLM Application · Full-Stack',
     year: '2026',
-    role: 'Agent & Parsing Engineer · Two-Person Team',
+    role: 'Co-Developer · Two-Person Team',
     summary:
       'Two-person prototype that compares a pasted resume with a job description. A LangGraph graph runs a Resume Analysis agent with two LangChain parsing tools, each returning keywords validated by Pydantic v2 schemas. A FastAPI backend and React (TypeScript) frontend are built around a 0–100 match score and a list of missing keywords. The project-planning stage is defined as output schemas only.',
     tags: ['LangGraph', 'LangChain', 'FastAPI', 'React', 'Docker', 'Pydantic'],
@@ -326,7 +326,7 @@ export const PROJECTS: Project[] = [
     shortTitle: 'A2A Communication',
     category: 'Distributed Multi-Agent Systems',
     year: '2025',
-    role: 'Systems Architect & Developer',
+    role: 'Solo Developer',
     summary:
       'Homework-helper demo of the Agent-to-Agent (A2A) protocol. A Google ADK parent agent delegates questions to two remote agents: a LangGraph agent behind a FastAPI server and a second ADK agent. Each remote agent publishes an Agent Card that tells the client where to send JSON-RPC 2.0 messages over HTTP.',
     tags: ['Google ADK', 'LangGraph', 'JSON-RPC 2.0', 'FastAPI', 'A2A'],
