@@ -264,6 +264,10 @@ const faviconSvg =
 
           document.addEventListener('astro:page-load', function () {
             applyTheme(resolveTheme(), document);
+            // Smooth scrolling starts only now, so a deep link lands on its heading at once.
+            requestAnimationFrame(function () {
+              document.documentElement.setAttribute('data-smooth-scroll', '');
+            });
             if (window.__gcInitialSeen && window.goatcounter && typeof window.goatcounter.count === 'function') {
               window.goatcounter.count({ path: window.location.pathname + window.location.search });
             }
