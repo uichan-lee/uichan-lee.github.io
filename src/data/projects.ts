@@ -49,6 +49,8 @@ export interface Project {
   links: {
     code?: string;
     codePrivate?: boolean;
+    /** Replaces the default "Private · Public Soon" label */
+    codeStatus?: string;
     demo?: string;
     demoLabel?: string;
   };
@@ -65,17 +67,17 @@ export const PROJECTS: Project[] = [
     year: '2026',
     role: 'Sole Author & Data/ML Engineer',
     summary:
-      'Data-first South Korean agricultural wholesale price intelligence for the Gangneung Sumi potato (20 kg) cohort. Combines a checksum-verified 2024–2026 backfill (1,014 snapshots, 5,273 rows), chronological forecasting baselines (10.03% test WAPE, -10.71% MAE vs naive), an unattended GitHub Actions prospective verification loop with immutable SQLite scoring, and a Streamlit purchasing simulator.',
+      'Data-first South Korean agricultural wholesale price intelligence for the Gangneung Sumi potato (20 kg) cohort. Combines a checksum-verified 2024–2026 backfill (1,014 snapshots, 5,273 rows), chronological forecasting baselines (10.03% backtest WAPE, −10.71% MAE vs naive), an unattended GitHub Actions prospective verification loop with immutable SQLite scoring (13.08% live WAPE over 28 forecasts as of December 28, 2026), and a Streamlit simulator for hypothetical purchases.',
     tags: ['Python', 'SQLite', 'Pandas', 'Streamlit', 'GitHub Actions', 'pytest'],
     featured: true,
     metric: {
       value: '10.03%',
-      label: 'test WAPE (MAE −10.71%)',
-      context: '5-quote rolling mean vs naive baseline on 60-obs holdout',
+      label: 'backtest WAPE (MAE −10.71% vs naive)',
+      context: '5-quote rolling mean vs previous-price baseline, 60-quote holdout, 2026-07-25 to 2026-10-10',
     },
     secondaryMetrics: [
-      { value: '304', label: 'automated offline tests' },
-      { value: '18', label: 'immutable forward scores' },
+      { value: '13.08%', label: 'live WAPE, 28 forecasts to Dec 24, 2026' },
+      { value: '323', label: 'automated offline tests' },
     ],
     links: {
       codePrivate: true,
@@ -83,20 +85,20 @@ export const PROJECTS: Project[] = [
     caseStudy: {
       problem: [
         'South Korean wholesale agricultural auction feeds contain duplicate slips, signed settlement adjustments, missing packaging labels, and irregular trading calendars. Naive price aggregation or unverified backfills silently leak future revisions and corrupt time-series evaluation.',
-        'KR Agriculture Market AI enforces strict data-first lineage before modeling: every raw API page, native numeric string, and SQLite ledger row is checksum-verified, and live forecasts are scored strictly prospectively against immutable first-actual captures.',
+        'KR Agriculture Market AI enforces strict data-first lineage before modeling: the historical dataset is pinned to a SHA-256 hash, every live raw API page and source row is re-verified against its checksum when state is restored, and live forecasts are scored strictly prospectively against immutable first-actual captures.',
       ],
       architecture: [
         'Built an authenticated aT public-data ingestion pipeline covering 2024-01-01 to 2026-10-10 (1,014 complete calendar-date snapshots, 5,273 source rows) isolating a homogeneous Gangneung Sumi potato 20 kg box cohort (686 positive-price dates).',
-        'Implemented four chronological forecasting baselines with empirical error bands and an offline hypothetical purchasing simulator in Streamlit comparing all-now, split, deferred, and forecast-guided buyer strategies.',
-        'Deployed an unattended GitHub Actions collector running every 6 hours (108+ runs) with private Release state checkpoints, failed-run continuity, SHA-256 manifest verification, and independent Healthchecks.io outage alerting.',
+        'Implemented four chronological forecasting baselines, an empirical error band for the selected rule, and an offline hypothetical purchasing simulator in Streamlit comparing all-now, split, deferred, and forecast-guided buyer strategies.',
+        'Deployed an unattended GitHub Actions collector on a 6-hour schedule (165 runs by December 28, 2026, 150 successful) with private Release state checkpoints, failed-run continuity, SHA-256 manifest verification, and independent Healthchecks.io outage alerting.',
       ],
       outcomes: [
-        'Selected five-observation rolling mean achieved MAE 2,492.51 KRW/20 kg box (RMSE 3,089.37, WAPE 10.03%) on the final 60-observation holdout — 10.71% lower MAE than the previous-price baseline.',
-        'Accumulated genuine prospective evidence: 876 repeated date captures, 19 issued forecasts, and 18 immutable first-actual scores (forward MAE 3,035.09 KRW, WAPE 11.99%) without rewriting history.',
-        'Verified by 304 automated offline tests covering leakage prevention, checksum restoration, rollback refusal, and read-only Streamlit dashboard rendering.',
+        'Selected five-observation rolling mean achieved MAE 2,492.51 KRW/20 kg box (RMSE 3,089.37, WAPE 10.03%) on the final 60-observation holdout (July 25 to October 10, 2026) — 10.71% lower MAE than the previous-price baseline. A 20-quote mean scored lower still (8.99%), but the selection was kept because switching would tune on the test set.',
+        'Accumulated genuine prospective evidence by December 28, 2026: 1,198 repeated date captures, 29 issued forecasts, and 28 immutable first-actual scores (forward MAE 3,195.28 KRW, WAPE 13.08%, 20.74% lower MAE than previous price) without rewriting history. The nominal 90% error band covered 18 of the 28.',
+        'Verified by 323 automated offline tests covering leakage prevention, checksum restoration, rollback refusal, and read-only Streamlit dashboard rendering.',
       ],
       takeaways: [
-        'Preserving raw response hashes and immutable first-actual scores separates genuine prospective forecasting skill from post-hoc data revisions.',
+        'Preserving raw response hashes and immutable first-actual scores separates genuine prospective forecasting skill from post-hoc data revisions. The backtest uses revised price history, so the live ledger is the stricter test.',
         'Failing closed on missing checkpoints and pairing GitHub Actions with an external heartbeat prevents silent collector drift.',
       ],
       equation: String.raw`\hat{y}_{t+1} = \frac{1}{5} \sum_{k=0}^{4} y_{t-k}, \qquad \mathrm{WAPE} = \frac{\sum_{i=1}^{N} |y_i - \hat{y}_i|}{\sum_{i=1}^{N} |y_i|} = 10.03\%`,
@@ -104,20 +106,19 @@ export const PROJECTS: Project[] = [
         'Frozen five-observation rolling mean evaluated chronologically on the 60-observation Gangneung Sumi potato (20 kg) holdout.',
       codeSnippet: {
         lang: 'python',
-        filename: 'agri_market/evaluation.py',
-        code: `def score_forward_forecast(
-    issued_pred: float,
-    first_actual: float,
-    prev_actual: float,
-) -> dict[str, float]:
-    """Score an immutable prospective forecast against its first captured actual."""
-    abs_err = abs(first_actual - issued_pred)
-    naive_err = abs(first_actual - prev_actual)
-    return {
-        "abs_error_krw": abs_err,
-        "naive_error_krw": naive_err,
-        "improvement_krw": naive_err - abs_err,
-    }`,
+        filename: 'agri_market/research.py',
+        code: `def baseline_features(prices: pd.Series) -> pd.DataFrame:
+    """Each row predicts its price using strictly earlier reported observations."""
+    prior = prices.shift(1)
+    return pd.DataFrame(
+        {
+            "previous_price": prior,
+            "seasonal_lag_6": prices.shift(6),
+            "rolling_mean_5": prior.rolling(5, min_periods=5).mean(),
+            "rolling_mean_20": prior.rolling(20, min_periods=20).mean(),
+            "price_std_20": prior.rolling(20, min_periods=20).std(),
+        }
+    )`,
       },
     },
   },
@@ -126,22 +127,22 @@ export const PROJECTS: Project[] = [
     index: '02',
     title: 'Data Discovery — Staffing Impact Analysis',
     shortTitle: 'Ten Strands AME Study',
-    category: 'Causal & Statistical Modeling · Policy Research',
+    category: 'Statistical Modeling · Policy Research',
     year: '2025',
-    role: 'Student Researcher · UC Berkeley Data Discovery × Ten Strands',
+    role: 'Student Researcher (team of three) · UC Berkeley Data Discovery × Ten Strands',
     summary:
-      'UC Berkeley Data Discovery × Ten Strands research. Quantified the impact of staffing on environmental literacy using Average Marginal Effects (AME) in Python. Discovered Whole-System Coordinators increase superior performance probability by 59.5 percentage points. Built preprocessing pipeline for 938 CA school districts.',
+      'UC Berkeley Data Discovery × Ten Strands research. Modeled how environmental staffing relates to environmental literacy scores across California school districts, using ordered probit models and Average Marginal Effects (AME) in Python. Districts with a Whole-System Coordinator had a 59.5 percentage point higher modeled probability of an upper-half overall score. This is an association based on 17 coordinator districts, not a causal estimate.',
     tags: ['Python', 'Pandas', 'statsmodels', 'Scikit-learn', 'Matplotlib'],
     featured: true,
     labId: 'dd-staffing',
     metric: {
       value: '+59.5pp',
-      label: 'effect on superior performance',
-      context: 'Whole-System Coordinator Average Marginal Effect',
+      label: 'modeled probability of an upper-half score',
+      context: 'Whole-System Coordinator Average Marginal Effect · association, 17 of 937 districts',
     },
     secondaryMetrics: [
       { value: '938', label: 'California school districts' },
-      { value: '4', label: 'district domains analyzed' },
+      { value: '4', label: 'outcomes modeled: overall + 3 domains' },
     ],
     links: {
       code: 'https://github.com/uichan-lee/dd-staffing',
@@ -158,37 +159,48 @@ export const PROJECTS: Project[] = [
     },
     caseStudy: {
       problem: [
-        'California school districts invest unevenly in environmental literacy initiatives, yet policy partners lacked rigorous district-level evidence quantifying whether dedicated cross-district coordination roles materially improve performance outcomes.',
-        'Raw administrative and survey records across 938 California school districts exhibited heterogeneous missingness, categorical sparsity, and structural covariates across district size, funding, and partisan lean.',
+        'California school districts differ in their capacity for environmental literacy work. The project set out to build a statewide baseline of environmental staffing and to test how five types of staff relate to district initiative scores.',
+        'The staffing data is sparse: 112 of 938 districts have any dedicated environmental staff, and only 17 have a Whole-System Coordinator. Salaries arrived as free text, mixing ranges, single values, and links.',
       ],
       architecture: [
-        'Built a reproducible preprocessing pipeline in Python (Pandas, NumPy, Scikit-learn) handling missing-value imputation, feature alignment, and one-hot encoding across all 938 districts to preserve longitudinal integrity.',
-        'Estimated logistic regression specifications in statsmodels and computed Average Marginal Effects (AME) directly on the probability scale rather than reporting opaque log-odds ratios.',
-        'Paired inferential modeling with Matplotlib exploratory visualizations contrasting partisan-lean distributions, investment patterns, and compensation disparities across four district domains.',
+        'Built a preprocessing notebook in Python (Pandas, NumPy, Scikit-learn) that joins staffing records to all 938 districts, one-hot encodes locale, and standardizes enrollment and student-need controls. One district with missing controls drops out, leaving 937 in the models.',
+        'Estimated ordered probit models in statsmodels for the overall score and three domains (Campus, Curriculum, Community & Culture), then computed Average Marginal Effects (AME) directly on the probability scale rather than reporting opaque probit coefficients.',
+        'Parsed salary text with regular expressions and divided each salary by the county living wage, so that pay for five staff types can be compared across counties in Matplotlib and Seaborn charts.',
       ],
       outcomes: [
-        'Quantified that appointing a Whole-System Coordinator increases the predicted probability of achieving superior environmental literacy performance by +59.5 percentage points (AME).',
-        'Delivered a clean, audited 938-district analytical dataset ready for ongoing Ten Strands longitudinal tracking.',
-        'Surfaced systematic compensation and investment disparities across 4 district domains to guide stakeholder resource allocation.',
+        'Having a Whole-System Coordinator was associated with a +59.5 percentage point higher modeled probability (AME) of an overall score in the upper half of observed levels, 7.25 or higher out of 20. The underlying probit coefficient is 2.12 (95% CI 1.60 to 2.65).',
+        'The coordinator association was positive in all three domains: +42.5pp for Campus, +24.3pp for Curriculum, and +26.9pp for Community & Culture.',
+        'Surfaced a pay gap between staff types: 10 of 16 Garden Coordinator salaries fell below the county living wage, compared with none of 16 Whole-System Coordinator salaries, after dropping 12 districts with pay records below the state minimum wage.',
       ],
       takeaways: [
-        'Average Marginal Effects translate nonlinear generalized linear models into decision-ready probability shifts that both statisticians and policy leaders can verify.',
-        'Careful imputation and domain-aware categorical encoding are prerequisites before interpreting policy covariates.',
+        'Average Marginal Effects translate nonlinear ordinal models into probability differences that both statisticians and policy leaders can read.',
+        'With 17 coordinator districts in a cross-sectional sample, a large association is a reason to validate the data further, not evidence that hiring a coordinator raises scores.',
       ],
-      equation: String.raw`\widehat{\mathrm{AME}}_j = \frac{1}{N} \sum_{i=1}^{N} \Big[\,\hat{P}(Y_i = 1 \mid X_{ij} = 1, X_{i,-j}) - \hat{P}(Y_i = 1 \mid X_{ij} = 0, X_{i,-j})\,\Big] = +59.5\text{pp}`,
+      equation: String.raw`\widehat{\mathrm{AME}}_j = \frac{1}{N} \sum_{i=1}^{N} \Big[\,\hat{P}(Y_i \ge 7.25 \mid X_{ij} = 1, X_{i,-j}) - \hat{P}(Y_i \ge 7.25 \mid X_{ij} = 0, X_{i,-j})\,\Big] = +59.5\text{pp}`,
       equationCaption:
-        'Sample-averaged discrete probability shift across N = 938 California school districts holding district covariates fixed.',
+        'Sample-averaged difference in modeled probability across N = 937 California school districts, holding district covariates fixed. Y is the 20-point overall score.',
       codeSnippet: {
         lang: 'python',
-        filename: 'modeling/ame_logit.py',
-        code: `import statsmodels.api as sm
+        filename: 'Staffing/scripts/report.ipynb',
+        code: `def compute_manual_ame(res, X, var, top_fraction=0.5):
+    X1, X0 = X.copy(), X.copy()
+    X1[var], X0[var] = 1, 0  # toggle the binary variable
 
-# Fit logistic regression on preprocessed 938-district matrix
-logit_model = sm.Logit(y_superior, sm.add_constant(X_districts)).fit(disp=False)
+    # Predicted category probabilities
+    p1 = res.model.predict(res.params, exog=X1)
+    p0 = res.model.predict(res.params, exog=X0)
 
-# Average Marginal Effects on probability scale (at="overall")
-ame = logit_model.get_margeff(at="overall")
-print(ame.summary())`,
+    # Define 'higher' categories as top half of response levels
+    n_cats = p1.shape[1]
+    top_start = int(np.floor(n_cats * (1 - top_fraction)))
+
+    # Compute probability of being in top categories
+    high_p1 = p1[:, top_start:].sum(axis=1)
+    high_p0 = p0[:, top_start:].sum(axis=1)
+
+    # Average marginal effect = mean difference
+    ame = np.mean(high_p1 - high_p0)
+    return ame`,
       },
     },
   },
@@ -197,21 +209,21 @@ print(ame.summary())`,
     index: '03',
     title: 'AI Career-to-Project Orchestrator',
     shortTitle: 'Career Orchestrator',
-    category: 'Multi-Agent Application · Full-Stack',
-    year: '2025',
-    role: 'Full-Stack & Multi-Agent Engineer',
+    category: 'LLM Application · Full-Stack',
+    year: '2026',
+    role: 'Agent & Parsing Engineer · Two-Person Team',
     summary:
-      'Multi-Agent System that acts as an automated career consultant. Architected a stateful LangGraph workflow with distinct Resume Analysis and Project Ideation agents. Implemented Pydantic v2 schemas for structured output validation. Full-stack: Dockerized FastAPI backend + React (TypeScript) frontend.',
+      'Two-person prototype that compares a pasted resume with a job description. A LangGraph graph runs a Resume Analysis agent with two LangChain parsing tools, each returning keywords validated by Pydantic v2 schemas. A FastAPI backend and React (TypeScript) frontend are built around a 0–100 match score and a list of missing keywords. The project-planning stage is defined as output schemas only.',
     tags: ['LangGraph', 'LangChain', 'FastAPI', 'React', 'Docker', 'Pydantic'],
     featured: true,
     metric: {
-      value: '2-Stage',
-      label: 'stateful LangGraph workflow',
-      context: 'Resume Analysis → Project Ideation',
+      value: '2 Parsers',
+      label: 'LangChain tools with typed outputs',
+      context: 'Job description + resume → technical keywords',
     },
     secondaryMetrics: [
       { value: 'Pydantic v2', label: 'strict structured outputs' },
-      { value: 'Docker', label: 'FastAPI + React TypeScript stack' },
+      { value: 'Docker', label: 'image for the FastAPI backend' },
     ],
     links: {
       code: 'https://github.com/crunchy-child/AI-Career-to-Project-Orchestrator',
@@ -222,17 +234,17 @@ print(ame.summary())`,
         'Single-prompt LLM wrappers tend to hallucinate mismatched skills or emit unparseable prose that breaks downstream UI rendering.',
       ],
       architecture: [
-        'Designed a stateful LangGraph workflow splitting responsibilities across a dedicated Resume Analysis agent (extracting verified competencies and skill gaps) and a Project Ideation agent (proposing scoped engineering projects aligned to target roles).',
-        'Enforced strict Pydantic v2 models across every node transition so malformed model generations are caught and validated before reaching the frontend.',
-        'Containerized the FastAPI backend alongside a typed React (TypeScript) interface via Docker for reproducible local and cloud deployments.',
+        'Built a LangGraph StateGraph with one node, a Resume Analysis agent that calls two LangChain tools: one extracts technical keywords from a job description and tags each as required, preferred, responsibility, or context; the other extracts technical keywords from a resume.',
+        'Bound both tools to Pydantic v2 models that reject unknown fields, lowercase and de-duplicate keywords, and keep the strongest category when a job description repeats a keyword. The planned project stage has schemas too: exactly two distinct project plans, each with up to seven daily entries.',
+        'The FastAPI /analyze endpoint calls the two tools directly rather than through the graph, then weights required keywords at 70% and preferred keywords at 30%. The backend has a Dockerfile and Compose service; the React (TypeScript) frontend runs separately on Vite.',
       ],
       outcomes: [
-        'Delivered a reproducible full-stack multi-agent consultant turning uploaded resume context into validated, structured project blueprints.',
-        'Eliminated brittle regex parsing on the client by guaranteeing schema-valid JSON payloads end to end.',
+        'Produced a LangGraph graph definition, two parsing tools, a scoring endpoint, and a form for pasting a resume and labeled job-description sections. Project generation, keyword normalization, and the user review step are listed as TODO in the README.',
+        'Defined the 0–100 score as a fixed weighted rule in code, so the same extracted keywords always give the same result.',
       ],
       takeaways: [
-        'Splitting analysis and synthesis into explicit graph states markedly improves specificity over monolithic prompting.',
-        'Strict Pydantic v2 contracts bridge probabilistic LLM nodes and deterministic TypeScript UIs cleanly.',
+        'Asking the model for the source sentence behind each keyword makes an extracted skill easier to check than a bare list.',
+        'Pydantic schemas validate model output, but the call between the API and a tool needs its own test: a changed argument type was enough to break the endpoint.',
       ],
     },
   },
@@ -245,73 +257,78 @@ print(ame.summary())`,
     year: '2026',
     role: 'Sole Author & Systems Engineer',
     summary:
-      'Daily Korean/US equity briefing pipeline that computes a reproducible directional rating from weighted feature z-scores — LLMs only classify individual news articles, never the rating itself. Runs unattended twice daily via GitHub Actions, backed by 719 automated tests and a pre-registered 3-month evaluation against KODEX 200 buy-and-hold.',
+      'Daily Korean/US equity briefing pipeline that computes a reproducible directional rating for 31 Korean tickers from five weighted, normalized features — LLMs score individual news articles but never set the rating. Ran unattended through GitHub Actions from August 2026 until it was suspended on October 26, 2026, backed by 1,867 automated tests and evaluation criteria registered before data collection.',
     tags: ['Python', 'LLM', 'pykrx', 'litellm', 'GitHub Actions', 'Pandas'],
     featured: false,
     labId: 'market-briefing',
     metric: {
-      value: '719',
+      value: '1,867',
       label: 'automated tests',
-      context: 'Deterministic scoring & pipeline invariants',
+      context: 'Offline suite at the October 2026 suspension',
     },
     secondaryMetrics: [
-      { value: '2×/day', label: 'unattended GitHub Actions runs' },
-      { value: '3-mo', label: 'pre-registered eval vs KODEX 200' },
+      { value: '81', label: 'briefings published, Aug–Oct 2026' },
+      { value: '31', label: 'Korean tickers rated by fixed rules' },
     ],
     links: {
-      code: 'https://github.com/uichan-lee/market-briefing',
+      // The repository is private, so a public link would return 404
+      codePrivate: true,
+      codeStatus: 'Private Repository',
     },
     caseStudy: {
       problem: [
         'LLM-generated market summaries routinely drift when asked to synthesize macro indicators, price action, and headlines into a single directional call. Slight prompt phrasing shifts or headline salience can flip an entire outlook without an auditable mathematical trail.',
-        'Market Briefing separates statistical signal aggregation from language understanding: numerical market features are standardized into rolling z-scores and combined via explicit weights, while LLMs are restricted strictly to article-level classification.',
+        'Market Briefing separates statistical signal aggregation from language understanding: numerical market features are normalized against each ticker’s own history and combined via explicit weights, while LLM output is kept out of the rating.',
       ],
       architecture: [
-        'Ingestion modules pull daily Korean and US equity series (including KRX market data via pykrx) alongside structured news feeds. Each numerical indicator is normalized into a rolling feature z-score before entering the composite linear score.',
-        'Through litellm, language models classify individual news articles into bounded structured signals rather than producing unconstrained narrative ratings. The composite directional state is emitted deterministically from fixed thresholds.',
-        'GitHub Actions orchestrates unattended twice-daily execution, artifact logging, and strict CI verification across 719 automated unit, schema, and regression tests.',
+        'Ingestion modules pull daily Korean and US equity series (including KRX market data via pykrx) alongside structured news feeds. Five features enter the composite linear score: foreign and institutional net buying, sector-relative strength, short balance, and a price-to-book band. The first four are 252-session rolling z-scores; the band is a three-year percentile.',
+        'Through litellm, a language model scores each news article on five bounded dimensions, such as relevance and polarity. The resulting news polarity feature is computed and archived but held at zero weight, so it does not affect the rating. The rating itself is emitted deterministically on a seven-point scale from fixed thresholds.',
+        'GitHub Actions ran the morning and evening briefings and committed each report and its data to the repository. Missing inputs are named in the report, and a ticker with less than half of its feature weight available is forced to hold.',
       ],
       outcomes: [
-        '719 automated tests guard data-ingestion edge cases, missing-session alignment, LLM schema fallbacks, and deterministic rating reproducibility.',
-        'Pipeline executes unattended twice daily via GitHub Actions with full run logs and versioned evaluation records.',
-        'Evaluated under a pre-registered 3-month out-of-sample protocol benchmarked against KODEX 200 buy-and-hold to eliminate hindsight cherry-picking.',
+        '1,867 automated tests guard data-ingestion edge cases, missing-session alignment, rejection of invalid LLM output, and deterministic rating reproducibility.',
+        'Published 81 briefings between August 3 and October 23, 2026, with a gap in September. All three workflows have been disabled since October 26, 2026.',
+        'Cleared the four pre-registered two-week criteria, which test the measurement layer rather than the signal. Three LLMs scoring the same 300 article–ticker pairs agreed on polarity with Spearman correlations of 0.81 to 0.88.',
+        'The three-month comparison with KODEX 200 buy-and-hold was not completed: operation stopped before its November 13 reading date, so no performance result is claimed.',
       ],
       takeaways: [
-        'Constraining LLMs to bounded leaf-node classification preserves full auditability and lets traditional statistical diagnostics govern the decision boundary.',
+        'Keeping LLM output out of the rating until its weight can be justified leaves every published call traceable to arithmetic on market data.',
         'Pre-registering evaluation horizons and benchmarks up front turns a side project into a disciplined empirical experiment.',
       ],
-      equation: String.raw`Z_t = \sum_{k=1}^{K} w_k \, z_{k,t}, \qquad \sum_{k=1}^{K} w_k = 1, \qquad z_{k,t} = \frac{x_{k,t} - \mu_{k,t}}{\sigma_{k,t}}`,
+      equation: String.raw`S_t = \frac{1}{c_t} \sum_{k \in P_t} w_k \, z_{k,t}, \qquad c_t = \frac{\sum_{k \in P_t} |w_k|}{\sum_{k} |w_k|}, \qquad z_{k,t} = \frac{x_{k,t} - \mu_{k,t}}{\sigma_{k,t}}`,
       equationCaption:
-        'Deterministic composite signal: each numerical feature and bounded article-level sentiment aggregate is standardized before linear weighting.',
+        'Deterministic composite score over the features available that day (P), rescaled by weight coverage c. Means and deviations use the prior 252 sessions; the price-to-book band enters as a scaled percentile instead of a z-score.',
       codeSnippet: {
         lang: 'python',
-        filename: 'scoring/composite.py',
-        code: `def compute_directional_rating(
-    z_scores: dict[str, float],
-    weights: dict[str, float],
-    threshold: float = 0.60,
-) -> tuple[float, str]:
-    """Deterministic weighted z-score rating — LLMs never emit the rating directly."""
-    total_w = sum(weights.values())
-    composite = sum((weights[k] / total_w) * z_scores[k] for k in weights)
-    if composite >= threshold:
-        return composite, "BULLISH"
-    if composite <= -threshold:
-        return composite, "BEARISH"
-    return composite, "NEUTRAL"`,
+        filename: 'src/report/rating.py',
+        code: `def rate(
+    ticker: str,
+    z_scores: Mapping[str, float | None],
+    config: Mapping[str, object],
+) -> RatingResult:
+    # ...
+    coverage = present_weight / total_weight
+    # ...
+    # Renormalize over the features that are present, so a partially-covered
+    # ticker is scored on the same scale as a fully-covered one.
+    raw = sum(c.value for c in contributions)
+    score = raw / coverage
+    # ...
+    low_confidence = coverage < min_coverage - _COVERAGE_TOLERANCE
+    rating = Rating.HOLD if low_confidence else _bucket(score, cut_points)`,
       },
     },
   },
   {
     slug: 'agent-to-agent',
     index: 'A2',
-    title: 'Agent-to-Agent (A2A) Communication Framework',
-    shortTitle: 'A2A Protocol Framework',
+    title: 'Agent-to-Agent (A2A) Communication',
+    shortTitle: 'A2A Communication',
     category: 'Distributed Multi-Agent Systems',
     year: '2025',
     role: 'Systems Architect & Developer',
     summary:
-      'Distributed protocol enabling autonomous agents to discover and collaborate. Integrated Google ADK and LangGraph in a hybrid ecosystem. Designed JSON-RPC 2.0 communication layer over HTTP for microservices-style orchestration. Implemented Agent Card JSON endpoints for dynamic tool discovery.',
+      'Homework-helper demo of the Agent-to-Agent (A2A) protocol. A Google ADK parent agent delegates questions to two remote agents: a LangGraph agent behind a FastAPI server and a second ADK agent. Each remote agent publishes an Agent Card that tells the client where to send JSON-RPC 2.0 messages over HTTP.',
     tags: ['Google ADK', 'LangGraph', 'JSON-RPC 2.0', 'FastAPI', 'A2A'],
     featured: false,
     labId: 'a2a-flow',
@@ -321,7 +338,7 @@ print(ame.summary())`,
       context: 'Google ADK ↔ LangGraph over HTTP',
     },
     secondaryMetrics: [
-      { value: 'Agent Card', label: 'dynamic capability discovery' },
+      { value: 'Agent Card', label: 'endpoint and transport discovery' },
       { value: '2 Frameworks', label: 'Google ADK + LangGraph bridge' },
     ],
     links: {
@@ -329,37 +346,35 @@ print(ame.summary())`,
     },
     caseStudy: {
       problem: [
-        'Production agent ecosystems rarely standardize on a single orchestration SDK. Teams mixing Google ADK hosts with specialized LangGraph workers quickly hit tight coupling when tool contracts and message envelopes are hardcoded.',
-        'Autonomous delegation requires a framework-agnostic wire contract so an orchestrator can discover remote capabilities at runtime and dispatch typed tasks over standard HTTP microservices.',
+        'Agents built with different SDKs do not share a calling convention. Wiring a LangGraph agent directly into a Google ADK agent ties both to one process and one set of message types.',
+        'The A2A protocol defines a framework-agnostic wire contract: a parent agent reads a remote agent’s card at runtime and sends it messages over HTTP.',
       ],
       architecture: [
-        'Exposed standardized Agent Card JSON endpoints (`/.well-known/agent.json`) advertising each remote agent’s identity, input/output modalities, and callable skills for dynamic discovery.',
-        'Implemented a FastAPI JSON-RPC 2.0 transport layer over HTTP bridging Google ADK host orchestrators with remote LangGraph stateful workers.',
-        'Separated task dispatch (`tasks/send`), intermediate execution state tracking, and structured artifact return so heterogeneous agent frameworks interoperate without sharing Python runtimes.',
+        'Exposed Agent Card JSON endpoints (`/.well-known/agent-card.json`) advertising each remote agent’s identity, input/output modalities, skills, and message URL.',
+        'Implemented a FastAPI server that accepts the ADK client’s JSON-RPC 2.0 `message/send` request at `POST /messages`, runs a single-node LangGraph graph on GPT-4o, and returns one agent message.',
+        'Exposed the second remote agent with ADK’s `to_a2a()`, then registered both as `RemoteA2aAgent` sub-agents of `StudentHelperAgent`, so the parent delegates to either framework the same way.',
       ],
       outcomes: [
-        'Demonstrated end-to-end cross-framework delegation between Google ADK and LangGraph agents over HTTP JSON-RPC 2.0.',
-        'Replaced hardcoded tool wiring with runtime Agent Card inspection, enabling modular microservice-style agent scaling.',
+        'Connected a Google ADK parent agent to a LangGraph agent over HTTP JSON-RPC 2.0, with no LangGraph code in the parent.',
+        'The parent stores only each remote agent’s name, description, and card URL; the message endpoint and transport come from the Agent Card at runtime.',
       ],
       takeaways: [
-        'Treating agents as discoverable network services with explicit JSON-RPC schemas eliminates brittle SDK lock-in.',
-        'Protocol boundaries make multi-agent execution inspectable, testable, and independently deployable.',
+        'Treating an agent as a network service lets its internals use any framework, as long as the card and the message format follow the protocol.',
+        'Writing one A2A server by hand and generating the other with `to_a2a()` shows what the SDK normally hides: the card, the request envelope, and the reply shape.',
       ],
       codeSnippet: {
-        lang: 'json',
-        filename: 'protocol/tasks_send.json',
-        code: `{
-  "jsonrpc": "2.0",
-  "id": "req-042",
-  "method": "tasks/send",
-  "params": {
-    "id": "task-9f31",
-    "message": {
-      "role": "user",
-      "parts": [{ "type": "text", "text": "Synthesize district staffing metrics" }]
-    }
-  }
-}`,
+        lang: 'python',
+        filename: 'langraph_agent/server.py',
+        code: `@app.post("/messages")
+async def handle_message(req: Request):
+    body = await req.json()
+    messages = body.get("params").get("message").get("parts")
+    messages.reverse()
+    message_text = ""
+    for message in messages:
+        text = message.get("text")
+        message_text += f"{text}\\n"
+    response = run_graph(message_text)`,
       },
     },
   },
@@ -370,9 +385,9 @@ print(ame.summary())`,
     shortTitle: 'Gradient Calendar',
     category: 'Real-Time Collaborative Web App',
     year: '2024',
-    role: 'Frontend & Realtime Systems Developer',
+    role: 'Solo Developer',
     summary:
-      'Collaborative scheduling platform with real-time synchronization. Engineered using Firebase Realtime Database for instant event syncing across clients. Designed a color-gradient overlap algorithm to visualize group availability. Integrated Firebase Auth (OAuth) for secure session management.',
+      'Collaborative scheduling platform with real-time synchronization. Uses Firebase Realtime Database to sync saved availability and group chat across open clients. Shows group availability by layering each member’s profile color on shared 30-minute time blocks. Integrated Firebase Auth for email/password and Google sign-in.',
     tags: ['React', 'Firebase', 'Firebase Auth', 'MUI'],
     featured: false,
     metric: {
@@ -381,8 +396,8 @@ print(ame.summary())`,
       context: 'Firebase Realtime DB + OAuth',
     },
     secondaryMetrics: [
-      { value: 'Gradient', label: 'visual overlap availability algorithm' },
-      { value: 'OAuth', label: 'Firebase Auth session security' },
+      { value: '30 min', label: 'shared availability blocks, 09:00–24:00' },
+      { value: 'OAuth', label: 'Google sign-in via Firebase Auth' },
     ],
     links: {
       code: 'https://github.com/uichan-lee/gradient-calendar',
@@ -394,17 +409,17 @@ print(ame.summary())`,
         'Group scheduling tools frequently force users to compare dense grids of binary checkboxes or bounce between disconnected calendars without immediate visual clarity on peak overlap windows.',
       ],
       architecture: [
-        'Engineered client state synchronization on Firebase Realtime Database so participant availability updates propagate instantaneously across connected browsers.',
-        'Implemented a color-gradient overlap algorithm that encodes participant density directly onto shared time blocks, making optimal meeting slots immediately legible at a glance.',
-        'Secured user sessions and group spaces using Firebase Auth (OAuth) paired with a responsive React + MUI interface.',
+        'Engineered client state synchronization on Firebase Realtime Database so saved availability updates propagate across connected browsers without a refresh.',
+        'Rendered each shared time block as stacked color layers: every available member adds a layer in their profile color, offset by 10px, so overlapping availability shows as multiple colors.',
+        'Handled accounts with Firebase Auth (email/password and Google sign-in) and redirected signed-out visitors to login, in a React + MUI interface.',
       ],
       outcomes: [
-        'Shipped and hosted a live production web application at ricky-calendar.web.app with instant multi-client synchronization.',
-        'Reduced visual friction in comparing multi-person schedules through continuous overlap gradients.',
+        'Shipped and hosted a live web application at ricky-calendar.web.app with multi-client synchronization.',
+        'Covers the scheduling flow end to end: join codes, shared time blocks, group chat, and a confirm step that writes the final event to each member’s personal calendar.',
       ],
       takeaways: [
-        'Visual encodings (density gradients) outperform raw tabular checklists for rapid group consensus.',
-        'Real-time listener hygiene is critical to keep collaborative UIs snappy and predictable.',
+        'Storing each member’s color inside every time block keeps rendering simple, but a color change must then be rewritten across all of that member’s groups.',
+        'Keeping edits in a local draft until Save lets a member mark several time blocks before the group sees them.',
       ],
     },
   },

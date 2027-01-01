@@ -60,7 +60,7 @@ export const UI_STRINGS = {
     sectionWorkEyebrow: '01 / SELECTED WORK',
     sectionWorkTitle: 'Interactive Lab & Systems',
     sectionWorkDesc:
-      'Empirical models, quantitative pipelines, and distributed agent protocols — built for reproducibility and inspectable directly in the browser.',
+      'Empirical models, quantitative pipelines, and agent-to-agent protocols — inspectable directly in the browser.',
     additionalWorkEyebrow: 'PROJECT ARCHIVE',
     additionalWorkTitle: 'Earlier Systems & Experiments',
     interactiveLabBadge: 'INTERACTIVE LAB',

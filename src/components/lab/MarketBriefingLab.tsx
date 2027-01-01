@@ -1,5 +1,6 @@
-import { useMemo, useState } from 'react';
+import { useMemo, useRef, useState } from 'react';
 import type { Locale } from '@/i18n';
+import { useKeepInView } from '@/components/lab/useKeepInView';
 import '@/components/lab/lab.css';
 
 interface Props {
@@ -9,7 +10,7 @@ interface Props {
 type PresetId = 'baseline' | 'breakout' | 'shock' | 'divergence';
 
 interface FactorSpec {
-  key: 'momentum' | 'breadth' | 'macro' | 'news';
+  key: 'foreign' | 'inst' | 'strength' | 'short' | 'value' | 'news';
   label: string;
   baseZ: number;
 }
@@ -24,48 +25,77 @@ interface PresetConfig {
   weights: Record<FactorSpec['key'], number>;
 }
 
-const THRESHOLD = 0.6;
+// Cut points, weights and signs mirror config/rating.yaml in the market-briefing repository
+const CUTS = { weak: 0.4, moderate: 1, strong: 2 } as const;
+
+// Weight magnitudes in hundredths. News polarity is computed but deferred there, so it starts at 0.
+const CONFIG_WEIGHTS: Record<FactorSpec['key'], number> = {
+  foreign: 30,
+  inst: 15,
+  strength: 15,
+  short: 10,
+  value: 5,
+  news: 0,
+};
+
+// A rising short-sale balance counts against the ticker
+const SIGNS: Record<FactorSpec['key'], 1 | -1> = {
+  foreign: 1,
+  inst: 1,
+  strength: 1,
+  short: -1,
+  value: 1,
+  news: 1,
+};
+
+const callFor = (score: number): string => {
+  const size = Math.abs(score);
+  if (size < CUTS.weak) return 'HOLD';
+  const side = score > 0 ? 'BUY' : 'SELL';
+  if (size >= CUTS.strong) return `STRONG ${side}`;
+  return size >= CUTS.moderate ? side : `WEAK ${side}`;
+};
 
 const PRESETS: PresetConfig[] = [
   {
     id: 'baseline',
     label: 'Baseline',
-    labelKo: '기본 국면',
-    note: 'Balanced KRX/US trend and macro inputs with bounded LLM article sentiment.',
-    noteKo: 'KRX/미국 추세·거시 지표와 제한된 LLM 뉴스 감성이 균형을 이루는 기본 상태입니다.',
-    factors: { momentum: 0.72, breadth: 0.45, macro: 0.18, news: 0.55 },
-    weights: { momentum: 35, breadth: 25, macro: 25, news: 15 },
+    labelKo: '기본',
+    note: 'Mixed, mild inputs for one ticker. The weighted sum stays inside ±0.40, so the call is HOLD.',
+    noteKo: '한 종목의 입력이 엇갈리고 약해 가중합이 ±0.40 안에 머물며 관망으로 판정됩니다.',
+    factors: { foreign: 0.72, inst: 0.45, strength: 0.3, short: 0.18, value: 0.1, news: 0.55 },
+    weights: CONFIG_WEIGHTS,
   },
   {
     id: 'breakout',
-    label: 'Momentum',
-    labelKo: '추세 돌파',
-    note: 'Broad price leadership and positive breadth push composite Z cleanly above +0.60σ.',
-    noteKo: '가격 모멘텀과 시장 폭이 동반 확대되며 복합 Z-점수가 +0.60σ를 상회합니다.',
-    factors: { momentum: 1.48, breadth: 1.12, macro: 0.34, news: 0.9 },
-    weights: { momentum: 35, breadth: 25, macro: 25, news: 15 },
+    label: 'Foreign Buying',
+    labelKo: '외국인 순매수',
+    note: 'Foreign and institutional net buying with sector-relative strength push the score past +1.00, the BUY cut point.',
+    noteKo: '외국인·기관 순매수와 섹터 상대강도가 점수를 매수 기준인 +1.00 위로 끌어올립니다.',
+    factors: { foreign: 2.2, inst: 1.4, strength: 1.6, short: -0.7, value: -0.4, news: 0.9 },
+    weights: CONFIG_WEIGHTS,
   },
   {
     id: 'shock',
-    label: 'Macro Shock',
-    labelKo: '거시 충격',
-    note: 'FX volatility and macro tightening pull composite Z below −0.60σ into Bearish regime.',
-    noteKo: '환율 변동성과 거시 지표 악화가 복합 Z-점수를 −0.60σ 이하(Bearish)로 끌어내립니다.',
-    factors: { momentum: -0.92, breadth: -1.15, macro: -1.42, news: -0.8 },
-    weights: { momentum: 35, breadth: 25, macro: 25, news: 15 },
+    label: 'Foreign Selling',
+    labelKo: '외국인 순매도',
+    note: 'Foreign net selling and a rising short balance pull the score below −0.40, into WEAK SELL.',
+    noteKo: '외국인 순매도와 공매도 잔고 증가가 점수를 −0.40 아래(약한 매도)로 끌어내립니다.',
+    factors: { foreign: -1.5, inst: -0.9, strength: -1.2, short: 1.1, value: 0.4, news: -0.8 },
+    weights: CONFIG_WEIGHTS,
   },
   {
     id: 'divergence',
     label: 'News Divergence',
     labelKo: '뉴스 괴리',
-    note: 'Extreme bullish headlines (+1.9σ) cannot override weak numerical tape when news weight is bounded.',
-    noteKo: 'LLM 뉴스 감성이 극단적(+1.9σ)이어도 수치 지표가 약하면 가중치 제약으로 과잉 반응이 억제됩니다.',
-    factors: { momentum: -0.68, breadth: -0.54, macro: -0.42, news: 1.9 },
-    weights: { momentum: 35, breadth: 25, macro: 25, news: 15 },
+    note: 'News polarity at +1.9σ does not move the call: the pipeline computes it but holds its weight at 0. Raise the weight to 0.20, its design value, to see the difference.',
+    noteKo: '뉴스 극성이 +1.9σ여도 가중치가 0이라 판정은 바뀌지 않습니다. 설계값 0.20으로 올려 차이를 확인해 보세요.',
+    factors: { foreign: -0.68, inst: -0.54, strength: -0.62, short: 0.5, value: 0.2, news: 1.9 },
+    weights: CONFIG_WEIGHTS,
   },
 ];
 
-// Deterministic 20-session illustrative path shaped around the active regime
+// Deterministic 20-session illustrative path shaped around the active preset
 const SESSION_OFFSETS = [
   -0.42, -0.35, -0.28, -0.15, -0.22, -0.08, 0.04, 0.12, 0.05, 0.19,
   0.26, 0.14, 0.08, 0.22, 0.31, 0.28, 0.18, 0.24, 0.11, 0.0,
@@ -92,25 +122,23 @@ export default function MarketBriefingLab({ lang: _lang }: Props) {
     setSelectedIdx(SESSION_OFFSETS.length - 1);
   };
 
-  const { normalizedWeights, factors, compositeZ, rating, series } = useMemo(() => {
-    const rawSum = weights.momentum + weights.breadth + weights.macro + weights.news;
-    const safeSum = rawSum > 0 ? rawSum : 1;
-    const norm = {
-      momentum: weights.momentum / safeSum,
-      breadth: weights.breadth / safeSum,
-      macro: weights.macro / safeSum,
-      news: weights.news / safeSum,
-    };
-
+  const { signedWeights, factors, compositeZ, rating, series } = useMemo(() => {
     const list: FactorSpec[] = [
-      { key: 'momentum', label: 'Trend / Mom.', baseZ: activePreset.factors.momentum },
-      { key: 'breadth', label: 'Breadth / Vol', baseZ: activePreset.factors.breadth },
-      { key: 'macro', label: 'Macro / FX', baseZ: activePreset.factors.macro },
+      { key: 'foreign', label: 'Foreign 5d', baseZ: activePreset.factors.foreign },
+      { key: 'inst', label: 'Inst. 5d', baseZ: activePreset.factors.inst },
+      { key: 'strength', label: 'Rel. Str. 20d', baseZ: activePreset.factors.strength },
+      { key: 'short', label: 'Short Bal.', baseZ: activePreset.factors.short },
+      { key: 'value', label: 'PBR Band', baseZ: activePreset.factors.value },
       { key: 'news', label: 'LLM News', baseZ: newsOverride },
     ];
+    const signed = Object.fromEntries(
+      list.map((f) => [f.key, (SIGNS[f.key] * weights[f.key]) / 100]),
+    ) as Record<FactorSpec['key'], number>;
 
-    const z = list.reduce((acc, f) => acc + norm[f.key] * f.baseZ, 0);
-    const label = z >= THRESHOLD ? 'BULLISH' : z <= -THRESHOLD ? 'BEARISH' : 'NEUTRAL';
+    // Plain weighted sum: with every active input present, the pipeline does not rescale it
+    const z = list.reduce((acc, f) => acc + signed[f.key] * f.baseZ, 0);
+    // Compare the displayed (2-decimal) value, so "+0.40σ" is never labelled HOLD
+    const label = callFor(Number(z.toFixed(2)));
 
     const pts = SESSION_OFFSETS.map((offset, i) => {
       const progress = (i + 1) / SESSION_OFFSETS.length;
@@ -123,7 +151,7 @@ export default function MarketBriefingLab({ lang: _lang }: Props) {
     });
 
     return {
-      normalizedWeights: norm,
+      signedWeights: signed,
       factors: list,
       compositeZ: z,
       rating: label,
@@ -153,11 +181,15 @@ export default function MarketBriefingLab({ lang: _lang }: Props) {
     .map((pt, i) => `${i === 0 ? 'M' : 'L'} ${xScale(i).toFixed(1)} ${yScale(pt.kodex).toFixed(1)}`)
     .join(' ');
 
+  // Phones: the chart scrolls sideways, so keep the selected point inside the visible part
+  const wrapRef = useRef<HTMLDivElement>(null);
+  useKeepInView(wrapRef, xScale(selectedIdx) / width);
+
   const inspected = series[selectedIdx] ?? series[series.length - 1];
   const ratingClass =
-    rating === 'BULLISH'
+    rating.endsWith('BUY')
       ? 'lab-metric__value--positive'
-      : rating === 'BEARISH'
+      : rating.endsWith('SELL')
         ? 'lab-metric__value--negative'
         : 'lab-metric__value--accent';
 
@@ -168,12 +200,12 @@ export default function MarketBriefingLab({ lang: _lang }: Props) {
           <span className="lab-header__eyebrow">LAB 01 // Z-SCORE SIGNAL ARCHITECTURE</span>
           <span className="lab-header__title">
             {isKo
-              ? '가중 Z-점수 방향성 스코어링 & LLM 뉴스 경계 탐색기'
-              : 'Weighted Feature Z-Score Scoring & Bounded LLM Sentiment'}
+              ? '가중 Z-점수 방향성 스코어링 & 가중치 0의 LLM 뉴스'
+              : 'Weighted Feature Z-Score Scoring & Zero-Weight LLM News'}
           </span>
         </div>
 
-        <div className="lab-presets" role="group" aria-label={isKo ? '시장 국면 프리셋' : 'Market regime presets'}>
+        <div className="lab-presets" role="group" aria-label={isKo ? '예시 종목 프리셋' : 'Example ticker presets'}>
           {PRESETS.map((preset) => (
             <button
               key={preset.id}
@@ -210,33 +242,33 @@ export default function MarketBriefingLab({ lang: _lang }: Props) {
             </div>
           </div>
 
-          <div className="lab-svg-wrap">
+          <div className="lab-svg-wrap" ref={wrapRef}>
             <svg
               className="lab-svg"
               viewBox={`0 0 ${width} ${height}`}
               role="img"
-              aria-label="20-session composite z-score versus KODEX 200 normalized reference"
+              aria-label="20-session illustrative composite score versus an illustrative KODEX 200 reference"
             >
-              {/* Neutral band [-0.6, +0.6] */}
+              {/* HOLD band (-0.4, +0.4) */}
               <rect
                 x={pad.left}
-                y={yScale(THRESHOLD)}
+                y={yScale(CUTS.weak)}
                 width={innerW}
-                height={yScale(-THRESHOLD) - yScale(THRESHOLD)}
+                height={yScale(-CUTS.weak) - yScale(CUTS.weak)}
                 fill="var(--chart-1-fill)"
                 opacity="0.45"
               />
 
               {/* Horizontal grid hairlines */}
-              {[-1.5, -0.6, 0, 0.6, 1.5].map((tick) => (
+              {[-2, -1, -0.4, 0, 0.4, 1, 2].map((tick) => (
                 <g key={tick}>
                   <line
                     x1={pad.left}
                     x2={width - pad.right}
                     y1={yScale(tick)}
                     y2={yScale(tick)}
-                    stroke={Math.abs(tick) === THRESHOLD ? 'var(--color-accent-border)' : 'var(--chart-grid)'}
-                    strokeDasharray={Math.abs(tick) === THRESHOLD ? '3 3' : undefined}
+                    stroke={tick !== 0 ? 'var(--color-accent-border)' : 'var(--chart-grid)'}
+                    strokeDasharray={tick !== 0 ? '3 3' : undefined}
                     strokeWidth={tick === 0 ? 1.2 : 1}
                   />
                   <text
@@ -275,18 +307,8 @@ export default function MarketBriefingLab({ lang: _lang }: Props) {
                 return (
                   <g
                     key={pt.day}
-                    tabIndex={0}
-                    role="button"
-                    aria-label={`${pt.day}: Z ${pt.z.toFixed(2)} sigma`}
                     onMouseEnter={() => setSelectedIdx(i)}
-                    onFocus={() => setSelectedIdx(i)}
                     onClick={() => setSelectedIdx(i)}
-                    onKeyDown={(e) => {
-                      if (e.key === 'Enter' || e.key === ' ') {
-                        e.preventDefault();
-                        setSelectedIdx(i);
-                      }
-                    }}
                     style={{ cursor: 'pointer' }}
                   >
                     <circle
@@ -320,7 +342,7 @@ export default function MarketBriefingLab({ lang: _lang }: Props) {
                 fontSize="9.5"
                 fontFamily="var(--font-mono)"
               >
-                ±0.60σ threshold
+                HOLD inside ±0.40
               </text>
               <text
                 x={width - pad.right}
@@ -335,10 +357,30 @@ export default function MarketBriefingLab({ lang: _lang }: Props) {
             </svg>
           </div>
 
+          <div className="lab-control-group">
+            <div className="lab-control-head">
+              <label className="lab-control-label" htmlFor="mb-session">
+                Inspect session
+              </label>
+              <span className="lab-control-val">{inspected.day}</span>
+            </div>
+            <input
+              id="mb-session"
+              type="range"
+              min={0}
+              max={series.length - 1}
+              step={1}
+              value={selectedIdx}
+              aria-valuetext={`${inspected.day}, Z ${inspected.z.toFixed(2)} sigma`}
+              onChange={(e) => setSelectedIdx(parseInt(e.target.value, 10))}
+              className="lab-slider"
+            />
+          </div>
+
           <div className="lab-legend">
             <span className="lab-legend__item">
               <span className="lab-swatch lab-swatch--c1" />
-              Composite Z-Score (weighted)
+              Composite score (illustrative path)
             </span>
             <span className="lab-legend__item">
               <span className="lab-swatch lab-swatch--c2" />
@@ -347,9 +389,9 @@ export default function MarketBriefingLab({ lang: _lang }: Props) {
           </div>
 
           {/* Per-factor weighted attribution */}
-          <div className="lab-bars" aria-label="Factor contributions">
+          <div className="lab-bars" role="group" aria-label="Factor contributions">
             {factors.map((f) => {
-              const contrib = normalizedWeights[f.key] * f.baseZ;
+              const contrib = signedWeights[f.key] * f.baseZ;
               const pct = Math.min(50, (Math.abs(contrib) / 1.2) * 50);
               const left = contrib >= 0 ? 50 : 50 - pct;
               return (
@@ -375,7 +417,7 @@ export default function MarketBriefingLab({ lang: _lang }: Props) {
           </div>
         </div>
 
-        {/* Right: Factor Weights & LLM News Shock Sandbox */}
+        {/* Right: Factor Weights & LLM News Input */}
         <div className="lab-pane">
           <p className="lab-note">
             {isKo ? activePreset.noteKo : activePreset.note}
@@ -385,7 +427,7 @@ export default function MarketBriefingLab({ lang: _lang }: Props) {
             <div className="lab-control-group">
               <div className="lab-control-head">
                 <label className="lab-control-label" htmlFor="mb-news-shock">
-                  {isKo ? 'LLM 뉴스 감성 입력 (z_news)' : 'LLM Article Sentiment (z_news)'}
+                  {isKo ? 'LLM 뉴스 극성 입력 (z_news)' : 'LLM News Polarity (z_news)'}
                 </label>
                 <span className="lab-control-val">
                   {newsOverride >= 0 ? `+${newsOverride.toFixed(2)}σ` : `${newsOverride.toFixed(2)}σ`}
@@ -404,7 +446,7 @@ export default function MarketBriefingLab({ lang: _lang }: Props) {
             </div>
 
             {factors.map((f) => {
-              const normPct = Math.round(normalizedWeights[f.key] * 100);
+              const weightText = signedWeights[f.key].toFixed(2);
               const sliderId = `mb-weight-${f.key}`;
               return (
                 <div className="lab-control-group" key={f.key}>
@@ -413,7 +455,7 @@ export default function MarketBriefingLab({ lang: _lang }: Props) {
                       Weight · {f.label}
                     </label>
                     <span className="lab-control-val">
-                      {normPct}% (z={f.baseZ >= 0 ? `+${f.baseZ.toFixed(2)}` : f.baseZ.toFixed(2)})
+                      {weightText} (z={f.baseZ >= 0 ? `+${f.baseZ.toFixed(2)}` : f.baseZ.toFixed(2)})
                     </span>
                   </div>
                   <input
@@ -423,6 +465,7 @@ export default function MarketBriefingLab({ lang: _lang }: Props) {
                     max={60}
                     step={5}
                     value={weights[f.key]}
+                    aria-valuetext={`Weight ${weightText}`}
                     onChange={(e) =>
                       setWeights((prev) => ({
                         ...prev,
@@ -439,11 +482,11 @@ export default function MarketBriefingLab({ lang: _lang }: Props) {
       </div>
 
       <div className="lab-footer">
-        <span>VERIFIED: 719 automated tests · 2×/day GitHub Actions · 3-mo pre-registered eval</span>
+        <span>WEIGHTS & CUT POINTS: config/rating.yaml · news_polarity deferred (weight 0)</span>
         <span>
           {isKo
-            ? 'INTERACTIVE SANDBOX · 예시 시계열 기반 모델 탐색'
-            : 'INTERACTIVE MODEL SANDBOX · ILLUSTRATIVE SERIES'}
+            ? 'INTERACTIVE SANDBOX · 예시 입력값과 시계열'
+            : 'INTERACTIVE MODEL SANDBOX · ILLUSTRATIVE INPUTS & SERIES'}
         </span>
       </div>
     </div>

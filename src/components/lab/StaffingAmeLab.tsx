@@ -1,5 +1,6 @@
-import { useMemo, useState } from 'react';
+import { useMemo, useRef, useState } from 'react';
 import type { Locale } from '@/i18n';
+import { useKeepInView } from '@/components/lab/useKeepInView';
 import '@/components/lab/lab.css';
 
 interface Props {
@@ -10,60 +11,81 @@ interface DistrictDomain {
   id: string;
   name: string;
   nameKo: string;
+  beta: number;
+  ame: number;
   baselineEta: number;
   note: string;
   noteKo: string;
 }
 
-// Log-odds shift calibrated so the district-distribution average yields the empirical +59.5pp AME
-const BETA_COORDINATOR = 2.95;
-
+// Source: dd-staffing, Staffing/scripts/report.ipynb. The study fits one ordered probit
+// (statsmodels OrderedModel) per outcome on 937 districts, 17 of which have a coordinator.
+// beta: Whole-System Coordinator coefficient (cell 100). ame: its average marginal effect (cell 105).
+// baselineEta: mean district index without a coordinator, relative to the cutpoint where the upper
+// half of observed score levels starts. It comes from a refit of the committed data, rounded to the
+// slider step; the notebook does not print it.
 const DOMAINS: DistrictDomain[] = [
+  {
+    id: 'overall',
+    name: 'Overall',
+    nameKo: '종합',
+    beta: 2.124,
+    ame: 0.595,
+    baselineEta: -0.55,
+    note: '20-point indicator score. Upper half of levels: 7.25 or higher.',
+    noteKo: '20점 만점 종합 지표. 상위 절반 구간: 7.25점 이상.',
+  },
   {
     id: 'campus',
     name: 'Campus',
     nameKo: '캠퍼스',
-    baselineEta: -1.45,
-    note: 'Facilities, outdoor learning spaces, and sustainability operations.',
-    noteKo: '시설, 야외 학습 공간 및 지속가능성 운영 영역.',
+    beta: 1.208,
+    ame: 0.425,
+    baselineEta: -0.6,
+    note: 'Campus sustainability subtotal. Upper half of levels: 3.0 or higher.',
+    noteKo: '캠퍼스 지속가능성 소계. 상위 절반 구간: 3.0점 이상.',
   },
   {
     id: 'curriculum',
     name: 'Curriculum',
     nameKo: '커리큘럼',
-    baselineEta: -1.2,
-    note: 'Standards-aligned environmental literacy across grade bands.',
-    noteKo: '학년별 환경 리터러시 교육과정 통합 영역.',
+    beta: 0.74,
+    ame: 0.243,
+    baselineEta: -0.9,
+    note: 'Environmental or climate literacy subtotal. Upper half of levels: 1.5 or higher.',
+    noteKo: '환경·기후 리터러시 교육과정 소계. 상위 절반 구간: 1.5점 이상.',
   },
   {
     id: 'community',
     name: 'Community & Culture',
     nameKo: '커뮤니티·문화',
-    baselineEta: -1.65,
-    note: 'Family partnerships, student leadership, and local stewardship.',
-    noteKo: '지역사회 파트너십, 학생 리더십 및 문화 형성 영역.',
-  },
-  {
-    id: 'operations',
-    name: 'Operations & Staffing',
-    nameKo: '운영·인력',
-    baselineEta: -1.55,
-    note: 'Cross-district funding, compensation parity, and dedicated roles.',
-    noteKo: '교육구 예산 배분, 보상 격차 및 전담 인력 배치 영역.',
+    beta: 1.077,
+    ame: 0.269,
+    baselineEta: -1.45,
+    note: 'Environmental community and culture subtotal. Upper half of levels: 1.5 or higher.',
+    noteKo: '환경 커뮤니티·문화 소계. 상위 절반 구간: 1.5점 이상.',
   },
 ];
 
-function sigmoid(x: number): number {
-  return 1 / (1 + Math.exp(-x));
+// Standard normal CDF (Abramowitz & Stegun 7.1.26, absolute error below 1e-6).
+function normalCdf(x: number): number {
+  const z = Math.abs(x) / Math.SQRT2;
+  const t = 1 / (1 + 0.3275911 * z);
+  const poly =
+    t * (0.254829592 + t * (-0.284496736 + t * (1.421413741 + t * (-1.453152027 + t * 1.061405429))));
+  const erf = 1 - poly * Math.exp(-z * z);
+  return x >= 0 ? 0.5 * (1 + erf) : 0.5 * (1 - erf);
 }
 
 export default function StaffingAmeLab({ lang: _lang }: Props) {
   const isKo = false;
   const [hasCoordinator, setHasCoordinator] = useState<boolean>(true);
-  const [baselineEta, setBaselineEta] = useState<number>(-1.45);
-  const [activeDomainId, setActiveDomainId] = useState<string>('campus');
+  const [baselineEta, setBaselineEta] = useState<number>(DOMAINS[0].baselineEta);
+  const [activeDomainId, setActiveDomainId] = useState<string>(DOMAINS[0].id);
 
   const activeDomain = DOMAINS.find((d) => d.id === activeDomainId) ?? DOMAINS[0];
+  const { beta } = activeDomain;
+  const amePp = `+${(activeDomain.ame * 100).toFixed(1)}pp`;
 
   const handleDomainSelect = (domain: DistrictDomain) => {
     setActiveDomainId(domain.id);
@@ -71,8 +93,8 @@ export default function StaffingAmeLab({ lang: _lang }: Props) {
   };
 
   const { pWithout, pWith, deltaPp, curvePoints, shiftedCurvePoints } = useMemo(() => {
-    const p0 = sigmoid(baselineEta);
-    const p1 = sigmoid(baselineEta + BETA_COORDINATOR);
+    const p0 = normalCdf(baselineEta);
+    const p1 = normalCdf(baselineEta + beta);
     const delta = (p1 - p0) * 100;
 
     const xs: number[] = [];
@@ -84,10 +106,10 @@ export default function StaffingAmeLab({ lang: _lang }: Props) {
       pWithout: p0,
       pWith: p1,
       deltaPp: delta,
-      curvePoints: xs.map((x) => ({ x, y: sigmoid(x) })),
-      shiftedCurvePoints: xs.map((x) => ({ x, y: sigmoid(x + BETA_COORDINATOR) })),
+      curvePoints: xs.map((x) => ({ x, y: normalCdf(x) })),
+      shiftedCurvePoints: xs.map((x) => ({ x, y: normalCdf(x + beta) })),
     };
-  }, [baselineEta]);
+  }, [baselineEta, beta]);
 
   // SVG geometry
   const width = 460;
@@ -111,15 +133,19 @@ export default function StaffingAmeLab({ lang: _lang }: Props) {
   const y1 = yScale(pWith);
   const midY = (y0 + y1) / 2;
 
+  const wrapRef = useRef<HTMLDivElement>(null);
+  // +84 leaves room for the gap label drawn to the right of the selected point
+  useKeepInView(wrapRef, Math.min(1, (curX + 84) / width));
+
   return (
     <div className="lab-frame" role="region" aria-label="UC Berkeley Ten Strands Average Marginal Effects explorer">
       <div className="lab-header">
         <div className="lab-header__left">
-          <span className="lab-header__eyebrow">LAB 02 // AVERAGE MARGINAL EFFECTS (N = 938)</span>
+          <span className="lab-header__eyebrow">LAB 02 // AVERAGE MARGINAL EFFECTS (N = 937)</span>
           <span className="lab-header__title">
             {isKo
-              ? 'Whole-System Coordinator 배치에 따른 우수 성과 확률 변화 (+59.5pp AME)'
-              : 'Whole-System Coordinator Effect on Superior Literacy Probability'}
+              ? 'Whole-System Coordinator 유무와 상위 점수 구간 예측 확률의 연관성'
+              : 'Whole-System Coordinators and Probability of an Upper-Half Score'}
           </span>
         </div>
 
@@ -144,25 +170,30 @@ export default function StaffingAmeLab({ lang: _lang }: Props) {
       </div>
 
       <div className="lab-body lab-body--split">
-        {/* Left: Logistic Probability Shift Curve */}
+        {/* Left: Ordered probit curves at one cutpoint */}
         <div className="lab-pane lab-pane--paper">
           <div className="lab-metrics" aria-live="polite">
             <div className="lab-metric">
-              <span className="lab-metric__label">{isKo ? '실증 표본 AME' : 'Empirical AME'}</span>
-              <span className="lab-metric__value lab-metric__value--accent">+59.5pp</span>
-              <span className="lab-metric__sub">n = 938 CA districts</span>
+              <span className="lab-metric__label">{isKo ? '연구 AME' : 'Study AME'}</span>
+              <span className="lab-metric__value lab-metric__value--accent">{amePp}</span>
+              <span className="lab-metric__sub">17 of 937 districts have one</span>
             </div>
             <div className="lab-metric">
-              <span className="lab-metric__label">{isKo ? '현재 선택 확률' : 'Selected State P(Y=1)'}</span>
+              <span className="lab-metric__label">{isKo ? '선택 상태 예측 확률' : 'P(Upper-Half Score)'}</span>
               <span className="lab-metric__value">
                 {((hasCoordinator ? pWith : pWithout) * 100).toFixed(1)}%
               </span>
               <span className="lab-metric__sub">
-                {hasCoordinator ? 'With Coordinator' : 'Baseline (No Coord.)'}
+                {hasCoordinator ? 'With Coordinator' : 'No Coordinator'}
               </span>
             </div>
             <div className="lab-metric">
-              <span className="lab-metric__label">{isKo ? '반사실적 격차' : 'Local ΔP Shift'}</span>
+              <span className="lab-metric__label">
+                {isKo ? '해당 ' : 'Difference at This '}
+                {/* The label style is uppercase, which would turn η into a Latin-looking H */}
+                <span style={{ textTransform: 'none' }}>η</span>
+                {isKo ? '에서의 차이' : ''}
+              </span>
               <span className="lab-metric__value lab-metric__value--positive">
                 +{deltaPp.toFixed(1)}pp
               </span>
@@ -172,12 +203,12 @@ export default function StaffingAmeLab({ lang: _lang }: Props) {
             </div>
           </div>
 
-          <div className="lab-svg-wrap">
+          <div className="lab-svg-wrap" ref={wrapRef}>
             <svg
               className="lab-svg"
               viewBox={`0 0 ${width} ${height}`}
               role="img"
-              aria-label="Logistic counterfactual probability curves comparing districts with and without a Whole-System Coordinator"
+              aria-label="Model-predicted probability curves for districts with and without a Whole-System Coordinator"
             >
               {/* Horizontal probability grid */}
               {[0, 0.25, 0.5, 0.75, 1].map((p) => (
@@ -221,7 +252,7 @@ export default function StaffingAmeLab({ lang: _lang }: Props) {
                 opacity={hasCoordinator ? 1 : 0.55}
               />
 
-              {/* Counterfactual vertical delta bracket at active baselineEta */}
+              {/* Vertical difference bracket at active baselineEta */}
               <line
                 x1={curX}
                 x2={curX}
@@ -278,7 +309,7 @@ export default function StaffingAmeLab({ lang: _lang }: Props) {
                 fontSize="9.5"
                 fontFamily="var(--font-mono)"
               >
-                Lower Baseline Resources
+                Lower Baseline Index
               </text>
               <text
                 x={width - pad.right}
@@ -288,7 +319,7 @@ export default function StaffingAmeLab({ lang: _lang }: Props) {
                 fontSize="9.5"
                 fontFamily="var(--font-mono)"
               >
-                Higher Baseline Resources
+                Higher Baseline Index
               </text>
             </svg>
           </div>
@@ -305,7 +336,7 @@ export default function StaffingAmeLab({ lang: _lang }: Props) {
           </div>
         </div>
 
-        {/* Right: District Baseline Slider & 4 Domains */}
+        {/* Right: District Baseline Slider & 4 Outcomes */}
         <div className="lab-pane">
           <div className="lab-control-group">
             <div className="lab-control-head">
@@ -328,11 +359,11 @@ export default function StaffingAmeLab({ lang: _lang }: Props) {
 
           <p className="lab-note">
             {isKo
-              ? '로지스틱 모델의 한계효과는 교육구 기저 조건(투자·정치 성향·규모)에 따라 달라집니다. 슬라이더나 아래 4개 교육구 영역을 선택해 비선형 확률 이동을 확인하세요.'
-              : 'In logistic regression, marginal probability gains depend on district covariates (funding, scale, partisan-lean). Slide η or select one of the 4 analyzed district domains below.'}
+              ? '예시 그림입니다. 연구는 결과별 순서형 프로빗을 적합했고, 이 곡선은 점수 구간 상위 절반이 시작되는 절단점 하나만 보여줍니다. AME는 전체 교육구 평균이므로 특정 η에서의 차이와 다릅니다. 인과 효과가 아닌 연관성입니다.'
+              : 'Illustration: the study fits an ordered probit per outcome, and these curves show only the cutpoint where the upper half of score levels begins. The AME averages over all districts, so it differs from the gap at any one η (enrollment, student need, locale, other staff). These are associations, not causal effects.'}
           </p>
 
-          <div className="lab-domain-grid" role="group" aria-label={isKo ? '4개 교육구 분석 영역' : '4 California district domains'}>
+          <div className="lab-domain-grid" role="group" aria-label={isKo ? '종합 점수와 3개 영역' : 'Overall score and 3 initiative domains'}>
             {DOMAINS.map((domain) => (
               <button
                 key={domain.id}
@@ -354,11 +385,11 @@ export default function StaffingAmeLab({ lang: _lang }: Props) {
       </div>
 
       <div className="lab-footer">
-        <span>EMPIRICAL FINDING: +59.5pp AME · n = 938 CA districts · statsmodels Logit</span>
+        <span>STUDY RESULT: {amePp} AME ({activeDomain.name}) · n = 937 CA districts · statsmodels OrderedModel (probit)</span>
         <span>
           {isKo
-            ? 'COUNTERFACTUAL LOGIT EXPLORER · 실증 AME 기반'
-            : 'COUNTERFACTUAL LOGIT EXPLORER · ANCHORED TO EMPIRICAL AME'}
+            ? '순서형 프로빗 탐색기 · 인과가 아닌 연관성'
+            : 'ORDERED PROBIT EXPLORER · ASSOCIATION, NOT CAUSATION'}
         </span>
       </div>
     </div>
