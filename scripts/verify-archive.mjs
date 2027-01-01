@@ -101,7 +101,8 @@ function checkArchivePages(slugs) {
     // Isolate the rendered note prose container for accurate checks
     const proseMatch = html.match(/<div class="archive-prose"[\s\S]*?<\/article>/);
     const bodyHtml = proseMatch ? proseMatch[0] : html;
-    const noCode = stripCodeBlocks(bodyHtml);
+    // Alt text may quote a heading such as "Double Brackets [[ ]]" (R syntax), so skip it too
+    const noCode = stripCodeBlocks(bodyHtml).replace(/ alt="[^"]*"/g, '');
 
     // 1. KaTeX errors
     const kErrs = bodyHtml.match(/class="katex-error"/g);
@@ -204,6 +205,26 @@ function checkArchivePages(slugs) {
           fail(`[${slug}] Currency $50,000 collided into KaTeX math`);
         }
       }
+    }
+  }
+
+  // KaTeX renames CSS classes between versions; markup and stylesheet must come from the same one.
+  const astroDir = path.join(DIST, '_astro');
+  const katexCss = fs
+    .readdirSync(astroDir)
+    .filter((f) => f.endsWith('.css'))
+    .map((f) => fs.readFileSync(path.join(astroDir, f), 'utf8'))
+    .join('\n');
+  const usedSizing = new Set();
+  for (const slug of slugs) {
+    const pagePath = findArchivePage(slug);
+    if (!pagePath) continue;
+    const html = fs.readFileSync(pagePath, 'utf8');
+    for (const m of html.matchAll(/class="((?:katex-)?sizing) reset-size/g)) usedSizing.add(m[1]);
+  }
+  for (const cls of usedSizing) {
+    if (!katexCss.includes(`.${cls}.`)) {
+      fail(`KaTeX version mismatch: notes use class "${cls}" but no stylesheet defines it`);
     }
   }
 
