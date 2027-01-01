@@ -76,7 +76,7 @@ In econometrics we often separate the process of learning about the *estimand* f
 	- requires understanding how our sample was generated from the population
 	- does our estimator approximate our estimand?
 
-![[IMG_1126.jpeg]]
+![[IMG_1126.webp|The two-step process example: estimate, estimand and parameter for the returns to attending college]]
 
 
 ### Potential Outcomes Framework
@@ -313,7 +313,7 @@ The critical value $t^*$ such that $P(-t^* \leq t_{n-1} \leq t^*) = 0.95$ <u>NOT
 $$
 [\hat\mu - c \times \frac{\hat\sigma}{\sqrt n}, \hat\mu + c \times \frac{\hat\sigma}{\sqrt n}]
 $$
-	- Remember c is found by looking at the *t-table* for n-1 degrees of freedom for the desired confidence level (n - 1 = 40, for 95% CI $\alpha = 0.05$ so look up $\alpha / 2 = 0.025$)
+- Remember c is found by looking at the *t-table* for n-1 degrees of freedom for the desired confidence level (n - 1 = 40, for 95% CI $\alpha = 0.05$ so look up $\alpha / 2 = 0.025$)
 5. Interpret: there is a 95% probability that this interval covers our true value
 
 > It is not that there is a 95% probability that the true mean is in our confidence interval. 
@@ -394,8 +394,8 @@ We want the **average treatment effect**: $ATE = E[Y_i(1)] - E[Y_i(0)]$
 $$
 Y_i = \beta_0 + \beta_1 D_i + u_i
 $$
-	- $\beta_0 = E[Y_i|D_i=0] = E[Y_i(0)]$
-	- $\beta_1 = E[Y_i|D_i = 1] - E[Y_i|D_i=0]$
+- $\beta_0 = E[Y_i|D_i=0] = E[Y_i(0)]$
+- $\beta_1 = E[Y_i|D_i = 1] - E[Y_i|D_i=0]$
 - $\beta_1$ equals the ATE only if $E[u_i|D_i] = 0$
 
 > [!note] With vs. Without Randomization (OVB)
