@@ -79,8 +79,8 @@ function checkCoreFiles() {
 }
 
 function checkArchivePages(slugs) {
-  if (slugs.length !== 49) {
-    fail(`Expected 49 archive notes in src/content/archive/, found ${slugs.length}`);
+  if (slugs.length !== 48) {
+    fail(`Expected 48 archive notes in src/content/archive/, found ${slugs.length}`);
   }
 
   let totalImagesChecked = 0;

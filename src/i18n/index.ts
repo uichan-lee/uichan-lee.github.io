@@ -69,7 +69,7 @@ export const UI_STRINGS = {
     sectionWritingEyebrow: '02 / WRITING',
     sectionWritingTitle: 'Technical Notes & Essays',
     sectionWritingDesc:
-      'Selected deep-learning and LLM technical notes covering Transformers, RL for LLMs, and CNNs, paired with a searchable archive of 49 UC Berkeley study notes.',
+      'Selected deep-learning and LLM technical notes covering Transformers, RL for LLMs, and CNNs, paired with a searchable archive of 48 UC Berkeley study notes.',
     sectionWritingStatus: 'CURATED ESSAYS & STUDY NOTE ARCHIVE',
     sectionExpEyebrow: '03 / EXPERIENCE',
     sectionExpTitle: 'Research, Engineering & Education',

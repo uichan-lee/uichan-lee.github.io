@@ -13,21 +13,21 @@ Ricky's global preferences in `~/.Codex/AGENTS.md` apply. This file covers repos
 npm run dev      # local Astro dev server with HMR
 npm run build    # astro check && astro build → dist/
 npm run preview  # preview production dist/ locally
-npm run verify   # post-build verification across all pages, 49 archive notes, links, math, SEO & JSON-LD
+npm run verify   # post-build verification across all pages, 48 archive notes, links, math, SEO & JSON-LD
 ```
 
 Always run `npm run build && npm run verify` and confirm zero errors/warnings before finishing structural, content, or styling changes.
 
 - **Config (`astro.config.mjs`)**:
   - `site: 'https://uichan-lee.github.io'`
-  - `trailingSlash: 'always'` — preserves exact URL parity across `/`, `/work/<slug>/`, `/writing/<slug>/`, `/archive/`, and all 49 `/p/<slug>/` archive routes.
+  - `trailingSlash: 'always'` — preserves exact URL parity across `/`, `/work/<slug>/`, `/writing/<slug>/`, `/archive/`, and all 48 `/p/<slug>/` archive routes.
   - `markdown.processor`: `unified({ remarkPlugins: [remarkMath, remarkObsidian], rehypePlugins: [[rehypeKatex, { strict: false }], rehypeObsidianCallouts] })` from `@astrojs/markdown-remark` (do **not** use the deprecated top-level `markdown.remarkPlugins` / `markdown.rehypePlugins` keys).
   - `shikiConfig`: dual light/dark themes (`github-light-default`, `github-dark-default`) with `defaultColor: false` so CSS theme tokens switch instantaneously.
   - English-only primary site (`lang="en"`), while preserving `lang="ko"` and conditional Pretendard font loading on Korean archive notes.
 - **Content Layer (`src/content.config.ts`)**:
   - Uses Astro 7's `glob()` loader from `astro/loaders` and `z` from `astro/zod`.
   - `articles` (`src/content/articles/*.{md,mdx}`): curated long-form essays routed to `/writing/<slug>/` (also powers `/feed.xml`).
-  - `archive` (`src/content/archive/*.{md,mdx}`): 49 topic-structured UC Berkeley course/study notes across 7 categories (including `Data & Society`) with structured `sources` course/chapter provenance ledgers, indexed at `/archive/` and routed at `/p/<slug>/` with WebP-optimized scoped attachments in `public/archive-attachments/<dir>/`.
+  - `archive` (`src/content/archive/*.{md,mdx}`): 48 topic-structured UC Berkeley course/study notes across 7 categories (including `Data & Society`) with structured `sources` course/chapter provenance ledgers, indexed at `/archive/` and routed at `/p/<slug>/` with WebP-optimized scoped attachments in `public/archive-attachments/<dir>/`.
 - **Obsidian Build Pipeline (`src/plugins/`)**:
   - `remark-obsidian.ts` resolves scoped `![[attachment]]` embeds (auto-resolving `.png` → `.webp`, injecting intrinsic `width`/`height` for zero CLS, pipe dimensions, and non-image downloads), demotes archive body `<h1>` to `<h2>` (stripping duplicate leading titles), resolves heading wikilinks (`[[#heading]]`), `==mark==` highlights, and lowercase code-fence normalization.
   - `rehype-obsidian-callouts.ts` transforms `[!type]` / foldable `[!type-]` blockquotes into semantic `<aside>` / 0KB-JS `<details>` callouts.
