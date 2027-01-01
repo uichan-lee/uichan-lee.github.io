@@ -51,7 +51,7 @@ const { copyLabel, copiedLabel } = Astro.props;
     const copiedLabel = config.dataset.copiedLabel ?? 'Copied ✓';
 
     const blocks = document.querySelectorAll<HTMLPreElement>(
-      '.essay-prose pre.astro-code, .archive-prose pre.astro-code',
+      '.essay-prose pre.astro-code, .archive-prose pre.astro-code, .case-code pre.astro-code',
     );
     blocks.forEach((pre) => {
       if (pre.dataset.enhanced === 'true') return;
@@ -84,16 +84,25 @@ const { copyLabel, copiedLabel } = Astro.props;
         const code = pre.querySelector('code')?.textContent ?? pre.textContent ?? '';
         copyText(code).then(() => {
           btn.textContent = copiedLabel;
+          btn.setAttribute('aria-label', copiedLabel);
           btn.dataset.copied = 'true';
           status.textContent = copiedLabel;
           if (timer) window.clearTimeout(timer);
           timer = window.setTimeout(() => {
             btn.textContent = copyLabel;
+            btn.setAttribute('aria-label', `${copyLabel} ${lang} code`);
             delete btn.dataset.copied;
             status.textContent = '';
           }, 1800);
         });
       });
+
+      // Case studies already render a filename/language header; reuse it
+      const caseHead = pre.closest('.case-code')?.querySelector('.case-code__head');
+      if (caseHead) {
+        caseHead.appendChild(btn);
+        return;
+      }
 
       head.appendChild(langBadge);
       head.appendChild(btn);
@@ -102,6 +111,11 @@ const { copyLabel, copiedLabel } = Astro.props;
       pre.parentNode?.insertBefore(frame, pre);
       frame.appendChild(head);
       frame.appendChild(pre);
+    });
+
+    // Equations wider than the column scroll sideways; let the keyboard reach them
+    document.querySelectorAll<HTMLElement>('.katex-display').forEach((el) => {
+      if (el.scrollWidth > el.clientWidth) el.tabIndex = 0;
     });
   }
 

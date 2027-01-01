@@ -42,7 +42,7 @@ const externalLinks = [
                   rel={item.external ? 'noopener noreferrer' : undefined}
                 >
                   <span>{item.label}</span>
-                  <span class="site-footer__arrow" aria-hidden="true">↗</span>
+                  <span class="site-footer__arrow" aria-hidden="true">{item.external ? '↗' : '→'}</span>
                 </a>
               </li>
             ))

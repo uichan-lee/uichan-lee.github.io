@@ -221,7 +221,7 @@ export default function A2aFlowLab({ lang: _lang }: Props) {
     <div className="lab-frame" role="region" aria-label="A2A Google ADK to LangGraph protocol trace">
       <div className="lab-header">
         <div className="lab-header__left">
-          <span className="lab-header__eyebrow">LAB 03 // A2A HYBRID PROTOCOL TRACE</span>
+          <span className="lab-header__eyebrow">LAB // A2A HYBRID PROTOCOL TRACE</span>
           <span className="lab-header__title">
             {isKo
               ? 'Google ADK → LangGraph · Agent Card 탐색과 JSON-RPC 2.0'
@@ -272,6 +272,7 @@ export default function A2aFlowLab({ lang: _lang }: Props) {
                 key={s.id}
                 type="button"
                 className="lab-step-btn"
+                aria-label={`Step ${s.id}: ${s.shortLabel}`}
                 aria-current={idx === stepIndex ? 'step' : undefined}
                 onClick={() => {
                   setPlaying(false);

@@ -416,6 +416,10 @@ html[data-theme='dark'] .archive-prose .obsidian-embed-img {
   text-transform: none;
 }
 
+.archive-prose :not(pre) > code {
+  overflow-wrap: anywhere;
+}
+
 .archive-prose table {
   width: 100%;
   border-collapse: collapse;

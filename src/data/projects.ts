@@ -24,6 +24,7 @@ export interface ProjectCaseStudy {
 
 export interface ProjectPoster {
   image: string;
+  thumb: string;
   pdf: string;
   alt: string;
   width: number;
@@ -151,6 +152,7 @@ export const PROJECTS: Project[] = [
     },
     poster: {
       image: '/assets/dd-staffing-poster.webp',
+      thumb: '/assets/dd-staffing-poster-500.webp',
       pdf: '/assets/dd-staffing-poster.pdf',
       alt: 'Research poster: Does Human Capital Matter? Analysis of the Impact of Dedicated Staff on Environmental and Climate Action in Schools',
       width: 960,

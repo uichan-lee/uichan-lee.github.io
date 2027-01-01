@@ -995,7 +995,7 @@ LIMIT 5;
 ```
 ![[Pasted image 20260908170816.png]]
 
-> [!IMPORTANT ] `CASE WHEN`
+> [!IMPORTANT] `CASE WHEN`
 > ```sql
 > SELECT
 > 	person_id, name,
@@ -1257,7 +1257,11 @@ The first three operations - selection, projection, and renaming - are **unary o
 > [!QUESTION] Quiz 2
 > ![[Pasted image 20260910195809.png]]
 >
-> Answer: $\pi_{\text{title\_id, primary\_title, premiered}}(\sigma_{\text{type = 'movie'}}(Titles))$
+> Answer:
+>
+> $$
+> \pi_{\text{title\_id, primary\_title, premiered}}(\sigma_{\text{type = 'movie'}}(Titles))
+> $$
 
 ---
 ### Binary Operator: Cartesian Product

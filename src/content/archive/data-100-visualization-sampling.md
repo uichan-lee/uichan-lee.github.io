@@ -125,7 +125,7 @@ The best way to get a representative sample is through <u><b>randomization</b></
 #### Probability Sample
 If we know the probability that any subset of individuals in the sampling frame will be selected, our sample is a **probability sample (i.e., a random sample)**.
 
->[!Definition: Probability Sample] 
+>[!DEFINITION] Probability Sample 
 >Every member of the population has a known, <u>nonzero probability</u> of selection.
 ##### Simple Random Sample (SRS)
 Sample is drawn **uniformly** at random <u>without</u> replacement.

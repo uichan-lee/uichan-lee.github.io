@@ -60,7 +60,12 @@ Given a context string such as `"the cat in the"`, a causal Transformer tokenize
 
 ### Pre-Training Objectives Across Architectures
 
-1. **Encoder-only (Masked Language Modeling, e.g., BERT)**: bidirectional attention predicts a randomly masked subset (~15%) of tokens from both left and right context — e.g., $\Pr(\text{"United"} \mid \text{"We the people of the [MASK] states"})$.
+1. **Encoder-only (Masked Language Modeling, e.g., BERT)**: bidirectional attention predicts a randomly masked subset (~15%) of tokens from both left and right context, e.g.:
+
+   $$
+   \Pr(\text{"United"} \mid \text{"We the people of the [MASK] states"})
+   $$
+
 2. **Contrastive Multimodal Pre-Training (CLIP)**: collects 400M `(image, text)` pairs from the web without manual labels (the caption is the supervision). A Vision Transformer (ViT) encodes images into $I_i$ and a Text Transformer encodes captions into $T_j$, forming an $N \times N$ similarity matrix with learned temperature $\tau$:
 
 $$

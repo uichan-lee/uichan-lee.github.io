@@ -7,6 +7,7 @@ import {
   getArchiveNoteUrl,
   getArchiveNotes,
   getArchiveSummary,
+  getNoteHeadings,
   stripMarkdownForSearch,
 } from '@/lib/archive';
 
@@ -24,7 +25,7 @@ export interface SearchIndexItem {
   body?: string;
 }
 
-/** Safety cap only: both search boxes promise full-content search. */
+/** Safety cap only: essays are short enough to index in full. */
 const SEARCH_BODY_LIMIT = 200_000;
 
 export const GET: APIRoute = async () => {
@@ -77,7 +78,8 @@ export const GET: APIRoute = async () => {
       url: getArchiveNoteUrl(note.data.legacySlug),
       meta: formatSourceCourses(note) || undefined,
       tags: sourceTags.length > 0 ? sourceTags : undefined,
-      body: stripMarkdownForSearch(note.body, SEARCH_BODY_LIMIT),
+      // Headings cover the whole note; /archive-index.json carries the full text for the archive page
+      body: `${getNoteHeadings(note.body)} ${stripMarkdownForSearch(note.body, 2500)}`,
     });
   }
 

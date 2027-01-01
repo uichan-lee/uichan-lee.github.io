@@ -109,6 +109,7 @@ const KODEX_SERIES = [
 export default function MarketBriefingLab({ lang: _lang }: Props) {
   const isKo = false;
   const [presetId, setPresetId] = useState<PresetId>('baseline');
+  const [edited, setEdited] = useState(false);
   const [weights, setWeights] = useState(PRESETS[0].weights);
   const [newsOverride, setNewsOverride] = useState<number>(PRESETS[0].factors.news);
   const [selectedIdx, setSelectedIdx] = useState<number>(SESSION_OFFSETS.length - 1);
@@ -117,6 +118,7 @@ export default function MarketBriefingLab({ lang: _lang }: Props) {
 
   const handlePresetChange = (preset: PresetConfig) => {
     setPresetId(preset.id);
+    setEdited(false);
     setWeights({ ...preset.weights });
     setNewsOverride(preset.factors.news);
     setSelectedIdx(SESSION_OFFSETS.length - 1);
@@ -197,7 +199,7 @@ export default function MarketBriefingLab({ lang: _lang }: Props) {
     <div className="lab-frame" role="region" aria-label="Market Briefing z-score interactive sandbox">
       <div className="lab-header">
         <div className="lab-header__left">
-          <span className="lab-header__eyebrow">LAB 01 // Z-SCORE SIGNAL ARCHITECTURE</span>
+          <span className="lab-header__eyebrow">LAB // Z-SCORE SIGNAL ARCHITECTURE</span>
           <span className="lab-header__title">
             {isKo
               ? '가중 Z-점수 방향성 스코어링 & 가중치 0의 LLM 뉴스'
@@ -211,7 +213,7 @@ export default function MarketBriefingLab({ lang: _lang }: Props) {
               key={preset.id}
               type="button"
               className="lab-pill"
-              aria-pressed={presetId === preset.id}
+              aria-pressed={!edited && presetId === preset.id}
               onClick={() => handlePresetChange(preset)}
             >
               {isKo ? preset.labelKo : preset.label}
@@ -420,7 +422,9 @@ export default function MarketBriefingLab({ lang: _lang }: Props) {
         {/* Right: Factor Weights & LLM News Input */}
         <div className="lab-pane">
           <p className="lab-note">
-            {isKo ? activePreset.noteKo : activePreset.note}
+            {edited
+              ? 'Custom inputs. The call depends only on the weighted score and the fixed cut points.'
+              : activePreset.note}
           </p>
 
           <div className="lab-controls">
@@ -440,7 +444,11 @@ export default function MarketBriefingLab({ lang: _lang }: Props) {
                 max={2}
                 step={0.05}
                 value={newsOverride}
-                onChange={(e) => setNewsOverride(parseFloat(e.target.value))}
+                aria-valuetext={`${newsOverride.toFixed(2)} sigma`}
+                onChange={(e) => {
+                  setNewsOverride(parseFloat(e.target.value));
+                  setEdited(true);
+                }}
                 className="lab-slider"
               />
             </div>
@@ -466,12 +474,11 @@ export default function MarketBriefingLab({ lang: _lang }: Props) {
                     step={5}
                     value={weights[f.key]}
                     aria-valuetext={`Weight ${weightText}`}
-                    onChange={(e) =>
-                      setWeights((prev) => ({
-                        ...prev,
-                        [f.key]: parseInt(e.target.value, 10),
-                      }))
-                    }
+                    onChange={(e) => {
+                      const next = parseInt(e.target.value, 10);
+                      setWeights((prev) => ({ ...prev, [f.key]: next }));
+                      setEdited(true);
+                    }}
                     className="lab-slider"
                   />
                 </div>

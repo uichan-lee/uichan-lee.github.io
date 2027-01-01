@@ -153,7 +153,7 @@ L: Max number of items per node
 Since H = Θ(log N), overall runtime is O(L log N).
 - Since L is a constant, runtime is therefore O(log N)
 
-> [!Bottom Line]
+> [!NOTE] Bottom Line
 > `contains` and `add` are both **O(log N)**
 
 
@@ -184,7 +184,7 @@ Rotation can shorten (or lengthen) a tree, while preserving the search tree prop
 So, we can use rotation to balance a BST.
 - Rotation allows balancing of a BST in **O(N)** moves.
 
-> [!Some Rotations are Undefined] 
+> [!NOTE] Some Rotations are Undefined 
 > - Rotating a node right is undefined if that node has no left child. 
 > 	- We would need to promote the node's left child, but it doesn't exist.
 > - Rotating a node left is undefined if that node has no right child. 

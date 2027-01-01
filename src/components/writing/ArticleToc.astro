@@ -134,6 +134,11 @@ const getLevel = (depth: number) => Math.max(0, Math.min(2, depth - baseDepth));
       for (const [id, link] of map.entries()) {
         if (id === slug) {
           link.setAttribute('aria-current', 'location');
+          const railBox = rail.getBoundingClientRect();
+          const linkBox = link.getBoundingClientRect();
+          if (linkBox.top < railBox.top || linkBox.bottom > railBox.bottom) {
+            rail.scrollTop += linkBox.top - railBox.top - railBox.height / 2;
+          }
         } else {
           link.removeAttribute('aria-current');
         }

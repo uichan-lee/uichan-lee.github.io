@@ -133,6 +133,8 @@ const workJsonLd = {
                 <div class="case-poster__frame">
                   <img
                     src={project.poster.image}
+                    srcset={`${project.poster.thumb} 500w, ${project.poster.image} ${project.poster.width}w`}
+                    sizes="15.5rem"
                     alt={project.poster.alt}
                     width={project.poster.width}
                     height={project.poster.height}
@@ -498,6 +500,14 @@ const workJsonLd = {
     padding-block: clamp(1.75rem, 3vw, 2.75rem);
   }
 
+  .case-code__head :global(.code-frame__copy) {
+    margin-left: 0.75rem;
+  }
+
+  .case-code__head .eyebrow {
+    margin-left: auto;
+  }
+
   .case-body-stack {
     display: flex;
     flex-direction: column;
@@ -529,6 +539,8 @@ const workJsonLd = {
 
   .case-code__head {
     display: flex;
+    flex-wrap: wrap;
+    row-gap: 0.35rem;
     align-items: center;
     justify-content: space-between;
     padding: 0.5rem 0.95rem;

@@ -110,6 +110,11 @@ export function stripMarkdownForSearch(content: string | undefined, maxLen = 250
   return text.length > maxLen ? text.slice(0, maxLen) : text;
 }
 
+export function getNoteHeadings(content: string | undefined): string {
+  const headings = (content ?? '').replace(/```[\s\S]*?```/g, '').match(/^#{1,6}\s+.+$/gm) ?? [];
+  return stripMarkdownForSearch(headings.join('\n'), Infinity);
+}
+
 export function getArchiveSummary(entry: ArchiveEntry, maxLen = 155): string {
   const existing = entry.data.summary?.trim();
   if (existing) return existing;

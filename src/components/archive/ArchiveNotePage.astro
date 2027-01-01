@@ -162,7 +162,7 @@ const noteJsonLd = {
             prevEntry ? (
               <a href={getArchiveNoteUrl(prevEntry.data.legacySlug)} class="note-pager__link">
                 <span class="eyebrow">← {t('archivePrevNote')}</span>
-                <span class="note-pager__title">{prevEntry.data.title}</span>
+                <span class="note-pager__title" lang={prevEntry.data.lang}>{prevEntry.data.title}</span>
               </a>
             ) : (
               <a href="/archive/" class="note-pager__link">
@@ -178,7 +178,7 @@ const noteJsonLd = {
             nextEntry ? (
               <a href={getArchiveNoteUrl(nextEntry.data.legacySlug)} class="note-pager__link">
                 <span class="eyebrow">{t('archiveNextNote')} →</span>
-                <span class="note-pager__title">{nextEntry.data.title}</span>
+                <span class="note-pager__title" lang={nextEntry.data.lang}>{nextEntry.data.title}</span>
               </a>
             ) : (
               <a href="/archive/" class="note-pager__link">

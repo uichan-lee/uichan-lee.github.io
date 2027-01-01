@@ -141,7 +141,7 @@ export default function StaffingAmeLab({ lang: _lang }: Props) {
     <div className="lab-frame" role="region" aria-label="UC Berkeley Ten Strands Average Marginal Effects explorer">
       <div className="lab-header">
         <div className="lab-header__left">
-          <span className="lab-header__eyebrow">LAB 02 // AVERAGE MARGINAL EFFECTS (N = 937)</span>
+          <span className="lab-header__eyebrow">LAB // AVERAGE MARGINAL EFFECTS (N = 937)</span>
           <span className="lab-header__title">
             {isKo
               ? 'Whole-System Coordinator 유무와 상위 점수 구간 예측 확률의 연관성'

@@ -31,6 +31,8 @@ Always run `npm run build && npm run verify` and confirm zero errors/warnings be
 - **Obsidian Build Pipeline (`src/plugins/`)**:
   - `remark-obsidian.ts` resolves scoped `![[attachment]]` embeds (auto-resolving `.png` → `.webp`, injecting intrinsic `width`/`height` for zero CLS, pipe dimensions, and non-image downloads), demotes archive body `<h1>` to `<h2>` (stripping duplicate leading titles), resolves heading wikilinks (`[[#heading]]`), `==mark==` highlights, and lowercase code-fence normalization.
   - `rehype-obsidian-callouts.ts` transforms `[!type]` / foldable `[!type-]` blockquotes into semantic `<aside>` / 0KB-JS `<details>` callouts.
+  - Archive notes keep Obsidian line semantics: single newlines render as `<br>`, and a one-line `$$…$$` renders as display math. Remark plugin edits are not picked up by the content cache; delete `node_modules/.astro` before rebuilding.
+- **Search indexes**: `/search-index.json` (command palette: headings + 2,500 characters per note) and `/archive-index.json` (full note text, loaded only when the archive search is used).
 - **Routing & Transitions**:
   - Legacy slugs may contain Hangul — always normalize to NFC and use `encodeURIComponent` when constructing `/p/<slug>/` links (see `getArchiveNoteUrl` in `src/lib/archive.ts` and `redirectLegacyHash` in `BaseLayout.astro`).
   - Use `<ClientRouter />` from `astro:transitions` (not the removed `<ViewTransitions />`), and preserve the zero-FOUC theme sync on `astro:before-swap` / `astro:after-swap` in `src/layouts/BaseLayout.astro`.

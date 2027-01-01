@@ -49,6 +49,7 @@ const t = useTranslations('en');
       </button>
     </div>
 
+    <p class="cmdk-status" role="status" data-cmdk-status hidden></p>
     <div
       id="cmdk-listbox"
       class="cmdk-list"
@@ -127,6 +128,8 @@ const t = useTranslations('en');
     const summary = item.summary.toLowerCase();
     const tags = (item.tags ?? []).join(' ').toLowerCase();
     const body = (item.body ?? '').toLowerCase();
+    // Lets "cs189" find "CS 189"
+    const compact = `${title}${cat}${tags}${item.meta ?? ''}`.toLowerCase().replace(/\s+/g, '');
     let score = 0;
     for (const term of terms) {
       let matched = false;
@@ -134,7 +137,7 @@ const t = useTranslations('en');
         score += title.startsWith(term) ? 14 : 10;
         matched = true;
       }
-      if (cat.includes(term) || tags.includes(term)) {
+      if (cat.includes(term) || tags.includes(term) || (term.length > 3 && compact.includes(term))) {
         score += 5;
         matched = true;
       }
@@ -160,7 +163,8 @@ const t = useTranslations('en');
     const list = root.querySelector<HTMLElement>('[data-cmdk-list]');
     const countEl = root.querySelector<HTMLElement>('[data-cmdk-count]');
     const closeBtn = root.querySelector<HTMLButtonElement>('[data-cmdk-close]');
-    if (!input || !list || !countEl || !closeBtn) return;
+    const statusEl = root.querySelector<HTMLElement>('[data-cmdk-status]');
+    if (!input || !list || !countEl || !closeBtn || !statusEl) return;
 
     const resumePath = root.dataset.resumePath || '/assets/UichanLee_Resume.pdf';
     let rows: PaletteRow[] = [];
@@ -289,17 +293,16 @@ const t = useTranslations('en');
       if (activeIndex >= rows.length) activeIndex = 0;
 
       list.innerHTML = '';
-      if (loading && !cachedItems) {
-        const p = document.createElement('p');
-        p.className = 'cmdk-status';
-        p.textContent = 'Loading search index…';
-        list.appendChild(p);
-      } else if (rows.length === 0) {
-        const p = document.createElement('p');
-        p.className = 'cmdk-status';
-        p.textContent = 'No matching commands or documents.';
-        list.appendChild(p);
-      } else {
+      const status = loading
+        ? 'Loading search index…'
+        : !cachedItems
+          ? 'Search index unavailable. Showing quick actions only.'
+          : rows.length === 0
+            ? 'No matching commands or documents.'
+            : '';
+      statusEl.textContent = status;
+      statusEl.hidden = !status;
+      if (rows.length > 0) {
         const groups: Array<{ group: PaletteRow['group']; entries: Array<{ row: PaletteRow; index: number }> }> = [];
         rows.forEach((row, index) => {
           const last = groups[groups.length - 1];
@@ -422,7 +425,7 @@ const t = useTranslations('en');
         return;
       }
       // Ignore keys that belong to an active IME composition (e.g. Hangul input).
-      if (root.hidden || e.isComposing) return;
+      if (root.hidden || e.isComposing || e.keyCode === 229) return;
       if (e.key === 'Tab') {
         // The dialog has two tab stops: the input and the close button.
         e.preventDefault();
@@ -506,6 +509,17 @@ const t = useTranslations('en');
     outline: none;
   }
 
+  .cmdk-input::-webkit-search-cancel-button {
+    display: none;
+  }
+
+  @media (max-width: 47.99rem) {
+    /* iOS Safari zooms the page when a focused field is under 16px */
+    .cmdk-input {
+      font-size: 1rem;
+    }
+  }
+
   .cmdk-input::placeholder {
     color: var(--color-ink-tertiary);
   }
@@ -517,7 +531,8 @@ const t = useTranslations('en');
   }
 
   .cmdk-status {
-    padding: 1.5rem 1rem;
+    margin: 0;
+    padding: 1rem;
     text-align: center;
     font-family: var(--font-mono);
     font-size: var(--text-xs);
@@ -529,6 +544,7 @@ const t = useTranslations('en');
   }
 
   .cmdk-group__label {
+    margin: 0;
     padding: 0.45rem 0.95rem 0.3rem;
     font-family: var(--font-mono);
     font-size: var(--text-2xs);

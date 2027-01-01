@@ -7,9 +7,10 @@
  *   2. Zero stray .DS_Store files inside dist/ + all required static/media assets present
  *   3. robots.txt Sitemap targets & sitemap-index.xml / sitemap-0.xml parity (404 excluded)
  *   4. Internal href / src / poster paths & #fragment anchors across all generated HTML pages
- *   5. SEO metadata, symmetric EN/KO hreflang, Open Graph dimensions/alt, and JSON-LD @graph
+ *   5. SEO metadata (unique titles, self-referencing canonicals), Open Graph dimensions/alt, and JSON-LD @graph
  *   6. Accessibility invariants (lang attribute, #main skip target, img[alt], single h1 on templates)
- *   7. Islands JS hydration budget (0 page-body React islands on static prose routes)
+ *   7. Islands JS hydration budget (0 page-body React islands on static prose routes) & island chunks
+ *   8. No empty files, broken CSS url()s, GPS-tagged photos, KaTeX errors, or local filesystem paths
  */
 
 import fs from 'node:fs';
@@ -110,6 +111,49 @@ function checkDistHygieneAndCoreAssets(allDistFiles) {
   }
 }
 
+/** True when a JPEG/WebP carries an EXIF GPS block (tag 0x8825 in IFD0). */
+function hasGpsExif(buf) {
+  for (let at = buf.indexOf('Exif\0\0'), base; at !== -1; at = buf.indexOf('Exif\0\0', at + 6)) {
+    base = at + 6;
+    if (readsGpsTag(buf, base)) return true;
+  }
+  const chunk = buf.toString('ascii', 0, 4) === 'RIFF' ? buf.indexOf('EXIF') : -1;
+  return chunk !== -1 && readsGpsTag(buf, chunk + 8);
+}
+
+function readsGpsTag(buf, base) {
+  const order = buf.toString('ascii', base, base + 2);
+  if (order !== 'II' && order !== 'MM') return false;
+  const u16 = (o) => (order === 'II' ? buf.readUInt16LE(o) : buf.readUInt16BE(o));
+  const u32 = (o) => (order === 'II' ? buf.readUInt32LE(o) : buf.readUInt32BE(o));
+  const ifd = base + u32(base + 4);
+  if (ifd + 2 > buf.length) return false;
+  for (let i = 0, n = u16(ifd); i < n && ifd + 4 + i * 12 <= buf.length; i++) {
+    if (u16(ifd + 2 + i * 12) === 0x8825) return true;
+  }
+  return false;
+}
+
+function checkFileIntegrity(allDistFiles) {
+  for (const file of allDistFiles) {
+    const rel = path.relative(DIST, file);
+    if (path.basename(file) !== '.nojekyll' && fs.statSync(file).size === 0) {
+      fail(`Empty file: dist/${rel}`);
+    }
+    if (/\.(jpe?g|webp)$/i.test(file) && hasGpsExif(fs.readFileSync(file))) {
+      fail(`Photo exposes GPS coordinates in EXIF: dist/${rel}`);
+    }
+    if (file.endsWith('.css')) {
+      for (const m of fs.readFileSync(file, 'utf8').matchAll(/url\(["']?([^"')]+)["']?\)/g)) {
+        if (/^(data:|https?:|\/\/|#|%23)/.test(m[1])) continue;
+        const clean = m[1].split(/[?#]/)[0];
+        const target = clean.startsWith('/') ? path.join(DIST, clean) : path.resolve(path.dirname(file), clean);
+        if (!fs.existsSync(target)) fail(`dist/${rel} references missing file ${m[1]}`);
+      }
+    }
+  }
+}
+
 function checkRobotsAndSitemap(htmlFiles) {
   const robotsPath = path.join(DIST, 'robots.txt');
   if (fs.existsSync(robotsPath)) {
@@ -168,6 +212,7 @@ function checkAllHtmlPages(htmlFiles) {
   }
 
   const htmlCache = new Map();
+  const titles = new Map();
   const idCache = new Map();
 
   for (const file of htmlFiles) {
@@ -217,9 +262,17 @@ function checkAllHtmlPages(htmlFiles) {
     if (!/<meta name="description" content="[^"]+">/.test(html)) {
       fail(`[${rel}] Missing or empty <meta name="description">`);
     }
-    if (!new RegExp(`<link rel="canonical" href="${SITE_ORIGIN}/[^"]*">`).test(html)) {
-      fail(`[${rel}] Missing or invalid canonical link`);
+    const title = (html.match(/<title>([^<]+)<\/title>/) || [])[1];
+    if (titles.has(title)) fail(`[${rel}] Duplicate <title> shared with ${titles.get(title)}`);
+    titles.set(title, rel);
+    const canonical = (html.match(/<link rel="canonical" href="([^"]+)">/) || [])[1];
+    const noindex = /<meta name="robots" content="noindex/.test(html);
+    const expectedCanonical = `${SITE_ORIGIN}/${rel.replace(/index\.html$/, '')}`;
+    if (is404 ? canonical || !noindex : noindex || decodeURI(canonical ?? '') !== expectedCanonical) {
+      fail(`[${rel}] Unexpected canonical/robots: canonical=${canonical}, noindex=${noindex}`);
     }
+    if (html.includes('katex-error')) fail(`[${rel}] KaTeX failed to render an expression`);
+    if (/\/Users\/[\w.-]+\//.test(html)) fail(`[${rel}] Exposes a local filesystem path`);
     if (!html.includes('<link rel="sitemap" href="/sitemap-index.xml">')) {
       fail(`[${rel}] Missing <link rel="sitemap" href="/sitemap-index.xml">`);
     }
@@ -290,6 +343,9 @@ function checkAllHtmlPages(htmlFiles) {
       if (!/\balt=/.test(imgMatch[1])) {
         fail(`[${rel}] <img> missing alt attribute: ${imgMatch[0].slice(0, 90)}`);
       }
+      if (!/\bwidth=/.test(imgMatch[1]) || !/\bheight=/.test(imgMatch[1])) {
+        fail(`[${rel}] <img> missing width/height: ${imgMatch[0].slice(0, 90)}`);
+      }
     }
 
     if (isStaticProseShell) {
@@ -300,7 +356,7 @@ function checkAllHtmlPages(htmlFiles) {
     }
 
     // 8. Internal links, media sources & fragment anchors
-    for (const attrMatch of markupOnly.matchAll(/\b(?:href|src|poster)="([^"]+)"/g)) {
+    for (const attrMatch of markupOnly.matchAll(/\b(?:href|src|poster|component-url|renderer-url)="([^"]+)"/g)) {
       const val = attrMatch[1];
       if (
         val.startsWith('http://') ||
@@ -364,6 +420,7 @@ function main() {
   const htmlFiles = allDistFiles.filter((f) => f.endsWith('.html')).sort();
 
   checkDistHygieneAndCoreAssets(allDistFiles);
+  checkFileIntegrity(allDistFiles);
   checkRobotsAndSitemap(htmlFiles);
   checkAllHtmlPages(htmlFiles);
 
