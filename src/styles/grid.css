@@ -139,6 +139,13 @@
   }
 }
 
+/* Three cells in two columns: let the last one fill the row */
+@media (min-width: 40rem) and (max-width: 59.99rem) {
+  .hairline-cells--3 > :last-child:nth-child(odd) {
+    grid-column: 1 / -1;
+  }
+}
+
 .hairline-cell {
   background-color: var(--color-bg);
   padding: clamp(1.125rem, 2vw, 1.5rem);

@@ -27,6 +27,14 @@ const equationHtml = project.caseStudy.equation
     })
   : null;
 
+/** Case-study copy is plain text with `code` spans */
+const inlineCode = (text: string) =>
+  text
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/`([^`]+)`/g, '<code>$1</code>');
+
 const pageTitle = `${project.title} — ${SITE_META.author}`;
 const canonicalUrl = `${SITE_META.siteUrl}${localePath(lang, `/work/${project.slug}/`)}`;
 const workJsonLd = {
@@ -91,7 +99,7 @@ const workJsonLd = {
               ) : (
                 project.links.codePrivate && (
                   <span class="btn-hairline btn-hairline--muted" aria-disabled="true">
-                    <span>{t('codePrivateSoon')}</span>
+                    <span>{project.links.codeStatus ?? t('codePrivateSoon')}</span>
                   </span>
                 )
               )
@@ -183,10 +191,10 @@ const workJsonLd = {
     <section class="section-band">
       <div class="section-band__grid">
         <div class="section-band__rail">
-          <p class="eyebrow eyebrow--accent">{t('sectionProblem')}</p>
+          <h2 class="eyebrow eyebrow--accent">{t('sectionProblem')}</h2>
         </div>
         <div class="prose case-prose">
-          {project.caseStudy.problem.map((para) => <p>{para}</p>)}
+          {project.caseStudy.problem.map((para) => <p set:html={inlineCode(para)} />)}
         </div>
       </div>
     </section>
@@ -195,11 +203,11 @@ const workJsonLd = {
     <section class="section-band">
       <div class="section-band__grid">
         <div class="section-band__rail">
-          <p class="eyebrow eyebrow--accent">{t('sectionArchitecture')}</p>
+          <h2 class="eyebrow eyebrow--accent">{t('sectionArchitecture')}</h2>
         </div>
         <div class="case-body-stack">
           <div class="prose case-prose">
-            {project.caseStudy.architecture.map((para) => <p>{para}</p>)}
+            {project.caseStudy.architecture.map((para) => <p set:html={inlineCode(para)} />)}
           </div>
 
           {
@@ -239,7 +247,7 @@ const workJsonLd = {
     <section class="section-band">
       <div class="section-band__grid">
         <div class="section-band__rail">
-          <p class="eyebrow eyebrow--accent">{t('sectionOutcomes')}</p>
+          <h2 class="eyebrow eyebrow--accent">{t('sectionOutcomes')}</h2>
         </div>
         <div class="case-body-stack">
           <div class="hairline-cells hairline-cells--3">
@@ -258,7 +266,7 @@ const workJsonLd = {
           </div>
 
           <ul class="case-list">
-            {project.caseStudy.outcomes.map((item) => <li>{item}</li>)}
+            {project.caseStudy.outcomes.map((item) => <li set:html={inlineCode(item)} />)}
           </ul>
         </div>
       </div>
@@ -268,10 +276,10 @@ const workJsonLd = {
     <section class="section-band">
       <div class="section-band__grid">
         <div class="section-band__rail">
-          <p class="eyebrow eyebrow--accent">{t('sectionTakeaways')}</p>
+          <h2 class="eyebrow eyebrow--accent">{t('sectionTakeaways')}</h2>
         </div>
         <ul class="case-list">
-          {project.caseStudy.takeaways.map((item) => <li>{item}</li>)}
+          {project.caseStudy.takeaways.map((item) => <li set:html={inlineCode(item)} />)}
         </ul>
       </div>
     </section>
@@ -466,9 +474,9 @@ const workJsonLd = {
   }
 
   .case-spec__val--accent {
-    font-family: var(--font-mono);
-    font-size: 1.15rem;
-    font-weight: 500;
+    font-family: var(--font-serif);
+    font-optical-sizing: auto;
+    font-size: 1.35rem;
     color: var(--color-accent);
   }
 
