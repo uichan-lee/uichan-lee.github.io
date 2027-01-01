@@ -7,6 +7,7 @@ const t = useTranslations('en');
 <div
   class="cmdk-backdrop"
   data-cmdk-root
+  transition:persist="cmdk"
   data-resume-path={SITE_META.resumePath}
   role="dialog"
   aria-modal="true"
@@ -34,15 +35,28 @@ const t = useTranslations('en');
         type="search"
         class="cmdk-input"
         data-cmdk-input
+        role="combobox"
+        aria-expanded="true"
+        aria-autocomplete="list"
+        aria-controls="cmdk-listbox"
         placeholder={t('cmdKPlaceholder')}
         aria-label={t('cmdKPlaceholder')}
         autocomplete="off"
         spellcheck="false"
       />
-      <kbd class="cmdk-kbd">ESC</kbd>
+      <button type="button" class="cmdk-kbd cmdk-close" data-cmdk-close aria-label={t('cmdKCloseHint')}>
+        ESC
+      </button>
     </div>
 
-    <div class="cmdk-list" role="listbox" data-cmdk-list></div>
+    <div
+      id="cmdk-listbox"
+      class="cmdk-list"
+      role="listbox"
+      aria-label={t('cmdKHint')}
+      data-cmdk-list
+    >
+    </div>
 
     <footer class="cmdk-footer">
       <div class="cmdk-footer__hints">
@@ -50,7 +64,7 @@ const t = useTranslations('en');
         <span><kbd class="cmdk-kbd">↵</kbd> {t('cmdKOpenHint')}</span>
         <span><kbd class="cmdk-kbd">ESC</kbd> {t('cmdKCloseHint')}</span>
       </div>
-      <span class="cmdk-footer__count" data-cmdk-count></span>
+      <span class="cmdk-footer__count" role="status" data-cmdk-count></span>
     </footer>
   </div>
 </div>
@@ -145,12 +159,14 @@ const t = useTranslations('en');
     const input = root.querySelector<HTMLInputElement>('[data-cmdk-input]');
     const list = root.querySelector<HTMLElement>('[data-cmdk-list]');
     const countEl = root.querySelector<HTMLElement>('[data-cmdk-count]');
-    if (!input || !list || !countEl) return;
+    const closeBtn = root.querySelector<HTMLButtonElement>('[data-cmdk-close]');
+    if (!input || !list || !countEl || !closeBtn) return;
 
     const resumePath = root.dataset.resumePath || '/assets/UichanLee_Resume.pdf';
     let rows: PaletteRow[] = [];
     let activeIndex = 0;
     let loading = false;
+    let returnFocus: HTMLElement | null = null;
 
     const navigateTo = (url: string) => {
       close();
@@ -158,12 +174,15 @@ const t = useTranslations('en');
     };
 
     const close = () => {
+      if (root.hidden) return;
       root.hidden = true;
       document.body.style.overflow = '';
+      if (returnFocus?.isConnected) returnFocus.focus({ preventScroll: true });
+      returnFocus = null;
     };
 
     const buildRows = (rawQuery: string): PaletteRow[] => {
-      const q = rawQuery.trim().toLowerCase();
+      const q = rawQuery.normalize('NFC').trim().toLowerCase();
       const terms = q ? q.split(/\s+/).filter(Boolean) : [];
       const items = cachedItems ?? [];
 
@@ -292,14 +311,20 @@ const t = useTranslations('en');
         for (const g of groups) {
           const section = document.createElement('div');
           section.className = 'cmdk-group';
+          section.setAttribute('role', 'group');
+          section.setAttribute('aria-label', GROUP_LABELS[g.group]);
           const label = document.createElement('p');
           label.className = 'cmdk-group__label';
+          label.setAttribute('aria-hidden', 'true');
           label.textContent = GROUP_LABELS[g.group];
           section.appendChild(label);
 
           for (const { row, index } of g.entries) {
             const btn = document.createElement('button');
             btn.type = 'button';
+            btn.id = `cmdk-option-${index}`;
+            // Options are driven from the input (aria-activedescendant), not by Tab.
+            btn.tabIndex = -1;
             btn.setAttribute('role', 'option');
             btn.setAttribute('aria-selected', String(index === activeIndex));
             btn.dataset.cmdkIdx = String(index);
@@ -322,7 +347,10 @@ const t = useTranslations('en');
 
             btn.appendChild(main);
             btn.appendChild(badge);
-            btn.addEventListener('mouseenter', () => setActive(index));
+            // mousemove, not mouseenter: scrolling under a still pointer must not steal the selection
+            btn.addEventListener('mousemove', () => {
+              if (activeIndex !== index) setActive(index);
+            });
             btn.addEventListener('click', () => row.run());
             section.appendChild(btn);
           }
@@ -330,7 +358,13 @@ const t = useTranslations('en');
         }
         list.appendChild(frag);
       }
-      countEl.textContent = `${rows.length} items`;
+      countEl.textContent = loading && !cachedItems ? '' : `${rows.length} items`;
+      syncActiveDescendant();
+    };
+
+    const syncActiveDescendant = () => {
+      if (rows.length > 0) input.setAttribute('aria-activedescendant', `cmdk-option-${activeIndex}`);
+      else input.removeAttribute('aria-activedescendant');
     };
 
     const setActive = (next: number) => {
@@ -343,9 +377,12 @@ const t = useTranslations('en');
         b.setAttribute('aria-selected', String(isCurrent));
         if (isCurrent) b.scrollIntoView({ block: 'nearest' });
       });
+      syncActiveDescendant();
     };
 
     const open = () => {
+      if (!root.hidden) return;
+      returnFocus = document.activeElement instanceof HTMLElement ? document.activeElement : null;
       root.hidden = false;
       document.body.style.overflow = 'hidden';
       input.value = '';
@@ -369,8 +406,13 @@ const t = useTranslations('en');
     });
 
     root.addEventListener('mousedown', (e) => {
-      if (e.target === root) close();
+      if (e.target === root) {
+        e.preventDefault();
+        close();
+      }
     });
+
+    closeBtn.addEventListener('click', close);
 
     document.addEventListener('keydown', (e) => {
       if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') {
@@ -379,8 +421,13 @@ const t = useTranslations('en');
         else close();
         return;
       }
-      if (root.hidden) return;
-      if (e.key === 'Escape') {
+      // Ignore keys that belong to an active IME composition (e.g. Hangul input).
+      if (root.hidden || e.isComposing) return;
+      if (e.key === 'Tab') {
+        // The dialog has two tab stops: the input and the close button.
+        e.preventDefault();
+        (document.activeElement === input ? closeBtn : input).focus();
+      } else if (e.key === 'Escape') {
         e.preventDefault();
         close();
       } else if (e.key === 'ArrowDown') {
@@ -389,7 +436,7 @@ const t = useTranslations('en');
       } else if (e.key === 'ArrowUp') {
         e.preventDefault();
         setActive(activeIndex - 1);
-      } else if (e.key === 'Enter' && rows[activeIndex]) {
+      } else if (e.key === 'Enter' && document.activeElement !== closeBtn && rows[activeIndex]) {
         e.preventDefault();
         rows[activeIndex].run();
       }
@@ -403,14 +450,15 @@ const t = useTranslations('en');
   document.addEventListener('astro:page-load', initCommandPalette);
 </script>
 
-<style>
+<!-- Global on purpose: result rows are created in JS and never receive Astro's scope attribute. -->
+<style is:global>
   .cmdk-backdrop {
     position: fixed;
     inset: 0;
     z-index: 120;
-    background-color: color-mix(in srgb, var(--color-ink) 42%, transparent);
-    backdrop-filter: blur(4px);
+    background-color: var(--color-scrim);
     -webkit-backdrop-filter: blur(4px);
+    backdrop-filter: blur(4px);
     display: flex;
     align-items: flex-start;
     justify-content: center;
@@ -424,6 +472,7 @@ const t = useTranslations('en');
   .cmdk-dialog {
     width: min(100%, 40rem);
     max-height: min(76vh, 36rem);
+    max-height: min(76dvh, 36rem);
     display: flex;
     flex-direction: column;
     background-color: var(--color-bg);
@@ -577,5 +626,30 @@ const t = useTranslations('en');
     background-color: var(--color-bg);
     color: var(--color-ink-secondary);
     margin-right: 0.2rem;
+  }
+
+  .cmdk-close {
+    position: relative;
+    margin-right: 0;
+    line-height: 1.6;
+  }
+
+  /* 44px touch target without changing the visual size of the badge */
+  .cmdk-close::after {
+    content: '';
+    position: absolute;
+    inset: -0.8rem -0.5rem;
+  }
+
+  .cmdk-close:hover {
+    border-color: var(--color-accent);
+    color: var(--color-accent);
+  }
+
+  /* 16px input text stops iOS Safari from zooming the page on focus */
+  @media (max-width: 47.99rem) {
+    .cmdk-input {
+      font-size: 1rem;
+    }
   }
 </style>

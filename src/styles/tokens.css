@@ -22,6 +22,7 @@ html[data-theme='light'] {
   --color-bg-elevated: #EDEAE2;
   --color-surface-code: #EFECE4;
   --color-header-bg: rgba(246, 244, 239, 0.88);
+  --color-scrim: rgba(20, 20, 19, 0.42);
 
   /* Ink hierarchy (all WCAG AA+ on #F6F4EF and #EDEAE2) */
   --color-ink: #141413;
@@ -62,6 +63,7 @@ html[data-theme='dark'] {
   --color-bg-elevated: #191917;
   --color-surface-code: #161614;
   --color-header-bg: rgba(17, 17, 16, 0.88);
+  --color-scrim: rgba(0, 0, 0, 0.62);
 
   /* Ink hierarchy (all WCAG AA+ on #111110 and #191917) */
   --color-ink: #ECE9E1;
