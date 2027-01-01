@@ -1,6 +1,6 @@
 ---
 title: "Formal Demography: Mortality Measurement, Life Tables & SIR Modeling"
-summary: "A quantitative synthesis of population balance equations, demographic and health transitions, period life-table mechanics, longevity frontiers, counterfactual excess mortality, deterministic SIR dynamics, and HMD Lexis surface analysis in R."
+summary: "A quantitative synthesis of population balance equations, demographic and health transitions, period life-table mechanics, longevity frontiers, counterfactual excess mortality, and deterministic SIR dynamics."
 date: "2026-10-15"
 category: "data-society"
 legacySlug: "demog-formal-demography-sir"
@@ -15,11 +15,10 @@ sources:
       - "Week 3: Life Expectancy & Disease Burden"
       - "Week 6: Mortality Attribution"
       - "Week 7: Infectious Disease & SIR Modeling"
-      - "Lab 1: Life Table Computation in R"
 lang: "en"
 ---
 
-Demography analyzes population change through **mortality**, **fertility**, and **migration** across age- and sex-structured cohorts. This synthesis distills the formal toolkit of UC Berkeley's DEMOG 130: population balance accounting, demographic and health transitions, period life tables, longevity frontiers, excess-mortality attribution, compartmental epidemic modeling, and Human Mortality Database (HMD) Lexis-surface analysis in R.
+Demography analyzes population change through **mortality**, **fertility**, and **migration** across age- and sex-structured cohorts. This synthesis distills the formal toolkit of UC Berkeley's DEMOG 130: population balance accounting, demographic and health transitions, period life tables, longevity frontiers, excess-mortality attribution, and compartmental epidemic modeling.
 
 ## 1. Population Balance & Age–Sex Structure
 
@@ -130,50 +129,3 @@ $$
 *Compartmental SIR flow, differential equations, and simulated trajectories peaking near day 20 before susceptible depletion drives prevalence toward zero.*
 
 In a fully susceptible population ($S(0) \approx N$), the **basic reproduction number** is $R_0 = \beta/\gamma$ ($R_0 > 1$ triggers exponential growth; $R_0 < 1$ dies out). Stopping sustained spread sets the **herd immunity threshold** $P = 1 - 1/R_0$: **Measles** ($R_0 = 12$–$18$, $P = 92$–$94\%$), **Polio/Smallpox** ($5$–$7$, $80$–$86\%$), **COVID-19 wild type / 1918 Flu** ($2$–$3$, $50$–$67\%$), and **Ebola/H1N1** ($1.5$–$2$, $33$–$50\%$). Extensions add latent periods (**SEIR**), waning immunity (**SEIRS**), stochasticity, and agent-based contact networks.
-
-## 8. Applied Lexis Analysis in R (Lab 1)
-
-Lab 1 computes and audits the core life-table rate input (${}_1 m_x = D / L$) from HMD U.S. $1\times 1$ tables (1933–2023), verifies correlation $\approx 1.000$ against published HMD rates, and overlays a $5\times 5$ female–male log-rate regression vector field onto the Lexis surface:
-
-```r
-library(tidyverse); library(HMDHFDplus); library(scico)
-
-pull_hmd <- function(item, prefix) {
-  readHMDweb("USA", item = item,
-             username = "your_email", password = "your_password", fixup = TRUE) |>
-    filter(Year >= 1933, Year <= 2023) |>
-    select(-OpenInterval) |>
-    rename_with(~ paste0(prefix, "_", .x), c(Total, Female, Male))
-}
-
-usa <- pull_hmd("Mx_1x1", "Rate") |>
-  left_join(pull_hmd("Deaths_1x1", "Deaths"), by = c("Year", "Age")) |>
-  left_join(pull_hmd("Exposures_1x1", "Exposures"), by = c("Year", "Age"))
-
-# Audit Preston Box 3.1 Step 1: nmx = nDx / nLx
-cor(usa$Rate_Total, usa$Deaths_Total / usa$Exposures_Total)  # ~0.9999999993
-
-usa_trunc <- usa |> filter(Age <= 100, Rate_Total > 0) |> mutate(LogRate = log(Rate_Total))
-
-vectors <- usa_trunc |>
-  filter(Rate_Female > 0, Rate_Male > 0) |>
-  mutate(yr5 = floor(Year / 5) * 5, ag5 = floor(Age / 5) * 5) |>
-  group_by(yr5, ag5) |>
-  summarise(slope = coef(lm(log(Rate_Female) ~ log(Rate_Male)))[2], .groups = "drop") |>
-  mutate(x = yr5 + 2.5, y = ag5 + 2.5,
-         dx = 1 / sqrt(1 + slope^2), dy = slope / sqrt(1 + slope^2),
-         xend = x + 1.8 * dx, yend = y + 1.8 * dy)
-
-ggplot(usa_trunc, aes(Year, Age, fill = LogRate)) +
-  geom_tile() +
-  scico::scale_fill_scico(palette = "vik") +
-  geom_segment(data = vectors, aes(x, y, xend = xend, yend = yend),
-               inherit.aes = FALSE, color = "white", linewidth = 0.45,
-               arrow = arrow(length = unit(0.09, "inches"))) +
-  labs(title = "U.S. Mortality Rates by Age and Year with Female–Male Vector Field",
-       x = "Calendar Year", y = "Age", fill = "ln(mortality rate)") +
-  theme_minimal()
-```
-
-![[us-lexis-vector-field.webp|U.S. logged mortality Lexis surface from 1933 to 2023 overlaid with 5-by-5 white arrows showing the local regression slope of log female mortality on log male mortality.]]
-*Lab 1 output (HMD USA, 1933–2023): darker low-mortality blues climb into higher ages over time, interrupted by the 2020 COVID-19 band. Tracing the 1945 cohort diagonally moves from $\ln({}_1 m_{10}) \approx -6.2$ ($\approx 0.2\%$) to $\ln({}_1 m_{50}) \approx -4.5$ ($\approx 1.1\%$) and $\ln({}_1 m_{78}) \approx -2.5$ ($\approx 8.2\%$). Flatter arrows at ages 15–30 reflect excess male young-adult mortality divergence; steeper ($<45^\circ$) older-age arrows show tighter co-movement. Full life-table closure follows Section 3.*
